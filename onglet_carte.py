@@ -19,6 +19,7 @@ PAS_DE_GRILLE = (30, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05)
 MAX_AEROPORTS = 1500       # au-delà, trop dense : on ne les affiche pas
 MAX_AEROPORTS_NOMMES = 150  # au-delà, on affiche les points sans leur code
 RAYON_ACCROCHE = 12        # en pixels : le clic s'accroche à un aéroport proche
+MAX_VILLES = 200           # nombre maximum de villes nommées à l'écran
 
 
 class OngletCarte(Gtk.Box):
@@ -26,7 +27,9 @@ class OngletCarte(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.set_border_width(6)
         self.titres = {}
+        self.chemins_mods = {}
         self.positions = {}
+        self.occupes = []
         self.nom_selectionne = None
         self.visibles = []
         self.proche = None
@@ -140,13 +143,15 @@ class OngletCarte(Gtk.Box):
 
     def actualiser(self):
         self.titres = {}
+        self.chemins_mods = {}
         self.positions = {}
         self.magasin.clear()
         for m in moteur.lister_mods():
             if m["categorie"] != "Scenery":
                 continue
-            position = carte.position_de(m["nom"], m["titre"])
+            position = carte.position_de(m["nom"], m["titre"], m["chemin"])
             self.titres[m["nom"]] = m["titre"]
+            self.chemins_mods[m["nom"]] = m["chemin"]
             self.positions[m["nom"]] = position
             self.magasin.append(
                 [m["nom"], m["titre"], self.texte_position(position)]
@@ -154,7 +159,9 @@ class OngletCarte(Gtk.Box):
         self.zone.queue_draw()
 
     def maj_position(self, nom):
-        position = carte.position_de(nom, self.titres.get(nom, ""))
+        position = carte.position_de(
+            nom, self.titres.get(nom, ""), self.chemins_mods.get(nom, "")
+        )
         self.positions[nom] = position
         for ligne in self.magasin:
             if ligne[0] == nom:
@@ -426,6 +433,76 @@ class OngletCarte(Gtk.Box):
             cr.stroke()
             self.texte_avec_contour(cr, gauche + 3, y - 3, "%g°" % lat, 10)
 
+    def niveau_de_zoom(self):
+        # Niveau de zoom « façon carte web » (0 = monde entier sur 256 pixels),
+        # pour utiliser les niveaux d'affichage fournis par Natural Earth.
+        pixels_par_degre = self.vers_ecran(0, 1)[0] - self.vers_ecran(0, 0)[0]
+        return math.log2(max(pixels_par_degre, 0.001) * 360 / 256)
+
+    def place_libre(self, x, y, largeur, hauteur):
+        # Vrai (et la place est réservée) si ce rectangle ne chevauche aucun texte.
+        for (ox, oy, ol, oh) in self.occupes:
+            if x < ox + ol and ox < x + largeur and y < oy + oh and oy < y + hauteur:
+                return False
+        self.occupes.append((x, y, largeur, hauteur))
+        return True
+
+    def dessiner_pays(self, cr, emprise):
+        # Noms des pays, en majuscules, centrés sur leur point d'étiquette.
+        lat_haut, lat_bas, lon_g, lon_d = emprise
+        niveau = self.niveau_de_zoom()
+        cr.select_font_face("Sans", 0, 1)  # gras
+        for nom, lat, lon, zoom_min, zoom_max in carte.pays():
+            if not (zoom_min <= niveau + 1 and niveau <= zoom_max + 1):
+                continue
+            if not (lat_bas <= lat <= lat_haut and lon_g <= lon <= lon_d):
+                continue
+            texte = nom.upper()
+            cr.set_font_size(13)
+            mesure = cr.text_extents(texte)
+            x, y = self.vers_ecran(lat, lon)
+            x -= mesure.width / 2
+            if self.place_libre(x - 2, y - 15, mesure.width + 4, 19):
+                self.texte_colore(cr, x, y, texte, 13, (1.0, 1.0, 1.0))
+        cr.select_font_face("Sans")
+
+    def dessiner_villes(self, cr, emprise):
+        # Un petit point et le nom, les villes les plus importantes d'abord.
+        lat_haut, lat_bas, lon_g, lon_d = emprise
+        niveau = self.niveau_de_zoom()
+        cr.select_font_face("Sans", 0, 0)
+        nombre = 0
+        for nom, lat, lon, zoom_min in carte.villes():
+            if zoom_min > niveau + 1:
+                break  # liste triée : les suivantes sont encore moins importantes
+            if not (lat_bas <= lat <= lat_haut and lon_g <= lon <= lon_d):
+                continue
+            x, y = self.vers_ecran(lat, lon)
+            cr.set_font_size(11)
+            mesure = cr.text_extents(nom)
+            if not self.place_libre(x - 3, y - 12, mesure.width + 10, 16):
+                continue
+            cr.new_path()
+            cr.arc(x, y, 2.5, 0, 2 * math.pi)
+            cr.set_source_rgb(1.0, 0.9, 0.6)
+            cr.fill()
+            self.texte_colore(cr, x + 5, y + 4, nom, 11, (1.0, 0.9, 0.6))
+            nombre += 1
+            if nombre >= MAX_VILLES:
+                break
+        cr.select_font_face("Sans")
+
+    @staticmethod
+    def texte_colore(cr, x, y, texte, taille, couleur):
+        cr.set_font_size(taille)
+        cr.set_source_rgba(0, 0, 0, 0.75)
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            cr.move_to(x + dx, y + dy)
+            cr.show_text(texte)
+        cr.set_source_rgb(*couleur)
+        cr.move_to(x, y)
+        cr.show_text(texte)
+
     def dessiner_aeroports(self, cr):
         nommes = len(self.visibles) <= MAX_AEROPORTS_NOMMES
         for code, lat, lon, nom in self.visibles:
@@ -438,7 +515,10 @@ class OngletCarte(Gtk.Box):
             cr.set_line_width(1)
             cr.stroke()
             if nommes:
-                self.texte_avec_contour(cr, x + 6, y - 5, code, 10)
+                cr.set_font_size(10)
+                mesure = cr.text_extents(code)
+                if self.place_libre(x + 4, y - 15, mesure.width + 4, 13):
+                    self.texte_avec_contour(cr, x + 6, y - 5, code, 10)
 
     def point(self, cr, position, rayon, couleur):
         x, y = self.vers_ecran(position[0], position[1])
@@ -467,7 +547,19 @@ class OngletCarte(Gtk.Box):
         emprise = self.emprise()
         self.calculer_visibles(emprise)
         self.dessiner_grille(cr, emprise)
+        # Rectangles déjà occupés par un texte : un nom n'est écrit que s'il
+        # ne chevauche rien. Ordre de priorité : scenery choisie, pays,
+        # aéroports, puis villes.
+        self.occupes = []
+        choisie = self.positions.get(self.nom_selectionne)
+        if choisie:
+            x, y = self.vers_ecran(choisie[0], choisie[1])
+            cr.set_font_size(12)
+            mesure = cr.text_extents(self.titres.get(self.nom_selectionne, ""))
+            self.place_libre(x - 8, y - 10, mesure.width + 22, 18)
+        self.dessiner_pays(cr, emprise)
         self.dessiner_aeroports(cr)
+        self.dessiner_villes(cr, emprise)
         for nom, position in self.positions.items():
             if position and nom != self.nom_selectionne:
                 self.point(cr, position, 5, (0.85, 0.1, 0.1))

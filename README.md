@@ -23,7 +23,7 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
 - Livrées PMDG rangées à l'intérieur des dossiers `pmdg-aircraft-*-liveries` : gérées une par une.
 - Détection automatique du dossier Community d'une installation Steam/Proton (Steam classique, Debian/Mint ou Flatpak), dans toutes les bibliothèques Steam, y compris quand l'emplacement des paquets a été changé dans MSFS. Bouton « Chercher » dans les Paramètres.
 - La fenêtre se rouvre à sa dernière taille (agrandie ou non).
-- Onglet **Carte** : les scenery sont placées sur une carte du monde, automatiquement quand leur nom contient un code d'aéroport (ICAO), sinon à la main (clic, code ICAO ou coordonnées). Zoom à la molette, déplacement à la souris, grille de latitude/longitude, aéroports affichés quand on zoome.
+- Onglet **Carte** : les scenery sont placées sur une carte du monde, automatiquement quand leur nom contient un code d'aéroport (ICAO), sinon à la main (clic, code ICAO ou coordonnées). Zoom à la molette, déplacement à la souris, grille de latitude/longitude, aéroports affichés quand on zoome. Position lue aussi dans les fichiers `.bgl` des scenery (aéroports fictifs ou sans code reconnu, scenery sans aéroport). Noms des pays et des villes affichés selon le zoom.
 
 ## Prérequis
 
@@ -58,6 +58,7 @@ Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres*
 
 - Fond de carte : [Natural Earth](https://www.naturalearthdata.com) (domaine public), version réduite dans `extras/carte_monde.jpg`.
 - Aéroports : [OurAirports](https://ourairports.com/data/) (domaine public), version réduite dans `extras/aeroports.csv`.
+- Pays et villes : [Natural Earth](https://www.naturalearthdata.com) (domaine public), versions réduites dans `extras/pays.csv` et `extras/villes.csv`.
 
 ## Avertissement
 

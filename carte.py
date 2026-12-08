@@ -5,6 +5,7 @@ import csv
 import json
 import os
 import re
+import struct
 
 import config
 
@@ -12,8 +13,54 @@ DOSSIER_EXTRAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra
 FICHIER_AEROPORTS = os.path.join(DOSSIER_EXTRAS, "aeroports.csv")
 IMAGE_CARTE = os.path.join(DOSSIER_EXTRAS, "carte_monde.jpg")
 FICHIER_POSITIONS = os.path.join(config.DOSSIER, "positions.json")
+FICHIER_PAYS = os.path.join(DOSSIER_EXTRAS, "pays.csv")
+FICHIER_VILLES = os.path.join(DOSSIER_EXTRAS, "villes.csv")
 
 _aeroports = None
+_pays = None
+_villes = None
+
+
+def langue():
+    # Langue des noms de pays : "fr" ou "en" (réglage "langue", français par défaut).
+    return "en" if config.charger().get("langue") == "en" else "fr"
+
+
+def pays():
+    # Liste de (nom, latitude, longitude, zoom mini, zoom maxi) pour écrire
+    # le nom des pays. Données Natural Earth (domaine public).
+    global _pays
+    if _pays is None:
+        _pays = []
+        colonne = "nom_" + langue()
+        try:
+            with open(FICHIER_PAYS, encoding="utf-8", newline="") as f:
+                for ligne in csv.DictReader(f):
+                    _pays.append((
+                        ligne[colonne], float(ligne["lat"]), float(ligne["lon"]),
+                        float(ligne["zoom_min"]), float(ligne["zoom_max"]),
+                    ))
+        except (OSError, ValueError, KeyError):
+            pass
+    return _pays
+
+
+def villes():
+    # Liste de (nom, latitude, longitude, zoom mini), les plus importantes
+    # d'abord. Données Natural Earth (domaine public).
+    global _villes
+    if _villes is None:
+        _villes = []
+        try:
+            with open(FICHIER_VILLES, encoding="utf-8", newline="") as f:
+                for ligne in csv.DictReader(f):
+                    _villes.append((
+                        ligne["nom"], float(ligne["lat"]), float(ligne["lon"]),
+                        float(ligne["zoom_min"]),
+                    ))
+        except (OSError, ValueError, KeyError):
+            pass
+    return _villes
 
 
 def aeroports():
@@ -61,13 +108,141 @@ def enregistrer_positions(positions):
         json.dump(positions, f, indent=2, ensure_ascii=False)
 
 
-def position_de(nom, titre=""):
+def position_de(nom, titre="", chemin=""):
     # Renvoie (latitude, longitude, origine) : le choix manuel d'abord, sinon
-    # le code ICAO trouvé. Renvoie None si le mod n'a pas de position.
+    # le code ICAO trouvé, sinon l'aéroport décrit dans les fichiers .bgl du mod.
+    # Renvoie None si le mod n'a pas de position.
     manuel = charger_positions().get(nom)
     if manuel:
         return manuel[0], manuel[1], "manuel"
-    return position_auto(nom, titre)
+    return position_auto(nom, titre) or (chemin and position_bgl(chemin)) or None
+
+
+# ----- Lecture des fichiers .bgl (scenery compilées de MSFS) -----
+_cache_bgl = {}
+
+
+def position_bgl(dossier):
+    # Position d'un mod lue dans ses .bgl. Renvoie (latitude, longitude, origine)
+    # ou None. Origine : le code ICAO de l'aéroport (ou "BGL"), sinon "objets"
+    # quand la position est déduite des objets posés dans le paysage.
+    if dossier in _cache_bgl:
+        return _cache_bgl[dossier]
+    aeroport = None
+    objets = []
+    vus = 0
+    for racine, sous_dossiers, fichiers in os.walk(dossier):
+        # Les textures et modèles ne contiennent pas de positions.
+        sous_dossiers[:] = [
+            d for d in sous_dossiers if d.lower() not in ("texture", "model")
+        ]
+        for fichier in fichiers:
+            if not fichier.lower().endswith(".bgl") or vus >= 50:
+                continue
+            vus += 1
+            aeroport = _lire_bgl(os.path.join(racine, fichier), objets)
+            if aeroport:
+                break
+        if aeroport:
+            break
+    resultat = aeroport or _milieu_des_objets(objets)
+    _cache_bgl[dossier] = resultat
+    return resultat
+
+
+def _milieu_des_objets(objets):
+    # Point « médian » des objets : quelques objets égarés loin du groupe
+    # principal ne le déplacent pas. Si les objets sont trop dispersés
+    # (pack de plusieurs régions), on ne devine pas : renvoie None.
+    if not objets:
+        return None
+    lats = sorted(o[0] for o in objets)
+    lons = sorted(o[1] for o in objets)
+    n = len(objets)
+    quart, trois_quarts = n // 4, (3 * n) // 4
+    if n >= 4 and (
+        lats[trois_quarts] - lats[quart] > 1.0
+        or lons[trois_quarts] - lons[quart] > 1.0
+    ):
+        return None
+    return round(lats[n // 2], 4), round(lons[n // 2], 4), "objets"
+
+
+def _coordonnees(x, y):
+    # Format des .bgl -> (latitude, longitude).
+    return 90.0 - y * 180.0 / (2 * 0x10000000), x * 360.0 / (3 * 0x10000000) - 180.0
+
+
+def _decoder_icao(valeur):
+    # Code ICAO « compressé » des .bgl : chiffres 2-11, lettres 12-37, base 38.
+    valeur >>= 5
+    texte = ""
+    while valeur:
+        code = valeur % 38
+        valeur //= 38
+        if 2 <= code <= 11:
+            texte = chr(ord("0") + code - 2) + texte
+        elif code >= 12:
+            texte = chr(ord("A") + code - 12) + texte
+        else:
+            return ""
+    return texte
+
+
+def _lire_bgl(fichier, objets):
+    # Lit un .bgl sans le charger en entier (il peut être énorme).
+    # Renvoie (latitude, longitude, code) si le fichier décrit un aéroport ;
+    # sinon ajoute à la liste « objets » la position des objets posés (max 5000).
+    try:
+        with open(fichier, "rb") as f:
+            entete = f.read(0x38)
+            if len(entete) < 0x38 or entete[:4] != b"\x01\x02\x92\x19":
+                return None
+            nb_sections = struct.unpack_from("<I", entete, 0x14)[0]
+            if nb_sections > 500:
+                return None
+            sections = f.read(nb_sections * 20)
+            for i in range(len(sections) // 20):
+                genre, _, nb_sous, debut, _ = struct.unpack_from(
+                    "<IIIII", sections, i * 20
+                )
+                if genre == 0x03 and nb_sous:  # 0x03 = aéroports
+                    f.seek(debut)
+                    debut_fiche = struct.unpack_from("<IIII", f.read(16))[2]
+                    f.seek(debut_fiche)
+                    fiche = f.read(0x2C)
+                    if len(fiche) < 0x2C:
+                        continue
+                    lat, lon = _coordonnees(*struct.unpack_from("<II", fiche, 0x0C))
+                    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                        continue
+                    code = _decoder_icao(struct.unpack_from("<I", fiche, 0x28)[0])
+                    if not (3 <= len(code) <= 4):
+                        code = "BGL"
+                    return round(lat, 4), round(lon, 4), code
+                if genre == 0x25 and nb_sous and len(objets) < 5000:  # objets
+                    f.seek(debut)
+                    sous = f.read(nb_sous * 16)
+                    for j in range(len(sous) // 16):
+                        _, _, debut_sous, taille = struct.unpack_from(
+                            "<IIII", sous, j * 16
+                        )
+                        f.seek(debut_sous)
+                        donnees = f.read(min(taille, 1000000))
+                        o = 0
+                        while o + 12 <= len(donnees) and len(objets) < 5000:
+                            taille_fiche = struct.unpack_from("<H", donnees, o + 2)[0]
+                            if taille_fiche < 12:
+                                break
+                            lat, lon = _coordonnees(
+                                *struct.unpack_from("<II", donnees, o + 4)
+                            )
+                            if -90 <= lat <= 90 and -180 <= lon <= 180:
+                                objets.append((lat, lon))
+                            o += taille_fiche
+    except (OSError, struct.error):
+        pass
+    return None
 
 
 def vers_pixels(lat, lon, largeur, hauteur):
