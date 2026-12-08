@@ -58,7 +58,7 @@ Organisation du stock : `STOCK/<Catégorie>/<mod>` ; livrées internes PMDG : `S
 
 Lecture et classement de tous les mods, miniatures et zoom, filtres, activation et désactivation, déplacement vers le stock, catégories modifiables, livrées PMDG internes, protection des mods non déplaçables avec dérogation, jonctions compatibles Windows et Linker, lanceur et icône.
 
-À ce jour, seuls une dizaine de mods (livrées Air Austral et deux livrées PMDG) ont été déplacés dans le stock ; les autres sont encore des vrais dossiers dans Community.
+Au 8 décembre 2026, une très grande partie des mods a été déplacée dans le stock ; quelques-uns restent de vrais dossiers dans Community. Ce n'est plus une tâche suivie : priorité au développement de l'outil.
 
 Ajouts du 5 décembre 2026 : bouton « Remettre dans Community » (testé sur le disque NTFS) ; prise en charge des disques Linux avec liens symboliques et détection du Community Steam/Proton (cycle ranger / désactiver / activer / remettre testé sur un faux Community en ext4, pas encore dans MSFS).
 
@@ -70,7 +70,7 @@ Ajout du 8 décembre 2026 : la fenêtre se rouvre à sa dernière taille, agrand
 - **Tester MSFS 2020 réellement installé sur un disque Linux (ext4)** avec les liens symboliques : on ne sait pas encore si MSFS les accepte sous Proton. Chercher un testeur et noter le résultat dans le README.
 - **Autres bibliothèques Steam** : `chercher_community()` ne regarde que les emplacements Steam par défaut. À faire : lire `steamapps/libraryfolders.vdf` pour trouver les bibliothèques sur d'autres disques, et ajouter un bouton « Chercher » dans les Paramètres.
 
-1. Déplacer le reste des mods par lots (en commençant par les livrées, en vérifiant dans MSFS), puis vérifier le résultat côté Windows avec le Linker.
+1. Déplacer le reste des mods par lots : considéré comme fait le 8 décembre 2026 (la plupart déplacés).
 2. **Carte du monde pour les scenery** : fait le 6 décembre 2026 (voir Architecture et État). Reste : placer `FBW-Field` (coordonnées à relever dans MSFS), et peut-être plusieurs points pour une même scenery (par exemple les Seychelles) ou une carte plus détaillée pour les gros zooms.
 3. Nettoyage : fait le 6 décembre 2026.
 4. MSFS 2024 : second dossier Community, profils.
