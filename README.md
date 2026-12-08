@@ -21,7 +21,8 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
 - Filtres : mot-clé multi-mots, catégories et états à choix multiples.
 - Mods non déplaçables (PMDG, FlyByWire… et choix de l'utilisateur), avec dérogation à ses risques dans les paramètres.
 - Livrées PMDG rangées à l'intérieur des dossiers `pmdg-aircraft-*-liveries` : gérées une par une.
-- Détection automatique du dossier Community d'une installation Steam/Proton (Steam classique ou Flatpak, bibliothèque Steam par défaut).
+- Détection automatique du dossier Community d'une installation Steam/Proton (Steam classique, Debian/Mint ou Flatpak), dans toutes les bibliothèques Steam, y compris quand l'emplacement des paquets a été changé dans MSFS. Bouton « Chercher » dans les Paramètres.
+- La fenêtre se rouvre à sa dernière taille (agrandie ou non).
 - Onglet **Carte** : les scenery sont placées sur une carte du monde, automatiquement quand leur nom contient un code d'aéroport (ICAO), sinon à la main (clic, code ICAO ou coordonnées). Zoom à la molette, déplacement à la souris, grille de latitude/longitude, aéroports affichés quand on zoome.
 
 ## Prérequis
@@ -44,9 +45,9 @@ Un modèle de lanceur pour le menu Linux et une icône sont dans `extras/`.
 
 ## Premier réglage
 
-Au premier lancement, l'outil cherche le `Community` de MSFS 2020 dans l'emplacement Steam/Proton habituel (`~/.local/share/Steam`, `~/.steam/steam` ou Steam Flatpak) et crée un stock dans `~/MSFS_Addons_Stock`.
+Au premier lancement, l'outil cherche le `Community` de MSFS 2020 dans toutes les bibliothèques Steam (fichier `libraryfolders.vdf`), à l'emplacement choisi dans MSFS (`InstalledPackagesPath` du fichier `UserCfg.opt`) ou à défaut à l'emplacement par défaut. Il crée un stock sur le même disque que `Community` (à la racine de ce disque), ou dans `~/MSFS_Addons_Stock` si `Community` est sur le disque du dossier personnel.
 
-Si MSFS est installé ailleurs (autre bibliothèque Steam, autre disque), ouvre l'onglet **Paramètres** : dossier Community, dossier de stockage, et (disque NTFS seulement) lettre du disque vue par Windows, par exemple `E:`. Les réglages sont enregistrés dans `~/.config/addon-linker/`.
+Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres** : bouton **Chercher**, dossier Community, dossier de stockage, et (disque NTFS seulement) lettre du disque vue par Windows, par exemple `E:`. Les réglages sont enregistrés dans `~/.config/addon-linker/`.
 
 ## État des tests
 

@@ -2,6 +2,7 @@
 # Réglages de l'Addon Linker, enregistrés dans ~/.config/addon-linker/config.json
 import json
 import os
+import re
 
 DOSSIER = os.path.expanduser("~/.config/addon-linker")
 FICHIER = os.path.join(DOSSIER, "config.json")
@@ -18,9 +19,7 @@ def charger():
     trouve = chercher_community()
     if trouve:
         reglages["community"] = trouve
-        reglages["stock"] = os.path.join(
-            os.path.expanduser("~"), "MSFS_Addons_Stock"
-        )
+        reglages["stock"] = stock_par_defaut(trouve)
     try:
         with open(FICHIER, encoding="utf-8") as f:
             reglages.update(json.load(f))
@@ -63,16 +62,80 @@ def chercher_community():
         "steamuser", "AppData", "Roaming", "Microsoft Flight Simulator",
         "Packages", "Community",
     )
-    bases = (
-        "~/.local/share/Steam",
-        "~/.steam/steam",
-        "~/.var/app/com.valvesoftware.Steam/data/Steam",
-    )
-    for base in bases:
-        chemin = os.path.join(os.path.expanduser(base), fin)
+    for bibliotheque in bibliotheques_steam():
+        prefixe = os.path.join(
+            bibliotheque, "steamapps", "compatdata", "1250410", "pfx"
+        )
+        if not os.path.isdir(prefixe):
+            continue
+        # D'abord l'emplacement choisi dans MSFS (UserCfg.opt)...
+        chemin = community_selon_usercfg(prefixe)
+        if chemin:
+            return chemin
+        # ... sinon l'emplacement par défaut.
+        chemin = os.path.join(bibliotheque, fin)
         if os.path.isdir(chemin):
             return chemin
     return None
+
+
+def community_selon_usercfg(prefixe):
+    # Lit InstalledPackagesPath dans UserCfg.opt (chemin Windows, par exemple
+    # "Z:\\mnt\\GamesStor\\...\\Packages") et le traduit en chemin Linux
+    # grâce aux lettres de disque de Proton (pfx/dosdevices).
+    fichier = os.path.join(
+        prefixe, "drive_c", "users", "steamuser", "AppData", "Roaming",
+        "Microsoft Flight Simulator", "UserCfg.opt",
+    )
+    try:
+        with open(fichier, encoding="utf-8", errors="replace") as f:
+            trouve = re.search(r'InstalledPackagesPath\s+"([^"]+)"', f.read())
+    except OSError:
+        return None
+    if not trouve:
+        return None
+    chemin_windows = trouve.group(1)
+    if len(chemin_windows) < 2 or chemin_windows[1] != ":":
+        return None
+    lettre = chemin_windows[0].lower() + ":"
+    morceaux = [m for m in chemin_windows[2:].split("\\") if m]
+    paquets = os.path.realpath(
+        os.path.join(prefixe, "dosdevices", lettre, *morceaux)
+    )
+    community = os.path.join(paquets, "Community")
+    if os.path.isdir(community):
+        return community
+    return None
+
+
+# Emplacements habituels de Steam (classique, Debian/Mint, Flatpak).
+BASES_STEAM = (
+    "~/.local/share/Steam",
+    "~/.steam/steam",
+    "~/.steam/debian-installation",
+    "~/.var/app/com.valvesoftware.Steam/data/Steam",
+)
+
+
+def bibliotheques_steam():
+    # Liste toutes les bibliothèques Steam (y compris sur d'autres disques),
+    # en lisant steamapps/libraryfolders.vdf de chaque installation de Steam.
+    trouvees = []
+    for base in BASES_STEAM:
+        base = os.path.expanduser(base)
+        dossiers = [base]
+        fichier = os.path.join(base, "steamapps", "libraryfolders.vdf")
+        try:
+            with open(fichier, encoding="utf-8") as f:
+                dossiers += re.findall(r'"path"\s+"([^"]+)"', f.read())
+        except OSError:
+            pass
+        for dossier in dossiers:
+            if os.path.isdir(dossier):
+                reel = os.path.realpath(dossier)
+                if reel not in trouvees:
+                    trouvees.append(reel)
+    return trouvees
 
 
 
@@ -96,3 +159,22 @@ def enregistrer_fenetre(etat):
     os.makedirs(DOSSIER, exist_ok=True)
     with open(FICHIER_FENETRE, "w", encoding="utf-8") as f:
         json.dump(etat, f, indent=2)
+
+
+def point_de_montage(chemin):
+    # Dossier où est « branché » le disque qui contient ce chemin (/, /home, /mnt/...).
+    chemin = os.path.realpath(chemin)
+    while not os.path.ismount(chemin):
+        chemin = os.path.dirname(chemin)
+    return chemin
+
+
+def stock_par_defaut(community):
+    # Le stock doit être sur le même disque que Community (obligatoire sur NTFS
+    # pour les jonctions). Si Community est sur un autre disque que le dossier
+    # personnel, on met le stock à la racine de ce disque, sinon dans ~.
+    maison = os.path.expanduser("~")
+    disque = point_de_montage(community)
+    if disque in ("/", point_de_montage(maison)):
+        return os.path.join(maison, "MSFS_Addons_Stock")
+    return os.path.join(disque, "MSFS_Addons_Stock")

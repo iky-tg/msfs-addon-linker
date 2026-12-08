@@ -687,6 +687,12 @@ class Fenetre(Gtk.Window):
         self.champ_community = self.ajouter_ligne(
             grille, 0, "Dossier Community :", moteur.COMMUNITY, True
         )
+        bouton_chercher = Gtk.Button(label="Chercher")
+        bouton_chercher.set_tooltip_text(
+            "Cherche le dossier Community de MSFS 2020 installé avec Steam"
+        )
+        bouton_chercher.connect("clicked", self.on_chercher_community)
+        grille.attach(bouton_chercher, 3, 0, 1, 1)
         self.champ_stock = self.ajouter_ligne(
             grille, 1, "Dossier de stockage :", moteur.STOCK, True
         )
@@ -754,10 +760,38 @@ class Fenetre(Gtk.Window):
             champ.set_text(boite.get_filename())
         boite.destroy()
 
+    def on_chercher_community(self, bouton):
+        trouve = config.chercher_community()
+        if not trouve:
+            self.afficher_erreur(
+                "Aucun dossier Community trouvé dans les bibliothèques Steam.\n"
+                "Choisis-le avec « Parcourir… »."
+            )
+            return
+        stock = config.stock_par_defaut(trouve)
+        self.champ_community.set_text(trouve)
+        self.champ_stock.set_text(stock)
+        self.afficher_info(
+            "Dossier Community trouvé :\n" + trouve
+            + "\n\nDossier de stockage proposé :\n" + stock
+            + "\n\nVérifie, puis clique sur « Enregistrer »."
+        )
+
     def on_enregistrer(self, bouton):
         community = self.champ_community.get_text().strip()
         stock = self.champ_stock.get_text().strip()
         lettre = self.champ_lettre.get_text().strip().upper()
+        if os.path.isdir(community) and not os.path.isdir(stock):
+            if not self.confirmer(
+                "Le dossier de stockage n'existe pas encore :\n" + stock
+                + "\n\nLe créer ?"
+            ):
+                return
+            try:
+                os.makedirs(stock)
+            except OSError as erreur:
+                self.afficher_erreur("Impossible de créer le dossier : " + str(erreur))
+                return
         for chemin in (community, stock):
             if not os.path.isdir(chemin):
                 self.afficher_erreur("Dossier introuvable : " + chemin)
