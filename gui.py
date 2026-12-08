@@ -134,6 +134,7 @@ class Fenetre(Gtk.Window):
         self.cache_images = {}
         self.cache_grandes = {}
         self.texte_filtre = ""
+        self.colonnes_recherche = (COL_TITRE, COL_CAT, COL_CREATEUR, COL_NOM)
         self.cat_sel = set()
         self.etat_sel = set()
         self.maj_en_cours = False
@@ -237,6 +238,11 @@ class Fenetre(Gtk.Window):
         )
         self.champ_recherche.set_hexpand(True)
         self.champ_recherche.connect("search-changed", self.on_filtre_change)
+        self.case_titre_seul = Gtk.CheckButton(label=T("Titre seulement"))
+        self.case_titre_seul.set_tooltip_text(
+            T("Ne chercher le mot-clé que dans le titre des mods")
+        )
+        self.case_titre_seul.connect("toggled", self.on_filtre_change)
         self.selecteur_categories = SelecteurMultiple(
             T("Toutes les catégories"), T("catégories"), self.on_filtre_change
         )
@@ -246,6 +252,7 @@ class Fenetre(Gtk.Window):
         self.selecteur_etats.definir_options(OPTIONS_ETATS)
         self.label_compteur = Gtk.Label(label="")
         barre_filtre.pack_start(self.champ_recherche, True, True, 0)
+        barre_filtre.pack_start(self.case_titre_seul, False, False, 0)
         barre_filtre.pack_start(self.selecteur_categories, False, False, 0)
         barre_filtre.pack_start(self.selecteur_etats, False, False, 0)
         barre_filtre.pack_start(self.label_compteur, False, False, 6)
@@ -437,7 +444,7 @@ class Fenetre(Gtk.Window):
         if mots:
             texte = " ".join(
                 (modele.get_value(repere, colonne) or "")
-                for colonne in (COL_TITRE, COL_CAT, COL_CREATEUR, COL_NOM)
+                for colonne in self.colonnes_recherche
             ).casefold()
             for mot in mots:
                 if mot not in texte:
@@ -449,6 +456,10 @@ class Fenetre(Gtk.Window):
             return
         self.annuler_survol()
         self.texte_filtre = self.champ_recherche.get_text().strip().casefold()
+        if self.case_titre_seul.get_active():
+            self.colonnes_recherche = (COL_TITRE,)
+        else:
+            self.colonnes_recherche = (COL_TITRE, COL_CAT, COL_CREATEUR, COL_NOM)
         self.cat_sel = set(self.selecteur_categories.choisis)
         self.etat_sel = set(self.selecteur_etats.choisis)
         self.filtre.refilter()

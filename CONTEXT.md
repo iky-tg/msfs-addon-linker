@@ -79,7 +79,7 @@ Version anglaise faite et testée le 8 décembre 2026 (onglets Mods, Carte, Para
 2. **Carte du monde pour les scenery** : fait le 6 décembre 2026 (voir Architecture et État). Plusieurs points par scenery : fait le 8 décembre 2026 (`carte.aeroports_bgl` lit tous les aéroports des `.bgl`, principal = celui du plus gros fichier ; `carte.autres_points` ; colonne Position « FSIA +23 » ; points secondaires plus petits, en jaune avec leur code quand la scenery est choisie ; une position manuelle reste un seul point). Reste : peut-être une carte plus détaillée pour les gros zooms.
 3. Nettoyage : fait le 6 décembre 2026.
 4. MSFS 2024 : second dossier Community, profils.
-5. Icône : refaite le 8 décembre 2026 (avion ajouté sur le dossier). Option pour limiter la recherche au titre ; dossier `_pmdg-...` visible dans le Linker de bad2000.
+5. Icône : refaite le 8 décembre 2026 (avion ajouté sur le dossier). Option « Titre seulement » pour la recherche : faite le 8 décembre 2026 (case non mémorisée, voulu). Reste : dossier `_pmdg-...` visible dans le Linker de bad2000.
 
 ## 8. Reprendre dans une nouvelle conversation
 

@@ -160,4 +160,7 @@ ANGLAIS = {
     '(vide)': '(empty)',
     'Placée sur %s : %s': 'Placed on %s: %s',
     '   —   %s : %s (clic = placer ici)': '   —   %s: %s (click = place here)',
+    "Titre seulement": "Title only",
+    "Ne chercher le mot-clé que dans le titre des mods":
+        "Search the keyword in the mod titles only",
 }
