@@ -119,7 +119,7 @@ def destination_stock(nom, categorie=None):
     # Où ranger un mod dans le stock.
     parties = nom.split("/")
     if len(parties) > 1:
-        return os.path.join(moteur.STOCK, "_" + parties[0], parties[-1])
+        return os.path.join(moteur.dossier_paquet_pmdg(parties[0]), parties[-1])
     categorie = categorie or categorie_par_defaut(nom)
     return os.path.join(moteur.STOCK, nom_de_dossier(categorie), nom)
 
@@ -221,3 +221,102 @@ def remettre_dans_community(nom):
             os.rmdir(ancien_dossier)  # supprimé seulement s'il est vide
         except OSError:
             pass
+
+
+def migrer_livrees_pmdg():
+    # Déplace les livrées internes PMDG de l'ancien emplacement (STOCK/_paquet,
+    # vu comme une catégorie par le Linker de bad2000) vers le dossier voisin
+    # du stock, et recrée leur jonction si elles étaient actives.
+    # Renvoie (nombre de livrées déplacées, liste d'erreurs).
+    base = moteur.dossier_pmdg()
+    if base is None or not os.path.isdir(moteur.STOCK):
+        return 0, []
+    deplacees = 0
+    erreurs = []
+    for dossier in sorted(os.listdir(moteur.STOCK), key=str.lower):
+        ancien = os.path.join(moteur.STOCK, dossier)
+        if not dossier.startswith("_") or not os.path.isdir(ancien):
+            continue
+        paquet = dossier[1:]
+        nouveau = os.path.join(base, paquet)
+        airplanes = moteur.dossier_airplanes(os.path.join(moteur.COMMUNITY, paquet))
+        for nom in sorted(os.listdir(ancien), key=str.lower):
+            source = os.path.join(ancien, nom)
+            if os.path.islink(source) or not os.path.isdir(source):
+                continue
+            destination = os.path.join(nouveau, nom)
+            if os.path.lexists(destination):
+                erreurs.append(T("Déjà présent dans le stock : %s") % nom)
+                continue
+            lien = os.path.join(airplanes, nom) if airplanes else None
+            actif = bool(lien) and os.path.islink(lien)
+            try:
+                os.makedirs(nouveau, exist_ok=True)
+                if actif:
+                    _supprimer_lien(lien)
+                os.rename(source, destination)
+                if actif:
+                    creer_jonction(lien, destination)
+                deplacees += 1
+            except OSError as erreur:
+                erreurs.append(nom + " : " + str(erreur))
+        try:
+            os.rmdir(ancien)  # supprimé seulement s'il est vide
+        except OSError:
+            pass
+    return deplacees, erreurs
+
+
+def _lien_casse(chemin):
+    # Vrai pour un lien (ou une jonction) dont la cible n'existe plus.
+    return os.path.islink(chemin) and not os.path.exists(chemin)
+
+
+def reparer_liens():
+    # Après un déplacement ou un renommage du stock (ou du dossier PMDG) :
+    # retrouve la cible de chaque lien cassé de Community et recrée le lien.
+    # Renvoie (nombre de liens réparés, liste des mods introuvables).
+    repares = 0
+    introuvables = []
+    if not os.path.isdir(moteur.COMMUNITY):
+        return 0, []
+    for nom in sorted(os.listdir(moteur.COMMUNITY), key=str.lower):
+        lien = os.path.join(moteur.COMMUNITY, nom)
+        if _lien_casse(lien):
+            cible = moteur.trouver_dans_stock(nom)
+            if not cible:
+                introuvables.append(nom)
+                continue
+            try:
+                _supprimer_lien(lien)
+                creer_jonction(lien, cible)
+                repares += 1
+            except OSError as erreur:
+                introuvables.append(nom + " : " + str(erreur))
+            continue
+        # Livrées tierces à l'intérieur d'un paquet PMDG.
+        if not moteur.est_conteneur(nom) or not os.path.isdir(lien):
+            continue
+        airplanes = moteur.dossier_airplanes(lien)
+        if not airplanes:
+            continue
+        for livree in sorted(os.listdir(airplanes), key=str.lower):
+            lien_livree = os.path.join(airplanes, livree)
+            if not _lien_casse(lien_livree):
+                continue
+            cible = None
+            for paquet, dossier in moteur.dossiers_livrees_rangees():
+                candidat = os.path.join(dossier, livree)
+                if paquet == nom and os.path.isdir(candidat):
+                    cible = candidat
+                    break
+            if not cible:
+                introuvables.append(nom + "/" + livree)
+                continue
+            try:
+                _supprimer_lien(lien_livree)
+                creer_jonction(lien_livree, cible)
+                repares += 1
+            except OSError as erreur:
+                introuvables.append(livree + " : " + str(erreur))
+    return repares, introuvables

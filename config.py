@@ -28,6 +28,22 @@ def charger():
     return reglages
 
 
+def modifier(cle, valeur):
+    # Change un seul réglage dans config.json, sans toucher aux autres.
+    try:
+        with open(FICHIER, encoding="utf-8") as f:
+            reglages = json.load(f)
+        if not isinstance(reglages, dict):
+            reglages = {}
+    except (OSError, ValueError):
+        reglages = {}
+    if valeur is None:
+        reglages.pop(cle, None)
+    else:
+        reglages[cle] = valeur
+    enregistrer(reglages)
+
+
 def enregistrer(reglages):
     os.makedirs(DOSSIER, exist_ok=True)
     with open(FICHIER, "w", encoding="utf-8") as f:

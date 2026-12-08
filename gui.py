@@ -156,7 +156,22 @@ class Fenetre(Gtk.Window):
             self.creer_onglet_parametres(), Gtk.Label(label=T("Paramètres"))
         )
         self.add(onglets)
+        migrees, erreurs = liens.migrer_livrees_pmdg()
+        moteur.memoriser_dossier_pmdg()
         self.recharger()
+        if migrees or erreurs:
+            GLib.idle_add(self.annoncer_migration, migrees, erreurs)
+
+    def annoncer_migration(self, migrees, erreurs):
+        if migrees:
+            self.afficher_info(T(
+                "%d livrée(s) PMDG déplacée(s) vers :\n%s\n\n"
+                "Ce dossier est à côté du stock : le Linker de bad2000 "
+                "ne le prend plus pour une catégorie."
+            ) % (migrees, moteur.dossier_pmdg()))
+        if erreurs:
+            self.afficher_erreur("\n".join(erreurs))
+        return False
 
     # ----- Réglages -----
     def mode_zoom(self):
@@ -701,9 +716,13 @@ class Fenetre(Gtk.Window):
         self.champ_stock = self.ajouter_ligne(
             grille, 1, T("Dossier de stockage :"), moteur.STOCK, True
         )
+        self.champ_pmdg = self.ajouter_ligne(
+            grille, 2, T("Dossier des livrées PMDG tierces :"),
+            moteur.dossier_pmdg() or "", True
+        )
         lettre = self.reglages.get("lettre_windows", "E:")
         self.champ_lettre = self.ajouter_ligne(
-            grille, 2, T("Lettre du disque sous Windows :"), lettre, False
+            grille, 3, T("Lettre du disque sous Windows :"), lettre, False
         )
 
         self.combo_zoom = Gtk.ComboBoxText()
@@ -711,7 +730,7 @@ class Fenetre(Gtk.Window):
             self.combo_zoom.append(mode, T(mode))
         mode = self.mode_zoom()
         self.combo_zoom.set_active(ZOOM_MODES.index(mode) if mode in ZOOM_MODES else 2)
-        self.ajouter_widget(grille, 3, T("Zoom des images :"), self.combo_zoom)
+        self.ajouter_widget(grille, 4, T("Zoom des images :"), self.combo_zoom)
 
         ajustement = Gtk.Adjustment(
             value=self.delai_zoom(), lower=0.5, upper=30.0,
@@ -719,7 +738,7 @@ class Fenetre(Gtk.Window):
         )
         self.champ_delai = Gtk.SpinButton(adjustment=ajustement, digits=1)
         self.ajouter_widget(
-            grille, 4, T("Délai du survol (secondes) :"), self.champ_delai
+            grille, 5, T("Délai du survol (secondes) :"), self.champ_delai
         )
 
         self.combo_langue = Gtk.ComboBoxText()
@@ -729,18 +748,26 @@ class Fenetre(Gtk.Window):
         self.combo_langue.set_active_id(self.reglages.get("langue", "auto"))
         if self.combo_langue.get_active_id() is None:
             self.combo_langue.set_active_id("auto")
-        self.ajouter_widget(grille, 5, T("Langue :"), self.combo_langue)
+        self.ajouter_widget(grille, 6, T("Langue :"), self.combo_langue)
 
         self.case_derogation = Gtk.CheckButton(
             label=T("Ignorer l'interdiction de déplacer les mods non déplaçables "
                     "(DANGEREUX : à tes risques et périls)")
         )
         self.case_derogation.set_active(self.ignorer_protection())
-        grille.attach(self.case_derogation, 0, 6, 3, 1)
+        grille.attach(self.case_derogation, 0, 7, 3, 1)
 
         bouton = Gtk.Button(label=T("Enregistrer"))
         bouton.connect("clicked", self.on_enregistrer)
-        grille.attach(bouton, 1, 7, 1, 1)
+        grille.attach(bouton, 1, 8, 1, 1)
+        bouton_reparer = Gtk.Button(label=T("Réparer les liens"))
+        bouton_reparer.set_tooltip_text(T(
+            "Après avoir déplacé ou renommé le stock ou le dossier PMDG : "
+            "indique les nouveaux chemins, clique sur « Enregistrer », "
+            "puis sur ce bouton pour recréer les liens cassés de Community."
+        ))
+        bouton_reparer.connect("clicked", self.on_reparer_liens)
+        grille.attach(bouton_reparer, 1, 9, 1, 1)
         return grille
 
     def ajouter_widget(self, grille, rang, texte, widget):
@@ -824,7 +851,12 @@ class Fenetre(Gtk.Window):
             if not self.confirmer(avertissement):
                 self.case_derogation.set_active(False)
                 return
-        reglages = {
+        pmdg = self.champ_pmdg.get_text().strip()
+        if pmdg and not os.path.isdir(os.path.dirname(pmdg.rstrip("/"))):
+            self.afficher_erreur(T("Dossier introuvable : %s") % os.path.dirname(pmdg))
+            return
+        reglages = dict(self.reglages)  # garde les réglages sans champ (ex. dossier_pmdg)
+        reglages.update({
             "community": community,
             "stock": stock,
             "lettre_windows": lettre,
@@ -832,18 +864,38 @@ class Fenetre(Gtk.Window):
             "zoom_delai": self.champ_delai.get_value(),
             "ignorer_protection": derogation,
             "langue": self.combo_langue.get_active_id() or "auto",
-        }
+        })
+        if pmdg:
+            reglages["dossier_pmdg"] = pmdg
+        else:
+            reglages.pop("dossier_pmdg", None)
         langue_changee = reglages["langue"] != self.reglages.get("langue", "auto")
         config.enregistrer(reglages)
         self.reglages = reglages
         moteur.COMMUNITY = community
         moteur.STOCK = stock
+        moteur.DOSSIER_PMDG = reglages.get("dossier_pmdg")
         self.recharger()
         self.afficher_info(T("Réglages enregistrés, liste rechargée."))
         if langue_changee:
             self.afficher_info(
                 T("La nouvelle langue sera utilisée au prochain lancement de l'outil.")
             )
+
+    def on_reparer_liens(self, bouton):
+        if not self.confirmer(T(
+            "Recréer les liens cassés de Community vers le stock et le dossier "
+            "PMDG actuels ?\n(Pense à enregistrer d'abord les nouveaux chemins.)"
+        )):
+            return
+        repares, introuvables = liens.reparer_liens()
+        self.recharger()
+        texte = T("%d lien(s) réparé(s).") % repares
+        if introuvables:
+            texte += T("\n\nIntrouvables (ni dans le stock, ni dans le dossier PMDG) :\n%s") % (
+                "\n".join(introuvables[:30])
+            )
+        self.afficher_info(texte)
 
     # ----- Taille de la fenêtre -----
     def on_taille_changee(self, fenetre, evenement):

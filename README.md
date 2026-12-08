@@ -25,6 +25,7 @@ The type of link depends on the drive that holds `Community` (detected automatic
 - PMDG liveries stored inside the `pmdg-aircraft-*-liveries` folders: managed one by one.
 - Automatic detection of the Community folder of a Steam/Proton installation (regular Steam, Debian/Mint or Flatpak), in every Steam library, including when the package location was changed in MSFS. **Search** button in the Settings.
 - The window reopens at its last size (maximised or not).
+- **Repair links** button: after moving or renaming the storage folder, recreates the broken links in Community.
 - Interface in English or French: follows the Linux language, can be changed in the Settings. Category names (storage sub-folders) follow the language, but an existing folder is never renamed.
 - **Map** tab: sceneries are placed on a world map, automatically when their name contains an airport (ICAO) code or from the scenery's `.bgl` files (fictional airports, unknown codes, sceneries without an airport), otherwise by hand (click, ICAO code or coordinates). Mouse-wheel zoom, drag to move, latitude/longitude grid, country and city names and airports shown depending on the zoom level.
 

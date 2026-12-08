@@ -25,6 +25,7 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
 - Livrées PMDG rangées à l'intérieur des dossiers `pmdg-aircraft-*-liveries` : gérées une par une.
 - Détection automatique du dossier Community d'une installation Steam/Proton (Steam classique, Debian/Mint ou Flatpak), dans toutes les bibliothèques Steam, y compris quand l'emplacement des paquets a été changé dans MSFS. Bouton « Chercher » dans les Paramètres.
 - La fenêtre se rouvre à sa dernière taille (agrandie ou non).
+- Bouton **Réparer les liens** : après un déplacement ou un renommage du dossier de stockage, recrée les liens cassés de Community.
 - Interface en français ou en anglais : suit la langue de Linux, modifiable dans les Paramètres. Les noms des catégories (dossiers du stock) suivent la langue, mais un dossier existant n'est jamais renommé.
 - Onglet **Carte** : les scenery sont placées sur une carte du monde, automatiquement quand leur nom contient un code d'aéroport (ICAO), sinon à la main (clic, code ICAO ou coordonnées). Zoom à la molette, déplacement à la souris, grille de latitude/longitude, aéroports affichés quand on zoome. Position lue aussi dans les fichiers `.bgl` des scenery (aéroports fictifs ou sans code reconnu, scenery sans aéroport). Noms des pays et des villes affichés selon le zoom.
 

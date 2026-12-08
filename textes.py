@@ -163,4 +163,12 @@ ANGLAIS = {
     "Titre seulement": "Title only",
     "Ne chercher le mot-clé que dans le titre des mods":
         "Search the keyword in the mod titles only",
+    "%d livrée(s) PMDG déplacée(s) vers :\n%s\n\nCe dossier est à côté du stock : le Linker de bad2000 ne le prend plus pour une catégorie.":
+        "%d PMDG livery(ies) moved to:\n%s\n\nThis folder is next to the storage folder: bad2000's Linker no longer takes it for a category.",
+    'Dossier des livrées PMDG tierces :': 'Third-party PMDG liveries folder:',
+    'Réparer les liens': 'Repair links',
+    'Après avoir déplacé ou renommé le stock ou le dossier PMDG : indique les nouveaux chemins, clique sur « Enregistrer », puis sur ce bouton pour recréer les liens cassés de Community.': 'After moving or renaming the storage or PMDG folder: enter the new paths, click “Save”, then this button to recreate the broken links in Community.',
+    "Recréer les liens cassés de Community vers le stock et le dossier PMDG actuels ?\n(Pense à enregistrer d'abord les nouveaux chemins.)": 'Recreate the broken links in Community towards the current storage and PMDG folders?\n(Remember to save the new paths first.)',
+    '%d lien(s) réparé(s).': '%d link(s) repaired.',
+    '\n\nIntrouvables (ni dans le stock, ni dans le dossier PMDG) :\n%s': '\n\nNot found (neither in storage nor in the PMDG folder):\n%s',
 }

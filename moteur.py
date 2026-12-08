@@ -11,6 +11,8 @@ import textes
 _reglages = config.charger()
 COMMUNITY = _reglages["community"]
 STOCK = _reglages["stock"]
+# Dossier des livrées PMDG tierces, s'il a été mémorisé (sinon déduit du stock).
+DOSSIER_PMDG = _reglages.get("dossier_pmdg")
 
 # Crée le stock au premier lancement (seulement si Community existe, pour ne
 # pas créer de dossier au mauvais endroit quand un disque n'est pas monté).
@@ -93,13 +95,68 @@ def lister_stock():
     return resultats
 
 
+def dossier_pmdg():
+    # Dossier des livrées tierces rangées hors des paquets PMDG. Une fois
+    # mémorisé dans les réglages, il ne dépend plus de l'emplacement du stock.
+    if DOSSIER_PMDG:
+        return DOSSIER_PMDG
+    return dossier_pmdg_par_defaut()
+
+
+def dossier_pmdg_par_defaut():
+    # À côté du stock (et pas dedans, pour que le Linker de bad2000 ne le
+    # prenne pas pour une catégorie). None s'il ne serait pas sur le même disque.
+    stock = os.path.abspath(STOCK)
+    parent = os.path.dirname(stock)
+    if config.point_de_montage(parent) != config.point_de_montage(stock):
+        return None
+    return os.path.join(parent, "MSFS_Addons_PMDG")
+
+
+def memoriser_dossier_pmdg():
+    # Enregistre l'emplacement du dossier PMDG dès qu'il existe, pour qu'il
+    # ne change plus si le stock est déplacé ou renommé.
+    global DOSSIER_PMDG
+    if DOSSIER_PMDG:
+        return
+    base = dossier_pmdg_par_defaut()
+    if base and os.path.isdir(base):
+        DOSSIER_PMDG = base
+        config.modifier("dossier_pmdg", base)
+
+
+def dossier_paquet_pmdg(paquet):
+    # Où ranger les livrées d'un paquet PMDG (ancien emplacement en secours).
+    base = dossier_pmdg()
+    if base is None:
+        return os.path.join(STOCK, "_" + paquet)
+    return os.path.join(base, paquet)
+
+
+def dossiers_livrees_rangees():
+    # (paquet, dossier) de toutes les livrées internes rangées, au nouvel
+    # emplacement et à l'ancien (STOCK/_paquet) tant qu'il en reste.
+    resultat = []
+    base = dossier_pmdg()
+    if base and os.path.isdir(base):
+        for paquet in sorted(os.listdir(base), key=str.lower):
+            if os.path.isdir(os.path.join(base, paquet)):
+                resultat.append((paquet, os.path.join(base, paquet)))
+    if os.path.isdir(STOCK):
+        for dossier in sorted(os.listdir(STOCK), key=str.lower):
+            chemin = os.path.join(STOCK, dossier)
+            if dossier.startswith("_") and os.path.isdir(chemin):
+                resultat.append((dossier[1:], chemin))
+    return resultat
+
+
 def chemins(nom):
     # Renvoie (chemin dans Community, chemin dans le stock) pour un mod.
     parties = nom.split("/")
     actif = os.path.join(COMMUNITY, nom)
     if len(parties) == 1:
         return actif, trouver_dans_stock(nom) or os.path.join(STOCK, nom)
-    return actif, os.path.join(STOCK, "_" + parties[0], parties[-1])
+    return actif, os.path.join(dossier_paquet_pmdg(parties[0]), parties[-1])
 
 
 def contient_modele_de_vol(dossier_airplanes_):
@@ -174,7 +231,7 @@ def _ajouter_interne(mods, choix, paquet, airplanes, nom, etat):
     dossier_actif = os.path.join(airplanes, nom)
     cle = os.path.relpath(dossier_actif, COMMUNITY)
     if etat == "inactif":
-        chemin = os.path.join(STOCK, "_" + paquet, nom)
+        chemin = os.path.join(dossier_paquet_pmdg(paquet), nom)
     else:
         chemin = dossier_actif
     mods.append({
@@ -255,11 +312,7 @@ def lister_mods():
             _ajouter_interne(mods, choix, paquet, airplanes, entree.name, etat)
 
     # 4) Livrées internes rangées dans le stock (désactivées).
-    for dossier in sorted(os.listdir(STOCK), key=str.lower):
-        chemin_dossier = os.path.join(STOCK, dossier)
-        if not dossier.startswith("_") or not os.path.isdir(chemin_dossier):
-            continue
-        paquet = dossier[1:]
+    for paquet, chemin_dossier in dossiers_livrees_rangees():
         airplanes = dossier_airplanes(os.path.join(COMMUNITY, paquet))
         if not airplanes:
             continue
