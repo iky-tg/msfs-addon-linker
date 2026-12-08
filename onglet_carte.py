@@ -30,6 +30,7 @@ class OngletCarte(Gtk.Box):
         self.titres = {}
         self.chemins_mods = {}
         self.positions = {}
+        self.autres = {}
         self.occupes = []
         self.nom_selectionne = None
         self.visibles = []
@@ -137,19 +138,23 @@ class OngletCarte(Gtk.Box):
 
     # ----- Données -----
     @staticmethod
-    def texte_position(position):
+    def texte_position(position, autres=()):
         if position is None:
             return T("à placer")
         if position[2] == "manuel":
             return T("à la main")
         if position[2] == "objets":
             return T("objets")
+        if autres:
+            # Pack de plusieurs aéroports : aéroport principal + nombre d'autres.
+            return "%s +%d" % (position[2], len(autres))
         return position[2]
 
     def actualiser(self):
         self.titres = {}
         self.chemins_mods = {}
         self.positions = {}
+        self.autres = {}
         self.magasin.clear()
         for m in moteur.lister_mods():
             if m["categorie"] != "Scenery":
@@ -158,8 +163,10 @@ class OngletCarte(Gtk.Box):
             self.titres[m["nom"]] = m["titre"]
             self.chemins_mods[m["nom"]] = m["chemin"]
             self.positions[m["nom"]] = position
+            autres = carte.autres_points(position, m["chemin"])
+            self.autres[m["nom"]] = autres
             self.magasin.append(
-                [m["nom"], m["titre"], self.texte_position(position)]
+                [m["nom"], m["titre"], self.texte_position(position, autres)]
             )
         self.zone.queue_draw()
 
@@ -168,9 +175,11 @@ class OngletCarte(Gtk.Box):
             nom, self.titres.get(nom, ""), self.chemins_mods.get(nom, "")
         )
         self.positions[nom] = position
+        autres = carte.autres_points(position, self.chemins_mods.get(nom, ""))
+        self.autres[nom] = autres
         for ligne in self.magasin:
             if ligne[0] == nom:
-                ligne[2] = self.texte_position(position)
+                ligne[2] = self.texte_position(position, autres)
         self.zone.queue_draw()
 
     def placer(self, nom, lat, lon):
@@ -567,9 +576,19 @@ class OngletCarte(Gtk.Box):
         self.dessiner_villes(cr, emprise)
         for nom, position in self.positions.items():
             if position and nom != self.nom_selectionne:
+                for autre in self.autres.get(nom, ()):
+                    self.point(cr, autre, 3.5, (0.85, 0.1, 0.1))
                 self.point(cr, position, 5, (0.85, 0.1, 0.1))
         choisie = self.positions.get(self.nom_selectionne)
         if choisie:
+            # Les autres aéroports du pack en jaune, avec leur code.
+            for autre in self.autres.get(self.nom_selectionne, ()):
+                self.point(cr, autre, 5, (1.0, 0.85, 0.0))
+                x, y = self.vers_ecran(autre[0], autre[1])
+                cr.set_font_size(10)
+                mesure = cr.text_extents(autre[2])
+                if self.place_libre(x + 5, y - 13, mesure.width + 4, 13):
+                    self.texte_avec_contour(cr, x + 7, y - 3, autre[2], 10)
             self.point(cr, choisie, 8, (1.0, 0.85, 0.0))
             x, y = self.vers_ecran(choisie[0], choisie[1])
             self.texte_avec_contour(

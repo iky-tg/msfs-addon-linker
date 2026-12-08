@@ -123,13 +123,14 @@ def position_de(nom, titre="", chemin=""):
 _cache_bgl = {}
 
 
-def position_bgl(dossier):
-    # Position d'un mod lue dans ses .bgl. Renvoie (latitude, longitude, origine)
-    # ou None. Origine : le code ICAO de l'aéroport (ou "BGL"), sinon "objets"
-    # quand la position est déduite des objets posés dans le paysage.
+def aeroports_bgl(dossier):
+    # Tous les aéroports décrits dans les .bgl d'un mod : liste de
+    # (latitude, longitude, code), l'aéroport du plus gros fichier d'abord
+    # (en général l'aéroport principal). Sans aéroport : la position déduite
+    # des objets posés (origine "objets"), ou liste vide.
     if dossier in _cache_bgl:
         return _cache_bgl[dossier]
-    aeroport = None
+    trouves = []  # (taille du fichier, latitude, longitude, code)
     objets = []
     vus = 0
     for racine, sous_dossiers, fichiers in os.walk(dossier):
@@ -141,14 +142,51 @@ def position_bgl(dossier):
             if not fichier.lower().endswith(".bgl") or vus >= 50:
                 continue
             vus += 1
-            aeroport = _lire_bgl(os.path.join(racine, fichier), objets)
-            if aeroport:
-                break
-        if aeroport:
-            break
-    resultat = aeroport or _milieu_des_objets(objets)
+            chemin = os.path.join(racine, fichier)
+            aeroports = []
+            _lire_bgl(chemin, objets, aeroports)
+            try:
+                taille = os.path.getsize(chemin)
+            except OSError:
+                taille = 0
+            for aeroport in aeroports:
+                trouves.append((taille,) + aeroport)
+    trouves.sort(key=lambda a: -a[0])
+    resultat = []
+    codes = set()
+    for _, lat, lon, code in trouves[:200]:
+        if code != "BGL" and code in codes:
+            continue
+        codes.add(code)
+        resultat.append((lat, lon, code))
+    if not resultat:
+        milieu = _milieu_des_objets(objets)
+        if milieu:
+            resultat = [milieu]
     _cache_bgl[dossier] = resultat
     return resultat
+
+
+def position_bgl(dossier):
+    # Position principale d'un mod lue dans ses .bgl, ou None.
+    aeroports = aeroports_bgl(dossier)
+    return aeroports[0] if aeroports else None
+
+
+def autres_points(position, chemin):
+    # Les autres aéroports d'un mod (packs de plusieurs aéroports), sans
+    # répéter la position principale. Rien pour une position choisie à la main.
+    if not position or position[2] == "manuel" or not chemin:
+        return []
+    autres = []
+    for lat, lon, code in aeroports_bgl(chemin):
+        if code == position[2] or (
+            abs(lat - position[0]) < 0.01 and abs(lon - position[1]) < 0.01
+        ):
+            continue
+        if code != "objets":
+            autres.append((lat, lon, code))
+    return autres
 
 
 def _milieu_des_objets(objets):
@@ -190,10 +228,10 @@ def _decoder_icao(valeur):
     return texte
 
 
-def _lire_bgl(fichier, objets):
+def _lire_bgl(fichier, objets, aeroports):
     # Lit un .bgl sans le charger en entier (il peut être énorme).
-    # Renvoie (latitude, longitude, code) si le fichier décrit un aéroport ;
-    # sinon ajoute à la liste « objets » la position des objets posés (max 5000).
+    # Ajoute à « aeroports » les (latitude, longitude, code) des aéroports,
+    # et à « objets » la position des objets posés (max 5000).
     try:
         with open(fichier, "rb") as f:
             entete = f.read(0x38)
@@ -209,18 +247,30 @@ def _lire_bgl(fichier, objets):
                 )
                 if genre == 0x03 and nb_sous:  # 0x03 = aéroports
                     f.seek(debut)
-                    debut_fiche = struct.unpack_from("<IIII", f.read(16))[2]
-                    f.seek(debut_fiche)
-                    fiche = f.read(0x2C)
-                    if len(fiche) < 0x2C:
-                        continue
-                    lat, lon = _coordonnees(*struct.unpack_from("<II", fiche, 0x0C))
-                    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-                        continue
-                    code = _decoder_icao(struct.unpack_from("<I", fiche, 0x28)[0])
-                    if not (3 <= len(code) <= 4):
-                        code = "BGL"
-                    return round(lat, 4), round(lon, 4), code
+                    sous = f.read(nb_sous * 16)
+                    for j in range(len(sous) // 16):
+                        _, nb_fiches, debut_fiche, _ = struct.unpack_from(
+                            "<IIII", sous, j * 16
+                        )
+                        for _ in range(min(nb_fiches, 100)):
+                            f.seek(debut_fiche)
+                            fiche = f.read(0x2C)
+                            if len(fiche) < 0x2C:
+                                break
+                            taille_fiche = struct.unpack_from("<I", fiche, 2)[0]
+                            lat, lon = _coordonnees(
+                                *struct.unpack_from("<II", fiche, 0x0C)
+                            )
+                            if -90 <= lat <= 90 and -180 <= lon <= 180:
+                                code = _decoder_icao(
+                                    struct.unpack_from("<I", fiche, 0x28)[0]
+                                )
+                                if not (3 <= len(code) <= 4):
+                                    code = "BGL"
+                                aeroports.append((round(lat, 4), round(lon, 4), code))
+                            if taille_fiche < 0x2C:
+                                break
+                            debut_fiche += taille_fiche
                 if genre == 0x25 and nb_sous and len(objets) < 5000:  # objets
                     f.seek(debut)
                     sous = f.read(nb_sous * 16)
