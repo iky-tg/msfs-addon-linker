@@ -705,8 +705,17 @@ class Fenetre(Gtk.Window):
     def creer_onglet_parametres(self):
         grille = Gtk.Grid(column_spacing=10, row_spacing=10, margin=20)
         self.champ_community = self.ajouter_ligne(
-            grille, 0, T("Dossier Community :"), moteur.COMMUNITY, True
+            grille, 0, T("Dossier Community MSFS 2020 :"), moteur.COMMUNITY, True
         )
+        self.champ_community_2024 = self.ajouter_ligne(
+            grille, 1, T("Dossier Community MSFS 2024 :"), moteur.COMMUNITY_2024, True
+        )
+        bouton_chercher_2024 = Gtk.Button(label=T("Chercher"))
+        bouton_chercher_2024.set_tooltip_text(
+            T("Cherche le dossier Community de MSFS 2024 installé avec Steam")
+        )
+        bouton_chercher_2024.connect("clicked", self.on_chercher_community_2024)
+        grille.attach(bouton_chercher_2024, 3, 1, 1, 1)
         bouton_chercher = Gtk.Button(label=T("Chercher"))
         bouton_chercher.set_tooltip_text(
             T("Cherche le dossier Community de MSFS 2020 installé avec Steam")
@@ -714,15 +723,15 @@ class Fenetre(Gtk.Window):
         bouton_chercher.connect("clicked", self.on_chercher_community)
         grille.attach(bouton_chercher, 3, 0, 1, 1)
         self.champ_stock = self.ajouter_ligne(
-            grille, 1, T("Dossier de stockage :"), moteur.STOCK, True
+            grille, 2, T("Dossier de stockage :"), moteur.STOCK, True
         )
         self.champ_pmdg = self.ajouter_ligne(
-            grille, 2, T("Dossier des livrées PMDG tierces :"),
+            grille, 3, T("Dossier des livrées PMDG tierces :"),
             moteur.dossier_pmdg() or "", True
         )
         lettre = self.reglages.get("lettre_windows", "E:")
         self.champ_lettre = self.ajouter_ligne(
-            grille, 3, T("Lettre du disque sous Windows :"), lettre, False
+            grille, 4, T("Lettre du disque du stock sous Windows :"), lettre, False
         )
 
         self.combo_zoom = Gtk.ComboBoxText()
@@ -730,7 +739,7 @@ class Fenetre(Gtk.Window):
             self.combo_zoom.append(mode, T(mode))
         mode = self.mode_zoom()
         self.combo_zoom.set_active(ZOOM_MODES.index(mode) if mode in ZOOM_MODES else 2)
-        self.ajouter_widget(grille, 4, T("Zoom des images :"), self.combo_zoom)
+        self.ajouter_widget(grille, 5, T("Zoom des images :"), self.combo_zoom)
 
         ajustement = Gtk.Adjustment(
             value=self.delai_zoom(), lower=0.5, upper=30.0,
@@ -738,7 +747,7 @@ class Fenetre(Gtk.Window):
         )
         self.champ_delai = Gtk.SpinButton(adjustment=ajustement, digits=1)
         self.ajouter_widget(
-            grille, 5, T("Délai du survol (secondes) :"), self.champ_delai
+            grille, 6, T("Délai du survol (secondes) :"), self.champ_delai
         )
 
         self.combo_langue = Gtk.ComboBoxText()
@@ -748,18 +757,18 @@ class Fenetre(Gtk.Window):
         self.combo_langue.set_active_id(self.reglages.get("langue", "auto"))
         if self.combo_langue.get_active_id() is None:
             self.combo_langue.set_active_id("auto")
-        self.ajouter_widget(grille, 6, T("Langue :"), self.combo_langue)
+        self.ajouter_widget(grille, 7, T("Langue :"), self.combo_langue)
 
         self.case_derogation = Gtk.CheckButton(
             label=T("Ignorer l'interdiction de déplacer les mods non déplaçables "
                     "(DANGEREUX : à tes risques et périls)")
         )
         self.case_derogation.set_active(self.ignorer_protection())
-        grille.attach(self.case_derogation, 0, 7, 3, 1)
+        grille.attach(self.case_derogation, 0, 8, 3, 1)
 
         bouton = Gtk.Button(label=T("Enregistrer"))
         bouton.connect("clicked", self.on_enregistrer)
-        grille.attach(bouton, 1, 8, 1, 1)
+        grille.attach(bouton, 1, 9, 1, 1)
         bouton_reparer = Gtk.Button(label=T("Réparer les liens"))
         bouton_reparer.set_tooltip_text(T(
             "Après avoir déplacé ou renommé le stock ou le dossier PMDG : "
@@ -767,7 +776,7 @@ class Fenetre(Gtk.Window):
             "puis sur ce bouton pour recréer les liens cassés de Community."
         ))
         bouton_reparer.connect("clicked", self.on_reparer_liens)
-        grille.attach(bouton_reparer, 1, 9, 1, 1)
+        grille.attach(bouton_reparer, 1, 10, 1, 1)
         return grille
 
     def ajouter_widget(self, grille, rang, texte, widget):
@@ -817,8 +826,26 @@ class Fenetre(Gtk.Window):
             "Vérifie, puis clique sur « Enregistrer »."
         ) % (trouve, stock))
 
+    def on_chercher_community_2024(self, bouton):
+        trouve = config.chercher_community_2024()
+        if not trouve:
+            self.afficher_erreur(T(
+                "Aucun dossier Community de MSFS 2024 trouvé dans les "
+                "bibliothèques Steam.\nChoisis-le avec « Parcourir… »."
+            ))
+            return
+        self.champ_community_2024.set_text(trouve)
+        self.afficher_info(T(
+            "Dossier Community de MSFS 2024 trouvé :\n%s\n\n"
+            "Vérifie, puis clique sur « Enregistrer »."
+        ) % trouve)
+
     def on_enregistrer(self, bouton):
         community = self.champ_community.get_text().strip()
+        community_2024 = self.champ_community_2024.get_text().strip()
+        if community_2024 and not os.path.isdir(community_2024):
+            self.afficher_erreur(T("Dossier introuvable : %s") % community_2024)
+            return
         stock = self.champ_stock.get_text().strip()
         lettre = self.champ_lettre.get_text().strip().upper()
         if os.path.isdir(community) and not os.path.isdir(stock):
@@ -858,6 +885,7 @@ class Fenetre(Gtk.Window):
         reglages = dict(self.reglages)  # garde les réglages sans champ (ex. dossier_pmdg)
         reglages.update({
             "community": community,
+            "community_2024": community_2024,
             "stock": stock,
             "lettre_windows": lettre,
             "zoom_mode": self.combo_zoom.get_active_id() or "Les deux",
@@ -874,6 +902,7 @@ class Fenetre(Gtk.Window):
         self.reglages = reglages
         moteur.COMMUNITY = community
         moteur.STOCK = stock
+        moteur.COMMUNITY_2024 = community_2024
         moteur.DOSSIER_PMDG = reglages.get("dossier_pmdg")
         self.recharger()
         self.afficher_info(T("Réglages enregistrés, liste rechargée."))

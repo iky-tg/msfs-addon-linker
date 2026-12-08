@@ -171,4 +171,12 @@ ANGLAIS = {
     "Recréer les liens cassés de Community vers le stock et le dossier PMDG actuels ?\n(Pense à enregistrer d'abord les nouveaux chemins.)": 'Recreate the broken links in Community towards the current storage and PMDG folders?\n(Remember to save the new paths first.)',
     '%d lien(s) réparé(s).': '%d link(s) repaired.',
     '\n\nIntrouvables (ni dans le stock, ni dans le dossier PMDG) :\n%s': '\n\nNot found (neither in storage nor in the PMDG folder):\n%s',
+    # MSFS 2024
+    '%s existe déjà mais ne pointe pas vers %s : vérifie la lettre du disque dans les Paramètres.': '%s already exists but does not point to %s: check the drive letter in the Settings.',
+    'Dossier Community MSFS 2020 :': 'MSFS 2020 Community folder:',
+    'Dossier Community MSFS 2024 :': 'MSFS 2024 Community folder:',
+    'Cherche le dossier Community de MSFS 2024 installé avec Steam': 'Looks for the Community folder of MSFS 2024 installed with Steam',
+    'Lettre du disque du stock sous Windows :': 'Drive letter of the storage folder under Windows:',
+    'Aucun dossier Community de MSFS 2024 trouvé dans les bibliothèques Steam.\nChoisis-le avec « Parcourir… ».': 'No MSFS 2024 Community folder found in the Steam libraries.\nChoose it with “Browse…”.',
+    'Dossier Community de MSFS 2024 trouvé :\n%s\n\nVérifie, puis clique sur « Enregistrer ».': 'MSFS 2024 Community folder found:\n%s\n\nCheck, then click “Save”.',
 }

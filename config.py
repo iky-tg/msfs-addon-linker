@@ -20,6 +20,7 @@ def charger():
     if trouve:
         reglages["community"] = trouve
         reglages["stock"] = stock_par_defaut(trouve)
+    reglages["community_2024"] = chercher_community_2024() or ""
     try:
         with open(FICHIER, encoding="utf-8") as f:
             reglages.update(json.load(f))
@@ -71,21 +72,31 @@ def enregistrer_categories(categories):
         json.dump(categories, f, indent=2, ensure_ascii=False)
 
 
-def chercher_community():
-    # Cherche le dossier Community d'une installation Steam/Proton de MSFS 2020.
+# Numéro Steam et dossier de réglages de chaque simulateur.
+MSFS_2020 = ("1250410", "Microsoft Flight Simulator")
+MSFS_2024 = ("2537590", "Microsoft Flight Simulator 2024")
+
+
+def chercher_community_2024():
+    return chercher_community(MSFS_2024)
+
+
+def chercher_community(simulateur=MSFS_2020):
+    # Cherche le dossier Community d'une installation Steam/Proton de MSFS.
+    numero, dossier_msfs = simulateur
     fin = os.path.join(
-        "steamapps", "compatdata", "1250410", "pfx", "drive_c", "users",
-        "steamuser", "AppData", "Roaming", "Microsoft Flight Simulator",
+        "steamapps", "compatdata", numero, "pfx", "drive_c", "users",
+        "steamuser", "AppData", "Roaming", dossier_msfs,
         "Packages", "Community",
     )
     for bibliotheque in bibliotheques_steam():
         prefixe = os.path.join(
-            bibliotheque, "steamapps", "compatdata", "1250410", "pfx"
+            bibliotheque, "steamapps", "compatdata", numero, "pfx"
         )
         if not os.path.isdir(prefixe):
             continue
         # D'abord l'emplacement choisi dans MSFS (UserCfg.opt)...
-        chemin = community_selon_usercfg(prefixe)
+        chemin = community_selon_usercfg(prefixe, dossier_msfs)
         if chemin:
             return chemin
         # ... sinon l'emplacement par défaut.
@@ -95,13 +106,13 @@ def chercher_community():
     return None
 
 
-def community_selon_usercfg(prefixe):
+def community_selon_usercfg(prefixe, dossier_msfs="Microsoft Flight Simulator"):
     # Lit InstalledPackagesPath dans UserCfg.opt (chemin Windows, par exemple
     # "Z:\\mnt\\GamesStor\\...\\Packages") et le traduit en chemin Linux
     # grâce aux lettres de disque de Proton (pfx/dosdevices).
     fichier = os.path.join(
         prefixe, "drive_c", "users", "steamuser", "AppData", "Roaming",
-        "Microsoft Flight Simulator", "UserCfg.opt",
+        dossier_msfs, "UserCfg.opt",
     )
     try:
         with open(fichier, encoding="utf-8", errors="replace") as f:

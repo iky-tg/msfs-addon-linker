@@ -74,9 +74,15 @@ def creer_jonction(lien, cible):
         os.symlink(os.path.realpath(cible), lien)
         return
     racine = _racine_montage(cible)
-    if _racine_montage(os.path.dirname(lien)) != racine:
-        raise OSError(T("Le stock et Community doivent être sur le même disque NTFS."))
     lettre = config.charger().get("lettre_windows", "E:")
+    racine_lien = _racine_montage(os.path.dirname(lien))
+    if racine_lien != racine:
+        # Jonction vers un autre disque NTFS (ex. Community de MSFS 2024 sur D:,
+        # stock sur E:) : Windows la suit directement, mais sous Linux ntfs-3g
+        # la traduit en <disque du lien>/.NTFS-3G/E:/..., d'où ce petit lien.
+        if not est_ntfs(cible):
+            raise OSError(T("Le stock et Community doivent être sur le même disque NTFS."))
+        _preparer_autre_disque(racine_lien, racine, lettre)
     relatif = os.path.relpath(os.path.realpath(cible), racine).replace("/", "\\")
     cible_windows = lettre + "\\" + relatif
     os.mkdir(lien)
@@ -89,6 +95,21 @@ def creer_jonction(lien, cible):
         os.rmdir(lien)
         raise
     _attendre_lien(lien)
+
+
+def _preparer_autre_disque(racine_lien, racine_cible, lettre):
+    # Crée <racine_lien>/.NTFS-3G/<lettre> -> <racine_cible> s'il manque.
+    dossier = os.path.join(racine_lien, ".NTFS-3G")
+    raccourci = os.path.join(dossier, lettre.upper())
+    if os.path.lexists(raccourci):
+        if os.path.realpath(raccourci) != os.path.realpath(racine_cible):
+            raise OSError(T(
+                "%s existe déjà mais ne pointe pas vers %s : "
+                "vérifie la lettre du disque dans les Paramètres."
+            ) % (raccourci, racine_cible))
+        return
+    os.makedirs(dossier, exist_ok=True)
+    os.symlink(racine_cible, raccourci)
 
 
 def _supprimer_lien(chemin):

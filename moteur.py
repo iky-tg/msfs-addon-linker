@@ -11,6 +11,8 @@ import textes
 _reglages = config.charger()
 COMMUNITY = _reglages["community"]
 STOCK = _reglages["stock"]
+# Dossier Community de MSFS 2024 ("" si MSFS 2024 n'est pas installé).
+COMMUNITY_2024 = _reglages.get("community_2024") or ""
 # Dossier des livrées PMDG tierces, s'il a été mémorisé (sinon déduit du stock).
 DOSSIER_PMDG = _reglages.get("dossier_pmdg")
 
