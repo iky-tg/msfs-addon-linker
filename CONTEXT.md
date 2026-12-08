@@ -70,7 +70,7 @@ Ajouts du 6 décembre 2026 : nettoyage des fichiers de test ; onglet Carte (6 sc
 
 Ajouts du 8 décembre 2026 : la fenêtre se rouvre à sa dernière taille, agrandie ou non (`on_taille_changee`, `on_fermeture` dans `gui.py`) ; recherche de MSFS dans toutes les bibliothèques Steam et lecture de `UserCfg.opt` (voir §4.12) ; bouton « Chercher » dans les Paramètres (`on_chercher_community`), qui remplit Community et stock sans enregistrer ; « Enregistrer » propose de créer le dossier de stockage s'il n'existe pas. Tout testé sur la machine de l'utilisateur (Community NTFS trouvé via `UserCfg.opt`). Carte : position lue dans les `.bgl` (FBW-Field = KFBW, Seychelles, chornobyl par ses objets, tous placés automatiquement) ; noms des pays et villes selon le zoom, sans chevauchement (testé). Données brutes Natural Earth téléchargées dans `brut/` (ignoré par git).
 
-Version anglaise faite et testée le 8 décembre 2026 (onglets Mods, Carte, Paramètres, messages de `liens.py`, noms des catégories et des pays). `README.md` en anglais, `README.fr.md` en français. Reste pour la diffusion sur flightsim.to : icône à revoir, page de présentation et archive à préparer.
+Version anglaise faite et testée le 8 décembre 2026 (onglets Mods, Carte, Paramètres, messages de `liens.py`, noms des catégories et des pays). `README.md` en anglais, `README.fr.md` en français. Reste pour la diffusion sur flightsim.to (reportée à plus tard) : page de présentation et archive à préparer.
 
 ## 7. Reste à faire
 - **Tester MSFS 2020 réellement installé sur un disque Linux (ext4)** avec les liens symboliques : on ne sait pas encore si MSFS les accepte sous Proton. Chercher un testeur et noter le résultat dans le README.
@@ -79,7 +79,7 @@ Version anglaise faite et testée le 8 décembre 2026 (onglets Mods, Carte, Para
 2. **Carte du monde pour les scenery** : fait le 6 décembre 2026 (voir Architecture et État). Reste : peut-être plusieurs points pour une même scenery (par exemple les Seychelles) ou une carte plus détaillée pour les gros zooms.
 3. Nettoyage : fait le 6 décembre 2026.
 4. MSFS 2024 : second dossier Community, profils.
-5. Icône à revoir ; option pour limiter la recherche au titre ; dossier `_pmdg-...` visible dans le Linker de bad2000.
+5. Icône : refaite le 8 décembre 2026 (avion ajouté sur le dossier). Option pour limiter la recherche au titre ; dossier `_pmdg-...` visible dans le Linker de bad2000.
 
 ## 8. Reprendre dans une nouvelle conversation
 
