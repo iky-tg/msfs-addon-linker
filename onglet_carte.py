@@ -13,6 +13,7 @@ from gi.repository import Gdk, GdkPixbuf, Gtk
 
 import carte
 import moteur
+from textes import T
 
 ZOOM_MAX = 40.0
 PAS_DE_GRILLE = (30, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05)
@@ -55,7 +56,7 @@ class OngletCarte(Gtk.Box):
         gauche = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.magasin = Gtk.ListStore(str, str, str)  # nom, titre, position
         self.vue = Gtk.TreeView(model=self.magasin)
-        for numero, titre in ((1, "Scenery"), (2, "Position")):
+        for numero, titre in ((1, T("Scenery")), (2, T("Position"))):
             colonne = Gtk.TreeViewColumn(titre, Gtk.CellRendererText(), text=numero)
             colonne.set_resizable(True)
             colonne.set_sort_column_id(numero)
@@ -67,10 +68,10 @@ class OngletCarte(Gtk.Box):
         gauche.pack_start(defilement, True, True, 0)
 
         aide = Gtk.Label(
-            label="Choisis une scenery dans la liste, puis clique sur la carte "
+            label=T("Choisis une scenery dans la liste, puis clique sur la carte "
             "pour la placer (le clic s'accroche à un aéroport proche). "
             "Molette : zoom. Glisser : déplacer la carte. "
-            "Point jaune : la scenery choisie ; points rouges : les autres."
+            "Point jaune : la scenery choisie ; points rouges : les autres.")
         )
         aide.set_line_wrap(True)
         aide.set_max_width_chars(36)
@@ -79,19 +80,19 @@ class OngletCarte(Gtk.Box):
 
         ligne_icao = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.entree_icao = Gtk.Entry()
-        self.entree_icao.set_placeholder_text("Code ICAO ou lat, lon")
+        self.entree_icao.set_placeholder_text(T("Code ICAO ou lat, lon"))
         self.entree_icao.set_width_chars(12)
         self.entree_icao.connect("activate", self.on_placer_icao)
-        bouton_icao = Gtk.Button(label="Placer")
+        bouton_icao = Gtk.Button(label=T("Placer"))
         bouton_icao.connect("clicked", self.on_placer_icao)
         ligne_icao.pack_start(self.entree_icao, True, True, 0)
         ligne_icao.pack_start(bouton_icao, False, False, 0)
         gauche.pack_start(ligne_icao, False, False, 0)
 
-        bouton_retirer = Gtk.Button(label="Retirer la position choisie à la main")
+        bouton_retirer = Gtk.Button(label=T("Retirer la position choisie à la main"))
         bouton_retirer.connect("clicked", self.on_retirer)
         gauche.pack_start(bouton_retirer, False, False, 0)
-        bouton_actualiser = Gtk.Button(label="Actualiser la liste")
+        bouton_actualiser = Gtk.Button(label=T("Actualiser la liste"))
         bouton_actualiser.connect("clicked", lambda b: self.actualiser())
         gauche.pack_start(bouton_actualiser, False, False, 0)
 
@@ -101,7 +102,7 @@ class OngletCarte(Gtk.Box):
         for texte, action in (
             ("−", lambda b: self.changer_zoom(1 / 1.6)),
             ("+", lambda b: self.changer_zoom(1.6)),
-            ("Tout voir", lambda b: self.tout_voir()),
+            (T("Tout voir"), lambda b: self.tout_voir()),
         ):
             bouton = Gtk.Button(label=texte)
             bouton.connect("clicked", action)
@@ -138,8 +139,12 @@ class OngletCarte(Gtk.Box):
     @staticmethod
     def texte_position(position):
         if position is None:
-            return "à placer"
-        return "à la main" if position[2] == "manuel" else position[2]
+            return T("à placer")
+        if position[2] == "manuel":
+            return T("à la main")
+        if position[2] == "objets":
+            return T("objets")
+        return position[2]
 
     def actualiser(self):
         self.titres = {}
@@ -190,27 +195,27 @@ class OngletCarte(Gtk.Box):
 
     def on_placer_icao(self, widget):
         if not self.nom_selectionne:
-            self.etat.set_text("Choisis d'abord une scenery dans la liste.")
+            self.etat.set_text(T("Choisis d'abord une scenery dans la liste."))
             return
         texte = self.entree_icao.get_text().strip()
         nombres = re.findall(r"-?\d+(?:[.,]\d+)?", texte)
         if len(nombres) == 2 and not re.search(r"[A-Za-z]", texte):
             lat, lon = (float(n.replace(",", ".")) for n in nombres)
             if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-                self.etat.set_text("Coordonnées hors limites : " + texte)
+                self.etat.set_text(T("Coordonnées hors limites : %s") % texte)
                 return
             self.placer(self.nom_selectionne, lat, lon)
             self.centrer_sur(lat, lon, 12.0)
-            self.etat.set_text("Placée en %.4f°, %.4f°" % (lat, lon))
+            self.etat.set_text(T("Placée en %.4f°, %.4f°") % (lat, lon))
             return
         code = texte.upper()
         trouve = carte.aeroports().get(code)
         if not trouve:
-            self.etat.set_text("Code inconnu : " + (code or "(vide)"))
+            self.etat.set_text(T("Code inconnu : %s") % (code or T("(vide)")))
             return
         self.placer(self.nom_selectionne, trouve[0], trouve[1])
         self.centrer_sur(trouve[0], trouve[1], 12.0)
-        self.etat.set_text("Placée sur " + code + " : " + trouve[2])
+        self.etat.set_text(T("Placée sur %s : %s") % (code, trouve[2]))
 
     # ----- Zoom et déplacement -----
     def tout_voir(self):
@@ -382,7 +387,7 @@ class OngletCarte(Gtk.Box):
                 self.proche = aeroport
         texte = "Lat %.3f°   Lon %.3f°" % point
         if self.proche:
-            texte += "   —   %s : %s (clic = placer ici)" % (
+            texte += T("   —   %s : %s (clic = placer ici)") % (
                 self.proche[0], self.proche[3],
             )
         self.etat.set_text(texte)

@@ -6,6 +6,7 @@ import re
 from collections import Counter
 
 import config
+import textes
 
 _reglages = config.charger()
 COMMUNITY = _reglages["community"]
@@ -115,7 +116,35 @@ def contient_modele_de_vol(dossier_airplanes_):
     return False
 
 
+# Nom anglais des catégories de base (les dossiers du stock portent ces noms).
+CATEGORIES_EN = {
+    "Avions": "Aircraft",
+    "Livrées": "Liveries",
+    "Scenery": "Scenery",
+    "Instruments": "Instruments",
+    "Sons": "Sounds",
+    "Outils et divers": "Tools and misc",
+    "À classer": "Unsorted",
+}
+CATEGORIES_DE_BASE = tuple(CATEGORIES_EN)
+
+
+def nom_categorie(francais):
+    # Nom à utiliser pour une catégorie de base : si son dossier existe déjà
+    # dans le stock (en français ou en anglais), on le réutilise ; sinon on
+    # prend le nom dans la langue de l'outil.
+    anglais = CATEGORIES_EN.get(francais, francais)
+    for nom in (francais, anglais):
+        if os.path.isdir(os.path.join(STOCK, nom)):
+            return nom
+    return anglais if textes.langue() == "en" else francais
+
+
 def categorie_auto(chemin, manifest):
+    return nom_categorie(_categorie_auto_fr(chemin, manifest))
+
+
+def _categorie_auto_fr(chemin, manifest):
     type_contenu = (manifest.get("content_type") or "").upper()
     if type_contenu == "SCENERY":
         return "Scenery"
@@ -154,7 +183,7 @@ def _ajouter_interne(mods, choix, paquet, airplanes, nom, etat):
         "titre": nom + "  [" + paquet + "]",
         "createur": "",
         "type": "LIVERY",
-        "categorie": choix.get(cle) or "Livrées",
+        "categorie": choix.get(cle) or nom_categorie("Livrées"),
         "etat": etat,
     })
 

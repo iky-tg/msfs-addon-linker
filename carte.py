@@ -22,8 +22,9 @@ _villes = None
 
 
 def langue():
-    # Langue des noms de pays : "fr" ou "en" (réglage "langue", français par défaut).
-    return "en" if config.charger().get("langue") == "en" else "fr"
+    # Langue des noms de pays : celle de l'interface ("fr" ou "en").
+    import textes
+    return textes.langue()
 
 
 def pays():

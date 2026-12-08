@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+# Traduction de l'interface de l'Addon Linker.
+# Les textes sont écrits en français dans le code, entourés de T("...").
+# En anglais, T() renvoie la traduction trouvée dans ANGLAIS (ou le texte
+# français s'il manque une traduction).
+import os
+
+import config
+
+_langue = None
+
+
+def langue():
+    # "fr" ou "en". Réglage "langue" : "auto" (langue de Linux), "fr" ou "en".
+    global _langue
+    if _langue is None:
+        choix = config.charger().get("langue", "auto")
+        if choix in ("fr", "en"):
+            _langue = choix
+        else:
+            systeme = ""
+            for variable in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+                systeme = os.environ.get(variable, "")
+                if systeme:
+                    break
+            _langue = "fr" if systeme.lower().startswith("fr") else "en"
+    return _langue
+
+
+def T(texte):
+    if langue() == "en":
+        return ANGLAIS.get(texte, texte)
+    return texte
+
+
+ANGLAIS = {
+    # Onglets
+    "Mods": "Mods",
+    "Carte": "Map",
+    "Paramètres": "Settings",
+
+    # Onglet Paramètres
+    "Dossier Community :": "Community folder:",
+    "Dossier de stockage :": "Storage folder:",
+    "Lettre du disque sous Windows :": "Drive letter under Windows:",
+    "Zoom des images :": "Image zoom:",
+    "Délai du survol (secondes) :": "Hover delay (seconds):",
+    "Langue :": "Language:",
+    "Automatique (langue de Linux)": "Automatic (Linux language)",
+    "Double-clic": "Double-click",
+    "Survol": "Hover",
+    "Les deux": "Both",
+    "Désactivé": "Disabled",
+    "Ignorer l'interdiction de déplacer les mods non déplaçables "
+    "(DANGEREUX : à tes risques et périls)":
+        "Ignore the ban on moving non-movable mods (DANGEROUS: at your own risk)",
+    "Enregistrer": "Save",
+    "Parcourir…": "Browse…",
+    "Chercher": "Search",
+    "Cherche le dossier Community de MSFS 2020 installé avec Steam":
+        "Looks for the Community folder of MSFS 2020 installed with Steam",
+    "Choisir un dossier": "Choose a folder",
+    "Annuler": "Cancel",
+    "Choisir": "Choose",
+    "Aucun dossier Community trouvé dans les bibliothèques Steam.\n"
+    "Choisis-le avec « Parcourir… ».":
+        "No Community folder found in the Steam libraries.\n"
+        "Choose it with “Browse…”.",
+    "Dossier Community trouvé :\n%s\n\nDossier de stockage proposé :\n%s\n\n"
+    "Vérifie, puis clique sur « Enregistrer ».":
+        "Community folder found:\n%s\n\nSuggested storage folder:\n%s\n\n"
+        "Check, then click “Save”.",
+    "Le dossier de stockage n'existe pas encore :\n%s\n\nLe créer ?":
+        "The storage folder does not exist yet:\n%s\n\nCreate it?",
+    "Impossible de créer le dossier : %s": "Cannot create the folder: %s",
+    "Dossier introuvable : %s": "Folder not found: %s",
+    "La lettre du disque doit ressembler à E: (une lettre suivie de deux-points).":
+        "The drive letter must look like E: (a letter followed by a colon).",
+    "ATTENTION : en ignorant la protection, tu pourras déplacer des mods "
+    "gérés par des installateurs externes (PMDG Operations Center, FlyByWire…).\n"
+    "Cela peut les casser ou leur faire perdre leurs mises à jour.\n\n"
+    "Continuer, à tes risques et périls ?":
+        "WARNING: by ignoring the protection, you will be able to move mods "
+        "managed by external installers (PMDG Operations Center, FlyByWire…).\n"
+        "This may break them or make them lose their updates.\n\n"
+        "Continue at your own risk?",
+    "Réglages enregistrés, liste rechargée.": "Settings saved, list reloaded.",
+    "La nouvelle langue sera utilisée au prochain lancement de l'outil.":
+        "The new language will be used the next time the tool starts.",
+    "Erreur": "Error",
+
+    # Onglet Mods
+    'Dans Community': 'In Community',
+    'Déplacé – actif': 'Moved – active',
+    'Déplacé – inactif': 'Moved – inactive',
+    'Non déplaçables': 'Non-movable',
+    ' [non déplaçable]': ' [non-movable]',
+    'Tout afficher': 'Show all',
+    'Actif': 'Active',
+    'Image': 'Image',
+    'Mod': 'Mod',
+    'Catégorie': 'Category',
+    'État': 'Status',
+    'Créateur': 'Creator',
+    'Dossier': 'Folder',
+    'Mot-clé (titre, créateur, catégorie, dossier…)': 'Keyword (title, creator, category, folder…)',
+    'Toutes les catégories': 'All categories',
+    'catégories': 'categories',
+    'Tous les états': 'All statuses',
+    'états': 'statuses',
+    'Déplacer vers le stock (un lien reste dans Community)': 'Move to storage (a link stays in Community)',
+    'Remettre dans Community (sans lien)': 'Put back into Community (no link)',
+    "Ce mod n'a pas d'image.": 'This mod has no image.',
+    'Rendre déplaçable': 'Make movable',
+    'Rendre non déplaçable': 'Make non-movable',
+    '%d / %d mods': '%d / %d mods',
+    '« %s » est non déplaçable : il reste dans Community.\nClic droit pour le rendre déplaçable, ou active la dérogation dans Paramètres (à tes risques et périls).': '“%s” is non-movable: it stays in Community.\nRight-click to make it movable, or enable the override in Settings (at your own risk).',
+    '« %s » est un vrai dossier dans Community.\nLe déplacer vers le stock et le désactiver ?': '“%s” is a real folder in Community.\nMove it to storage and deactivate it?',
+    '\n\nATTENTION : ce mod est non déplaçable (installateur externe ?). Dérogation active : à tes risques et périls.': '\n\nWARNING: this mod is non-movable (external installer?). Override enabled: at your own risk.',
+    '\n(%d mod(s) non déplaçable(s) sont ignoré(s).)': '\n(%d non-movable mod(s) ignored.)',
+    '\n\nATTENTION : %d mod(s) non déplaçable(s) seront déplacés (dérogation active), à tes risques et périls.': '\n\nWARNING: %d non-movable mod(s) will be moved (override enabled), at your own risk.',
+    'Aucun mod à déplacer dans la sélection : choisis des mods « Dans Community » (Ctrl+clic ou Maj+clic pour en choisir plusieurs).': 'No mod to move in the selection: choose “In Community” mods (Ctrl+click or Shift+click to choose several).',
+    'Déplacer %d mod(s) vers le stock, dans le dossier de leur catégorie ?\nUn lien reste dans Community : ils restent actifs.': 'Move %d mod(s) to storage, into their category folder?\nA link stays in Community: they remain active.',
+    '%d mod(s) déplacé(s) vers le stock.': '%d mod(s) moved to storage.',
+    '\n(%d mod(s) ignoré(s) : déjà dans Community, ou livrées internes.)': '\n(%d mod(s) ignored: already in Community, or internal liveries.)',
+    'Aucun mod à remettre : choisis des mods « Déplacé – actif » ou « Déplacé – inactif ».': 'No mod to put back: choose “Moved – active” or “Moved – inactive” mods.',
+    'Remettre %d mod(s) dans Community, sans lien ?\nLeur dossier sort du stock et ils deviennent actifs.': 'Put %d mod(s) back into Community, without a link?\nTheir folder leaves storage and they become active.',
+    '%d mod(s) remis dans Community.': '%d mod(s) put back into Community.',
+
+    # Messages de liens.py
+    'Le stock et Community doivent être sur le même disque NTFS.': 'Storage and Community must be on the same NTFS drive.',
+    "Le lien n'est pas encore reconnu par le système, réessaie dans quelques secondes : %s": 'The link is not recognised by the system yet, try again in a few seconds: %s',
+    'Absent du stock : %s': 'Not in storage: %s',
+    'Déjà présent dans Community : %s': 'Already in Community: %s',
+    'Absent de Community : %s': 'Not in Community: %s',
+    "Ce n'est pas un vrai dossier de Community : %s": 'Not a real Community folder: %s',
+    'Déjà présent dans le stock : %s': 'Already in storage: %s',
+    "Ce n'est pas un lien : %s": 'Not a link: %s',
+    'Catégorie non modifiable pour une livrée interne : %s': 'Category cannot be changed for an internal livery: %s',
+    "Ce mod n'est pas dans le stock : %s": 'This mod is not in storage: %s',
+    'Déjà présent dans cette catégorie : %s': 'Already in this category: %s',
+    "Livrée interne : non géré pour l'instant : %s": 'Internal livery: not supported yet: %s',
+
+    # Onglet Carte
+    'Scenery': 'Scenery',
+    'Position': 'Position',
+    "Choisis une scenery dans la liste, puis clique sur la carte pour la placer (le clic s'accroche à un aéroport proche). Molette : zoom. Glisser : déplacer la carte. Point jaune : la scenery choisie ; points rouges : les autres.": 'Choose a scenery in the list, then click on the map to place it (the click snaps to a nearby airport). Wheel: zoom. Drag: move the map. Yellow dot: the chosen scenery; red dots: the others.',
+    'Code ICAO ou lat, lon': 'ICAO code or lat, lon',
+    'Placer': 'Place',
+    'Retirer la position choisie à la main': 'Remove the manually chosen position',
+    'Actualiser la liste': 'Refresh the list',
+    'Tout voir': 'Show all',
+    "Choisis d'abord une scenery dans la liste.": 'First choose a scenery in the list.',
+    'à placer': 'to place',
+    'à la main': 'manual',
+    'objets': 'objects',
+    'Coordonnées hors limites : %s': 'Coordinates out of range: %s',
+    'Placée en %.4f°, %.4f°': 'Placed at %.4f°, %.4f°',
+    'Code inconnu : %s': 'Unknown code: %s',
+    '(vide)': '(empty)',
+    'Placée sur %s : %s': 'Placed on %s: %s',
+    '   —   %s : %s (clic = placer ici)': '   —   %s: %s (click = place here)',
+}

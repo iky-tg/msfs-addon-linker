@@ -9,6 +9,7 @@ import time
 
 import config
 import moteur
+from textes import T
 
 CARACTERES_INTERDITS = re.compile(r'[\\/:*?"<>|]')
 
@@ -16,7 +17,7 @@ CARACTERES_INTERDITS = re.compile(r'[\\/:*?"<>|]')
 def nom_de_dossier(categorie):
     # Nom de catégorie utilisable comme nom de dossier NTFS.
     propre = CARACTERES_INTERDITS.sub("_", categorie).strip().rstrip(".")
-    return propre or "À classer"
+    return propre or moteur.nom_categorie("À classer")
 
 
 def _racine_montage(chemin):
@@ -74,7 +75,7 @@ def creer_jonction(lien, cible):
         return
     racine = _racine_montage(cible)
     if _racine_montage(os.path.dirname(lien)) != racine:
-        raise OSError("Le stock et Community doivent être sur le même disque NTFS.")
+        raise OSError(T("Le stock et Community doivent être sur le même disque NTFS."))
     lettre = config.charger().get("lettre_windows", "E:")
     relatif = os.path.relpath(os.path.realpath(cible), racine).replace("/", "\\")
     cible_windows = lettre + "\\" + relatif
@@ -95,10 +96,10 @@ def _supprimer_lien(chemin):
     if _attendre_lien(chemin):
         os.unlink(chemin)
     else:
-        raise OSError(
+        raise OSError(T(
             "Le lien n'est pas encore reconnu par le système, réessaie dans "
-            "quelques secondes : " + os.path.basename(chemin)
-        )
+            "quelques secondes : %s"
+        ) % os.path.basename(chemin))
 
 
 def _dans_stock(nom):
@@ -127,9 +128,9 @@ def activer(nom):
     # Mod du stock : crée dans Community une jonction vers lui.
     lien, source = moteur.chemins(nom)
     if not os.path.isdir(source):
-        raise FileNotFoundError("Absent du stock : " + nom)
+        raise FileNotFoundError(T("Absent du stock : %s") % nom)
     if os.path.lexists(lien):
-        raise FileExistsError("Déjà présent dans Community : " + nom)
+        raise FileExistsError(T("Déjà présent dans Community : %s") % nom)
     creer_jonction(lien, source)
 
 
@@ -147,16 +148,16 @@ def desactiver(nom):
         os.makedirs(os.path.dirname(destination), exist_ok=True)
         shutil.move(chemin, destination)
     else:
-        raise FileNotFoundError("Absent de Community : " + nom)
+        raise FileNotFoundError(T("Absent de Community : %s") % nom)
 
 
 def ranger_en_stock(nom, categorie=None):
     # Vrai dossier de Community : déplacé dans le stock, remplacé par une jonction.
     chemin = os.path.join(moteur.COMMUNITY, nom)
     if os.path.islink(chemin) or not os.path.isdir(chemin):
-        raise ValueError("Ce n'est pas un vrai dossier de Community : " + nom)
+        raise ValueError(T("Ce n'est pas un vrai dossier de Community : %s") % nom)
     if _dans_stock(nom):
-        raise FileExistsError("Déjà présent dans le stock : " + nom)
+        raise FileExistsError(T("Déjà présent dans le stock : %s") % nom)
     destination = destination_stock(nom, categorie)
     os.makedirs(os.path.dirname(destination), exist_ok=True)
     shutil.move(chemin, destination)
@@ -167,9 +168,9 @@ def recreer_lien(nom):
     # Remplace un ancien lien par une jonction Windows vers le même mod du stock.
     lien, source = moteur.chemins(nom)
     if not os.path.lexists(lien):
-        raise ValueError("Ce n'est pas un lien : " + nom)
+        raise ValueError(T("Ce n'est pas un lien : %s") % nom)
     if not os.path.isdir(source):
-        raise FileNotFoundError("Absent du stock : " + nom)
+        raise FileNotFoundError(T("Absent du stock : %s") % nom)
     _supprimer_lien(lien)
     creer_jonction(lien, source)
 
@@ -177,15 +178,15 @@ def recreer_lien(nom):
 def changer_categorie(nom, nouvelle):
     # Déplace un mod rangé dans le dossier de la nouvelle catégorie.
     if "/" in nom:
-        raise ValueError("Catégorie non modifiable pour une livrée interne : " + nom)
+        raise ValueError(T("Catégorie non modifiable pour une livrée interne : %s") % nom)
     source = moteur.trouver_dans_stock(nom)
     if not source:
-        raise ValueError("Ce mod n'est pas dans le stock : " + nom)
+        raise ValueError(T("Ce mod n'est pas dans le stock : %s") % nom)
     destination = os.path.join(moteur.STOCK, nom_de_dossier(nouvelle), nom)
     if os.path.abspath(source) == os.path.abspath(destination):
         return
     if os.path.lexists(destination):
-        raise FileExistsError("Déjà présent dans cette catégorie : " + nom)
+        raise FileExistsError(T("Déjà présent dans cette catégorie : %s") % nom)
     lien = os.path.join(moteur.COMMUNITY, nom)
     actif = os.path.lexists(lien)
     if actif:
@@ -206,10 +207,10 @@ def remettre_dans_community(nom):
     # Mod du stock : supprime son lien dans Community (s'il existe),
     # puis remet le vrai dossier à la place.
     if "/" in nom:
-        raise ValueError("Livrée interne : non géré pour l'instant : " + nom)
+        raise ValueError(T("Livrée interne : non géré pour l'instant : %s") % nom)
     source = moteur.trouver_dans_stock(nom)
     if not source:
-        raise FileNotFoundError("Absent du stock : " + nom)
+        raise FileNotFoundError(T("Absent du stock : %s") % nom)
     lien = os.path.join(moteur.COMMUNITY, nom)
     if os.path.lexists(lien):
         _supprimer_lien(lien)

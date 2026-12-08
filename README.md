@@ -1,39 +1,42 @@
 # MSFS Addon Linker (Linux)
 
-Outil graphique (Python + GTK 3) pour gérer les mods de **Microsoft Flight Simulator 2020** sous Linux, sur le modèle du *MSFS Addons Linker* de bad2000 (Windows).
+*[Version française](README.fr.md)*
 
-## Principe
+A graphical tool (Python + GTK 3) to manage **Microsoft Flight Simulator 2020** mods on Linux, modelled on bad2000's *MSFS Addons Linker* (Windows).
 
-L'outil déplace les mods hors du dossier `Community` de MSFS, vers un **dossier de stockage** rangé en sous-dossiers par catégorie, et les remplace par des **liens**. Activer un mod recrée son lien, le désactiver le supprime : les mods inutilisés ne chargent plus le simulateur, sans être effacés.
+## How it works
 
-Le type de lien dépend du disque qui contient `Community` (détecté automatiquement) :
+The tool moves mods out of the MSFS `Community` folder into a **storage folder** organised in sub-folders by category, and replaces them with **links**. Activating a mod recreates its link, deactivating it removes the link: unused mods no longer load in the simulator, without being deleted.
 
-- **Disque NTFS** (par exemple un disque partagé avec Windows, monté avec ntfs-3g) : l'outil crée de vraies **jonctions Windows** depuis Linux. MSFS (via Proton) les lit normalement, et elles sont aussi reconnues par Windows et par le Linker de bad2000.
-- **Disque Linux** (ext4, btrfs, etc.), par exemple MSFS installé uniquement sous Linux via Steam : l'outil crée des **liens symboliques** ordinaires.
+The type of link depends on the drive that holds `Community` (detected automatically):
 
-## Fonctionnalités
+- **NTFS drive** (for example a drive shared with Windows, mounted with ntfs-3g): the tool creates real **Windows junctions** from Linux. MSFS (through Proton) reads them normally, and they are also recognised by Windows and by bad2000's Linker.
+- **Linux drive** (ext4, btrfs, etc.), for example MSFS installed only on Linux through Steam: the tool creates ordinary **symbolic links**.
 
-- Liste de tous les mods avec miniature (agrandie au double-clic ou au survol, délai réglable).
-- Activer / désactiver un mod d'une case à cocher.
-- Déplacer des mods vers le stock en laissant un lien dans Community.
-- Remettre des mods du stock dans Community, sous forme de vrais dossiers, sans lien.
-- Catégories déduites des `manifest.json` et du contenu des dossiers, modifiables à la main (le dossier du stock suit).
-- Filtres : mot-clé multi-mots, catégories et états à choix multiples.
-- Mods non déplaçables (PMDG, FlyByWire… et choix de l'utilisateur), avec dérogation à ses risques dans les paramètres.
-- Livrées PMDG rangées à l'intérieur des dossiers `pmdg-aircraft-*-liveries` : gérées une par une.
-- Détection automatique du dossier Community d'une installation Steam/Proton (Steam classique, Debian/Mint ou Flatpak), dans toutes les bibliothèques Steam, y compris quand l'emplacement des paquets a été changé dans MSFS. Bouton « Chercher » dans les Paramètres.
-- La fenêtre se rouvre à sa dernière taille (agrandie ou non).
-- Onglet **Carte** : les scenery sont placées sur une carte du monde, automatiquement quand leur nom contient un code d'aéroport (ICAO), sinon à la main (clic, code ICAO ou coordonnées). Zoom à la molette, déplacement à la souris, grille de latitude/longitude, aéroports affichés quand on zoome. Position lue aussi dans les fichiers `.bgl` des scenery (aéroports fictifs ou sans code reconnu, scenery sans aéroport). Noms des pays et des villes affichés selon le zoom.
+## Features
 
-## Prérequis
+- List of all mods with thumbnails (enlarged on double-click or hover, adjustable delay).
+- Activate / deactivate a mod with a checkbox.
+- Move mods to storage, leaving a link in Community.
+- Put mods back from storage into Community, as real folders, without a link.
+- Categories deduced from `manifest.json` files and folder contents, editable by hand (the storage folder follows).
+- Filters: multi-word keyword, multiple-choice categories and statuses.
+- Non-movable mods (PMDG, FlyByWire… and the user's own choices), with an at-your-own-risk override in the settings.
+- PMDG liveries stored inside the `pmdg-aircraft-*-liveries` folders: managed one by one.
+- Automatic detection of the Community folder of a Steam/Proton installation (regular Steam, Debian/Mint or Flatpak), in every Steam library, including when the package location was changed in MSFS. **Search** button in the Settings.
+- The window reopens at its last size (maximised or not).
+- Interface in English or French: follows the Linux language, can be changed in the Settings. Category names (storage sub-folders) follow the language, but an existing folder is never renamed.
+- **Map** tab: sceneries are placed on a world map, automatically when their name contains an airport (ICAO) code or from the scenery's `.bgl` files (fictional airports, unknown codes, sceneries without an airport), otherwise by hand (click, ICAO code or coordinates). Mouse-wheel zoom, drag to move, latitude/longitude grid, country and city names and airports shown depending on the zoom level.
 
-- Linux (testé sur Linux Mint 22.3 Cinnamon), Python 3.12 et GTK 3 :
+## Requirements
+
+- Linux (tested on Linux Mint 22.3 Cinnamon), Python 3.12 and GTK 3:
   `sudo apt install python3-gi gir1.2-gtk-3.0`
-- MSFS 2020 installé via Steam avec Proton (MSFS 2024 non testé).
-- Sur un disque NTFS : le disque qui contient `Community` **et** le stock doit être le même, monté avec ntfs-3g (type `fuseblk`).
-- Sur un disque Linux : le stock peut être n'importe où, mais le déplacement d'un mod vers un autre disque est une copie, donc plus lent.
+- MSFS 2020 installed through Steam with Proton (MSFS 2024 not tested).
+- On an NTFS drive: `Community` **and** the storage folder must be on the same drive, mounted with ntfs-3g (type `fuseblk`).
+- On a Linux drive: the storage folder can be anywhere, but moving a mod to another drive is a copy, so it is slower.
 
-## Lancement
+## Running
 
 ```
 git clone https://github.com/iky-tg/msfs-addon-linker.git
@@ -41,29 +44,29 @@ cd msfs-addon-linker
 python3 gui.py
 ```
 
-Un modèle de lanceur pour le menu Linux et une icône sont dans `extras/`.
+A launcher template for the Linux menu and an icon are in `extras/`.
 
-## Premier réglage
+## First setup
 
-Au premier lancement, l'outil cherche le `Community` de MSFS 2020 dans toutes les bibliothèques Steam (fichier `libraryfolders.vdf`), à l'emplacement choisi dans MSFS (`InstalledPackagesPath` du fichier `UserCfg.opt`) ou à défaut à l'emplacement par défaut. Il crée un stock sur le même disque que `Community` (à la racine de ce disque), ou dans `~/MSFS_Addons_Stock` si `Community` est sur le disque du dossier personnel.
+On first launch, the tool looks for the MSFS 2020 `Community` folder in every Steam library (`libraryfolders.vdf` file), at the location chosen in MSFS (`InstalledPackagesPath` in `UserCfg.opt`) or else at the default location. It creates a storage folder on the same drive as `Community` (at the root of that drive), or in `~/MSFS_Addons_Stock` if `Community` is on the same drive as the home folder.
 
-Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres** : bouton **Chercher**, dossier Community, dossier de stockage, et (disque NTFS seulement) lettre du disque vue par Windows, par exemple `E:`. Les réglages sont enregistrés dans `~/.config/addon-linker/`.
+To search again or change the paths, open the **Settings** tab: **Search** button, Community folder, storage folder, and (NTFS drives only) the drive letter seen by Windows, for example `E:`. Settings are saved in `~/.config/addon-linker/`.
 
-## État des tests
+## Test status
 
-- Disque NTFS partagé avec Windows : testé dans MSFS 2020 sous Proton, sous Windows et avec le Linker de bad2000.
-- Disque Linux (ext4) : création, désactivation, activation et retour des mods testés sur un faux dossier Community. **Pas encore testé avec MSFS lui-même** : si tu essaies, ton retour est bienvenu.
+- NTFS drive shared with Windows: tested in MSFS 2020 under Proton, under Windows and with bad2000's Linker.
+- Linux drive (ext4): creating, deactivating, activating and putting back mods tested on a fake Community folder. **Not yet tested with MSFS itself**: if you try it, your feedback is welcome.
 
-## Crédits des données
+## Data credits
 
-- Fond de carte : [Natural Earth](https://www.naturalearthdata.com) (domaine public), version réduite dans `extras/carte_monde.jpg`.
-- Aéroports : [OurAirports](https://ourairports.com/data/) (domaine public), version réduite dans `extras/aeroports.csv`.
-- Pays et villes : [Natural Earth](https://www.naturalearthdata.com) (domaine public), versions réduites dans `extras/pays.csv` et `extras/villes.csv`.
+- Map background: [Natural Earth](https://www.naturalearthdata.com) (public domain), reduced version in `extras/carte_monde.jpg`.
+- Airports: [OurAirports](https://ourairports.com/data/) (public domain), reduced version in `extras/aeroports.csv`.
+- Countries and cities: [Natural Earth](https://www.naturalearthdata.com) (public domain), reduced versions in `extras/pays.csv` and `extras/villes.csv`.
 
-## Avertissement
+## Disclaimer
 
-Cet outil déplace des dossiers de mods. Utilisation à vos risques et périls : faites une sauvegarde avant de déplacer beaucoup de mods.
+This tool moves mod folders. Use at your own risk: make a backup before moving many mods.
 
-## Pour contribuer ou reprendre le projet
+## Contributing
 
-Voir `CONTEXT.md` (architecture, découvertes techniques, état et liste de tâches).
+See `CONTEXT.md` (in French: architecture, technical findings, status and task list). The code and its comments are in French; interface texts are translated in `textes.py`.

@@ -16,20 +16,18 @@ import miniatures
 import moteur
 import onglet_carte
 import protection
+from textes import T
 
 (COL_ACTIF, COL_TITRE, COL_CAT, COL_ETAT, COL_CREATEUR, COL_NOM,
  COL_IMAGE, COL_CHEMIN, COL_ETAT_AFF, COL_PROTEGE) = range(10)
-CATEGORIES_DE_BASE = (
-    "Avions", "Livrées", "Scenery", "Instruments", "Sons",
-    "Outils et divers", "À classer",
-)
 LIBELLES_ETAT = {
-    "actif (réel)": "Dans Community",
-    "actif (lien)": "Déplacé – actif",
-    "inactif": "Déplacé – inactif",
+    "actif (réel)": T("Dans Community"),
+    "actif (lien)": T("Déplacé – actif"),
+    "inactif": T("Déplacé – inactif"),
 }
 OPTIONS_ETATS = (
-    "Dans Community", "Déplacé – actif", "Déplacé – inactif", "Non déplaçables",
+    T("Dans Community"), T("Déplacé – actif"), T("Déplacé – inactif"),
+    T("Non déplaçables"),
 )
 ZOOM_MODES = ("Double-clic", "Survol", "Les deux", "Désactivé")
 LARGEUR_IMAGE = 96
@@ -41,7 +39,7 @@ ZOOM_MAX_HAUTEUR = 450
 def etat_affiche(etat, protege):
     texte = LIBELLES_ETAT.get(etat, etat)
     if protege:
-        texte += " [non déplaçable]"
+        texte += T(" [non déplaçable]")
     return texte
 
 
@@ -64,7 +62,7 @@ class SelecteurMultiple(Gtk.MenuButton):
         defilement.set_propagate_natural_width(True)
         defilement.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         defilement.add(self.boite_cases)
-        bouton = Gtk.Button(label="Tout afficher")
+        bouton = Gtk.Button(label=T("Tout afficher"))
         bouton.connect("clicked", self.on_effacer)
         conteneur = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin=8)
         conteneur.pack_start(defilement, True, True, 0)
@@ -151,10 +149,10 @@ class Fenetre(Gtk.Window):
         self.tri.set_sort_column_id(COL_TITRE, Gtk.SortType.ASCENDING)
 
         onglets = Gtk.Notebook()
-        onglets.append_page(self.creer_onglet_mods(), Gtk.Label(label="Mods"))
-        onglets.append_page(onglet_carte.OngletCarte(), Gtk.Label(label="Carte"))
+        onglets.append_page(self.creer_onglet_mods(), Gtk.Label(label=T("Mods")))
+        onglets.append_page(onglet_carte.OngletCarte(), Gtk.Label(label=T("Carte")))
         onglets.append_page(
-            self.creer_onglet_parametres(), Gtk.Label(label="Paramètres")
+            self.creer_onglet_parametres(), Gtk.Label(label=T("Paramètres"))
         )
         self.add(onglets)
         self.recharger()
@@ -186,16 +184,16 @@ class Fenetre(Gtk.Window):
 
         case = Gtk.CellRendererToggle()
         case.connect("toggled", self.on_case_cochee)
-        colonne = Gtk.TreeViewColumn("Actif", case, active=COL_ACTIF)
+        colonne = Gtk.TreeViewColumn(T("Actif"), case, active=COL_ACTIF)
         colonne.set_sort_column_id(COL_ACTIF)
         self.vue.append_column(colonne)
 
         colonne = Gtk.TreeViewColumn(
-            "Image", Gtk.CellRendererPixbuf(), pixbuf=COL_IMAGE
+            T("Image"), Gtk.CellRendererPixbuf(), pixbuf=COL_IMAGE
         )
         self.vue.append_column(colonne)
 
-        colonne = Gtk.TreeViewColumn("Mod", Gtk.CellRendererText(), text=COL_TITRE)
+        colonne = Gtk.TreeViewColumn(T("Mod"), Gtk.CellRendererText(), text=COL_TITRE)
         colonne.set_resizable(True)
         colonne.set_sort_column_id(COL_TITRE)
         self.vue.append_column(colonne)
@@ -206,23 +204,23 @@ class Fenetre(Gtk.Window):
         rendu_categorie.set_property("editable", True)
         rendu_categorie.set_property("has-entry", True)
         rendu_categorie.connect("edited", self.on_categorie_modifiee)
-        colonne = Gtk.TreeViewColumn("Catégorie", rendu_categorie, text=COL_CAT)
+        colonne = Gtk.TreeViewColumn(T("Catégorie"), rendu_categorie, text=COL_CAT)
         colonne.set_resizable(True)
         colonne.set_sort_column_id(COL_CAT)
         self.vue.append_column(colonne)
 
-        colonne = Gtk.TreeViewColumn("État", Gtk.CellRendererText(), text=COL_ETAT_AFF)
+        colonne = Gtk.TreeViewColumn(T("État"), Gtk.CellRendererText(), text=COL_ETAT_AFF)
         colonne.set_resizable(True)
         colonne.set_sort_column_id(COL_ETAT_AFF)
         self.vue.append_column(colonne)
 
-        colonne = Gtk.TreeViewColumn("Créateur", Gtk.CellRendererText(), text=COL_CREATEUR)
+        colonne = Gtk.TreeViewColumn(T("Créateur"), Gtk.CellRendererText(), text=COL_CREATEUR)
         colonne.set_resizable(True)
         colonne.set_sort_column_id(COL_CREATEUR)
         self.vue.append_column(colonne)
         rendu_dossier = Gtk.CellRendererText()
 
-        colonne = Gtk.TreeViewColumn("Dossier", rendu_dossier)
+        colonne = Gtk.TreeViewColumn(T("Dossier"), rendu_dossier)
         colonne.set_cell_data_func(rendu_dossier, self.afficher_dossier)
         colonne.set_resizable(True)
         colonne.set_sort_column_id(COL_NOM)
@@ -235,15 +233,15 @@ class Fenetre(Gtk.Window):
         barre_filtre = Gtk.Box(spacing=6, margin=6)
         self.champ_recherche = Gtk.SearchEntry()
         self.champ_recherche.set_placeholder_text(
-            "Mot-clé (titre, créateur, catégorie, dossier…)"
+            T("Mot-clé (titre, créateur, catégorie, dossier…)")
         )
         self.champ_recherche.set_hexpand(True)
         self.champ_recherche.connect("search-changed", self.on_filtre_change)
         self.selecteur_categories = SelecteurMultiple(
-            "Toutes les catégories", "catégories", self.on_filtre_change
+            T("Toutes les catégories"), T("catégories"), self.on_filtre_change
         )
         self.selecteur_etats = SelecteurMultiple(
-            "Tous les états", "états", self.on_filtre_change
+            T("Tous les états"), T("états"), self.on_filtre_change
         )
         self.selecteur_etats.definir_options(OPTIONS_ETATS)
         self.label_compteur = Gtk.Label(label="")
@@ -254,10 +252,10 @@ class Fenetre(Gtk.Window):
 
         # Barre d'actions
         barre = Gtk.Box(spacing=6, margin=6)
-        bouton = Gtk.Button(label="Déplacer vers le stock (un lien reste dans Community)")
+        bouton = Gtk.Button(label=T("Déplacer vers le stock (un lien reste dans Community)"))
         bouton.connect("clicked", self.on_deplacer_selection)
         barre.pack_start(bouton, False, False, 0)
-        bouton2 = Gtk.Button(label="Remettre dans Community (sans lien)")
+        bouton2 = Gtk.Button(label=T("Remettre dans Community (sans lien)"))
         bouton2.connect("clicked", self.on_remettre_selection)
         barre.pack_start(bouton2, False, False, 0)
         boite = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -298,7 +296,7 @@ class Fenetre(Gtk.Window):
             return False
         resultat = vue.get_path_at_pos(int(evenement.x), int(evenement.y))
         cible = None
-        if resultat is not None and resultat[1].get_title() == "Image":
+        if resultat is not None and resultat[1].get_title() == T("Image"):
             cible = resultat[0].to_string()
         self.position_survol = (evenement.x_root, evenement.y_root)
         if cible == self.cible_survol:
@@ -356,7 +354,7 @@ class Fenetre(Gtk.Window):
         return False
 
     def on_ligne_activee(self, vue, chemin, colonne):
-        if colonne.get_title() != "Image":
+        if colonne.get_title() != T("Image"):
             return
         if self.mode_zoom() not in ("Double-clic", "Les deux"):
             return
@@ -366,7 +364,7 @@ class Fenetre(Gtk.Window):
             self.magasin.get_value(repere, COL_CHEMIN)
         )
         if pixbuf is None:
-            self.afficher_info("Ce mod n'a pas d'image.")
+            self.afficher_info(T("Ce mod n'a pas d'image."))
             return
         fenetre = Gtk.Window(title=titre, transient_for=self)
         fenetre.set_resizable(False)
@@ -401,10 +399,10 @@ class Fenetre(Gtk.Window):
         premier_protege = self.magasin.get_value(reperes[0], COL_PROTEGE)
         menu = Gtk.Menu()
         if premier_protege:
-            element = Gtk.MenuItem(label="Rendre déplaçable")
+            element = Gtk.MenuItem(label=T("Rendre déplaçable"))
             element.connect("activate", lambda *a: self.definir_protection(reperes, False))
         else:
-            element = Gtk.MenuItem(label="Rendre non déplaçable")
+            element = Gtk.MenuItem(label=T("Rendre non déplaçable"))
             element.connect("activate", lambda *a: self.definir_protection(reperes, True))
         menu.append(element)
         menu.show_all()
@@ -429,7 +427,7 @@ class Fenetre(Gtk.Window):
             etat = modele.get_value(repere, COL_ETAT) or ""
             correspond = False
             for option in self.etat_sel:
-                if option == "Non déplaçables":
+                if option == T("Non déplaçables"):
                     correspond = correspond or bool(modele.get_value(repere, COL_PROTEGE))
                 else:
                     correspond = correspond or LIBELLES_ETAT.get(etat) == option
@@ -458,7 +456,7 @@ class Fenetre(Gtk.Window):
 
     def maj_compteur(self):
         self.label_compteur.set_text(
-            str(len(self.tri)) + " / " + str(len(self.magasin)) + " mods"
+            T("%d / %d mods") % (len(self.tri), len(self.magasin))
         )
 
     def maj_options_categories(self):
@@ -495,8 +493,8 @@ class Fenetre(Gtk.Window):
         self.annuler_survol()
         self.magasin.clear()
         self.categories.clear()
-        for nom in CATEGORIES_DE_BASE:
-            self.categories.append([nom])
+        for nom in moteur.CATEGORIES_DE_BASE:
+            self.categories.append([moteur.nom_categorie(nom)])
         donnees_protection = protection.charger()
         for m in moteur.lister_mods():
             protege = protection.est_protege(m["nom"], donnees_protection)
@@ -557,18 +555,18 @@ class Fenetre(Gtk.Window):
                 self.definir_etat(repere, "inactif", False)
             else:
                 if protege and not self.ignorer_protection():
-                    self.afficher_info(
-                        "« " + titre + " » est non déplaçable : il reste dans Community.\n"
+                    self.afficher_info(T(
+                        "« %s » est non déplaçable : il reste dans Community.\n"
                         "Clic droit pour le rendre déplaçable, ou active la dérogation "
                         "dans Paramètres (à tes risques et périls)."
-                    )
+                    ) % titre)
                     return
-                question = (
-                    "« " + titre + " » est un vrai dossier dans Community.\n"
+                question = T(
+                    "« %s » est un vrai dossier dans Community.\n"
                     "Le déplacer vers le stock et le désactiver ?"
-                )
+                ) % titre
                 if protege:
-                    question += (
+                    question += T(
                         "\n\nATTENTION : ce mod est non déplaçable (installateur externe ?). "
                         "Dérogation active : à tes risques et périls."
                     )
@@ -598,26 +596,23 @@ class Fenetre(Gtk.Window):
             a_deplacer.append(r)
         note = ""
         if ignores:
-            note += (
-                "\n(" + str(ignores) + " mod(s) non déplaçable(s) sont ignoré(s).)"
-            )
+            note += T("\n(%d mod(s) non déplaçable(s) sont ignoré(s).)") % ignores
         if proteges_inclus:
-            note += (
-                "\n\nATTENTION : " + str(proteges_inclus) + " mod(s) non déplaçable(s) "
+            note += T(
+                "\n\nATTENTION : %d mod(s) non déplaçable(s) "
                 "seront déplacés (dérogation active), à tes risques et périls."
-            )
+            ) % proteges_inclus
         if not a_deplacer:
-            self.afficher_info(
+            self.afficher_info(T(
                 "Aucun mod à déplacer dans la sélection : choisis des mods "
                 "« Dans Community » (Ctrl+clic ou Maj+clic pour en choisir plusieurs)."
-                + note
-            )
+            ) + note)
             return
-        question = (
-            "Déplacer " + str(len(a_deplacer)) + " mod(s) vers le stock, "
+        question = T(
+            "Déplacer %d mod(s) vers le stock, "
             "dans le dossier de leur catégorie ?\n"
-            "Un lien reste dans Community : ils restent actifs." + note
-        )
+            "Un lien reste dans Community : ils restent actifs."
+        ) % len(a_deplacer) + note
         if not self.confirmer(question):
             return
         erreurs = []
@@ -632,7 +627,7 @@ class Fenetre(Gtk.Window):
         if erreurs:
             self.afficher_erreur("\n".join(erreurs))
         else:
-            self.afficher_info(str(len(a_deplacer)) + " mod(s) déplacé(s) vers le stock.")
+            self.afficher_info(T("%d mod(s) déplacé(s) vers le stock.") % len(a_deplacer))
         self.maj_compteur()
     def on_remettre_selection(self, bouton):
         selection = self.vue.get_selection()
@@ -649,21 +644,20 @@ class Fenetre(Gtk.Window):
             a_remettre.append(r)
         note = ""
         if ignores:
-            note = (
-                "\n(" + str(ignores) + " mod(s) ignoré(s) : déjà dans "
+            note = T(
+                "\n(%d mod(s) ignoré(s) : déjà dans "
                 "Community, ou livrées internes.)"
-            )
+            ) % ignores
         if not a_remettre:
-            self.afficher_info(
+            self.afficher_info(T(
                 "Aucun mod à remettre : choisis des mods « Déplacé – actif » "
-                "ou « Déplacé – inactif »." + note
-            )
+                "ou « Déplacé – inactif »."
+            ) + note)
             return
-        question = (
-            "Remettre " + str(len(a_remettre)) + " mod(s) dans Community, "
+        question = T(
+            "Remettre %d mod(s) dans Community, "
             "sans lien ?\nLeur dossier sort du stock et ils deviennent actifs."
-            + note
-        )
+        ) % len(a_remettre) + note
         if not self.confirmer(question):
             return
         erreurs = []
@@ -678,35 +672,35 @@ class Fenetre(Gtk.Window):
         if erreurs:
             self.afficher_erreur("\n".join(erreurs))
         else:
-            self.afficher_info(str(len(a_remettre)) + " mod(s) remis dans Community.")
+            self.afficher_info(T("%d mod(s) remis dans Community.") % len(a_remettre))
         self.maj_compteur()
 
     # ----- Onglet Paramètres -----
     def creer_onglet_parametres(self):
         grille = Gtk.Grid(column_spacing=10, row_spacing=10, margin=20)
         self.champ_community = self.ajouter_ligne(
-            grille, 0, "Dossier Community :", moteur.COMMUNITY, True
+            grille, 0, T("Dossier Community :"), moteur.COMMUNITY, True
         )
-        bouton_chercher = Gtk.Button(label="Chercher")
+        bouton_chercher = Gtk.Button(label=T("Chercher"))
         bouton_chercher.set_tooltip_text(
-            "Cherche le dossier Community de MSFS 2020 installé avec Steam"
+            T("Cherche le dossier Community de MSFS 2020 installé avec Steam")
         )
         bouton_chercher.connect("clicked", self.on_chercher_community)
         grille.attach(bouton_chercher, 3, 0, 1, 1)
         self.champ_stock = self.ajouter_ligne(
-            grille, 1, "Dossier de stockage :", moteur.STOCK, True
+            grille, 1, T("Dossier de stockage :"), moteur.STOCK, True
         )
         lettre = self.reglages.get("lettre_windows", "E:")
         self.champ_lettre = self.ajouter_ligne(
-            grille, 2, "Lettre du disque sous Windows :", lettre, False
+            grille, 2, T("Lettre du disque sous Windows :"), lettre, False
         )
 
         self.combo_zoom = Gtk.ComboBoxText()
         for mode in ZOOM_MODES:
-            self.combo_zoom.append_text(mode)
+            self.combo_zoom.append(mode, T(mode))
         mode = self.mode_zoom()
         self.combo_zoom.set_active(ZOOM_MODES.index(mode) if mode in ZOOM_MODES else 2)
-        self.ajouter_widget(grille, 3, "Zoom des images :", self.combo_zoom)
+        self.ajouter_widget(grille, 3, T("Zoom des images :"), self.combo_zoom)
 
         ajustement = Gtk.Adjustment(
             value=self.delai_zoom(), lower=0.5, upper=30.0,
@@ -714,19 +708,28 @@ class Fenetre(Gtk.Window):
         )
         self.champ_delai = Gtk.SpinButton(adjustment=ajustement, digits=1)
         self.ajouter_widget(
-            grille, 4, "Délai du survol (secondes) :", self.champ_delai
+            grille, 4, T("Délai du survol (secondes) :"), self.champ_delai
         )
+
+        self.combo_langue = Gtk.ComboBoxText()
+        self.combo_langue.append("auto", T("Automatique (langue de Linux)"))
+        self.combo_langue.append("fr", "Français")
+        self.combo_langue.append("en", "English")
+        self.combo_langue.set_active_id(self.reglages.get("langue", "auto"))
+        if self.combo_langue.get_active_id() is None:
+            self.combo_langue.set_active_id("auto")
+        self.ajouter_widget(grille, 5, T("Langue :"), self.combo_langue)
 
         self.case_derogation = Gtk.CheckButton(
-            label="Ignorer l'interdiction de déplacer les mods non déplaçables "
-                  "(DANGEREUX : à tes risques et périls)"
+            label=T("Ignorer l'interdiction de déplacer les mods non déplaçables "
+                    "(DANGEREUX : à tes risques et périls)")
         )
         self.case_derogation.set_active(self.ignorer_protection())
-        grille.attach(self.case_derogation, 0, 5, 3, 1)
+        grille.attach(self.case_derogation, 0, 6, 3, 1)
 
-        bouton = Gtk.Button(label="Enregistrer")
+        bouton = Gtk.Button(label=T("Enregistrer"))
         bouton.connect("clicked", self.on_enregistrer)
-        grille.attach(bouton, 1, 6, 1, 1)
+        grille.attach(bouton, 1, 7, 1, 1)
         return grille
 
     def ajouter_widget(self, grille, rang, texte, widget):
@@ -742,18 +745,18 @@ class Fenetre(Gtk.Window):
         grille.attach(etiquette, 0, rang, 1, 1)
         grille.attach(champ, 1, rang, 1, 1)
         if parcourir:
-            bouton = Gtk.Button(label="Parcourir…")
+            bouton = Gtk.Button(label=T("Parcourir…"))
             bouton.connect("clicked", self.on_parcourir, champ)
             grille.attach(bouton, 2, rang, 1, 1)
         return champ
 
     def on_parcourir(self, bouton, champ):
         boite = Gtk.FileChooserDialog(
-            title="Choisir un dossier", transient_for=self,
+            title=T("Choisir un dossier"), transient_for=self,
             action=Gtk.FileChooserAction.SELECT_FOLDER,
         )
         boite.add_buttons(
-            "Annuler", Gtk.ResponseType.CANCEL, "Choisir", Gtk.ResponseType.OK
+            T("Annuler"), Gtk.ResponseType.CANCEL, T("Choisir"), Gtk.ResponseType.OK
         )
         boite.set_filename(champ.get_text())
         if boite.run() == Gtk.ResponseType.OK:
@@ -763,19 +766,18 @@ class Fenetre(Gtk.Window):
     def on_chercher_community(self, bouton):
         trouve = config.chercher_community()
         if not trouve:
-            self.afficher_erreur(
+            self.afficher_erreur(T(
                 "Aucun dossier Community trouvé dans les bibliothèques Steam.\n"
                 "Choisis-le avec « Parcourir… »."
-            )
+            ))
             return
         stock = config.stock_par_defaut(trouve)
         self.champ_community.set_text(trouve)
         self.champ_stock.set_text(stock)
-        self.afficher_info(
-            "Dossier Community trouvé :\n" + trouve
-            + "\n\nDossier de stockage proposé :\n" + stock
-            + "\n\nVérifie, puis clique sur « Enregistrer »."
-        )
+        self.afficher_info(T(
+            "Dossier Community trouvé :\n%s\n\nDossier de stockage proposé :\n%s\n\n"
+            "Vérifie, puis clique sur « Enregistrer »."
+        ) % (trouve, stock))
 
     def on_enregistrer(self, bouton):
         community = self.champ_community.get_text().strip()
@@ -783,27 +785,26 @@ class Fenetre(Gtk.Window):
         lettre = self.champ_lettre.get_text().strip().upper()
         if os.path.isdir(community) and not os.path.isdir(stock):
             if not self.confirmer(
-                "Le dossier de stockage n'existe pas encore :\n" + stock
-                + "\n\nLe créer ?"
+                T("Le dossier de stockage n'existe pas encore :\n%s\n\nLe créer ?") % stock
             ):
                 return
             try:
                 os.makedirs(stock)
             except OSError as erreur:
-                self.afficher_erreur("Impossible de créer le dossier : " + str(erreur))
+                self.afficher_erreur(T("Impossible de créer le dossier : %s") % erreur)
                 return
         for chemin in (community, stock):
             if not os.path.isdir(chemin):
-                self.afficher_erreur("Dossier introuvable : " + chemin)
+                self.afficher_erreur(T("Dossier introuvable : %s") % chemin)
                 return
         if not re.fullmatch(r"[A-Z]:", lettre):
-            self.afficher_erreur(
+            self.afficher_erreur(T(
                 "La lettre du disque doit ressembler à E: (une lettre suivie de deux-points)."
-            )
+            ))
             return
         derogation = self.case_derogation.get_active()
         if derogation and not self.ignorer_protection():
-            avertissement = (
+            avertissement = T(
                 "ATTENTION : en ignorant la protection, tu pourras déplacer des mods "
                 "gérés par des installateurs externes (PMDG Operations Center, FlyByWire…).\n"
                 "Cela peut les casser ou leur faire perdre leurs mises à jour.\n\n"
@@ -816,16 +817,22 @@ class Fenetre(Gtk.Window):
             "community": community,
             "stock": stock,
             "lettre_windows": lettre,
-            "zoom_mode": self.combo_zoom.get_active_text() or "Les deux",
+            "zoom_mode": self.combo_zoom.get_active_id() or "Les deux",
             "zoom_delai": self.champ_delai.get_value(),
             "ignorer_protection": derogation,
+            "langue": self.combo_langue.get_active_id() or "auto",
         }
+        langue_changee = reglages["langue"] != self.reglages.get("langue", "auto")
         config.enregistrer(reglages)
         self.reglages = reglages
         moteur.COMMUNITY = community
         moteur.STOCK = stock
         self.recharger()
-        self.afficher_info("Réglages enregistrés, liste rechargée.")
+        self.afficher_info(T("Réglages enregistrés, liste rechargée."))
+        if langue_changee:
+            self.afficher_info(
+                T("La nouvelle langue sera utilisée au prochain lancement de l'outil.")
+            )
 
     # ----- Taille de la fenêtre -----
     def on_taille_changee(self, fenetre, evenement):
@@ -858,7 +865,7 @@ class Fenetre(Gtk.Window):
         boite = Gtk.MessageDialog(
             transient_for=self, flags=0,
             message_type=Gtk.MessageType.ERROR,
-            buttons=Gtk.ButtonsType.OK, text="Erreur",
+            buttons=Gtk.ButtonsType.OK, text=T("Erreur"),
         )
         boite.format_secondary_text(texte)
         boite.run()
