@@ -73,3 +73,26 @@ def chercher_community():
         if os.path.isdir(chemin):
             return chemin
     return None
+
+
+
+FICHIER_FENETRE = os.path.join(DOSSIER, "fenetre.json")
+
+
+def charger_fenetre():
+    # Taille et état (agrandie ou non) de la fenêtre à la dernière fermeture.
+    etat = {"largeur": 1150, "hauteur": 700, "maximisee": False}
+    try:
+        with open(FICHIER_FENETRE, encoding="utf-8") as f:
+            donnees = json.load(f)
+        if isinstance(donnees, dict):
+            etat.update(donnees)
+    except (OSError, ValueError):
+        pass
+    return etat
+
+
+def enregistrer_fenetre(etat):
+    os.makedirs(DOSSIER, exist_ok=True)
+    with open(FICHIER_FENETRE, "w", encoding="utf-8") as f:
+        json.dump(etat, f, indent=2)

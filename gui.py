@@ -121,7 +121,13 @@ class SelecteurMultiple(Gtk.MenuButton):
 class Fenetre(Gtk.Window):
     def __init__(self):
         super().__init__(title="MSFS Addon Linker")
-        self.set_default_size(1150, 700)
+        etat = config.charger_fenetre()
+        self.set_default_size(etat["largeur"], etat["hauteur"])
+        if etat["maximisee"]:
+            self.maximize()
+        self.taille_normale = (etat["largeur"], etat["hauteur"])
+        self.connect("configure-event", self.on_taille_changee)
+        self.connect("delete-event", self.on_fermeture)
         self.reglages = config.charger()
         self.magasin = Gtk.ListStore(
             bool, str, str, str, str, str, GdkPixbuf.Pixbuf, str, str, bool
@@ -786,6 +792,22 @@ class Fenetre(Gtk.Window):
         moteur.STOCK = stock
         self.recharger()
         self.afficher_info("Réglages enregistrés, liste rechargée.")
+
+    # ----- Taille de la fenêtre -----
+    def on_taille_changee(self, fenetre, evenement):
+        # On ne retient que la taille « normale », pas celle d'une fenêtre agrandie.
+        if not self.is_maximized():
+            self.taille_normale = self.get_size()
+        return False
+
+    def on_fermeture(self, fenetre, evenement):
+        largeur, hauteur = self.taille_normale
+        config.enregistrer_fenetre({
+            "largeur": largeur,
+            "hauteur": hauteur,
+            "maximisee": self.is_maximized(),
+        })
+        return False
 
     # ----- Boîtes de dialogue -----
     def confirmer(self, texte):
