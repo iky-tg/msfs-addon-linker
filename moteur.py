@@ -52,6 +52,60 @@ def dossier_airplanes(chemin_paquet):
     return None
 
 
+# Ligne « base_container = "..\Asobo_A320_NEO" » des aircraft.cfg de livrées.
+BASE_CONTAINER = re.compile(r'^\s*base_container\s*=\s*"?([^"\r\n;]+)', re.I | re.M)
+# Préfixes retirés du nom de l'avion (Asobo_, inibuilds-aircraft-...).
+PREFIXES_AVION = re.compile(r"^(asobo_|microsoft_|[a-z0-9]+-aircraft-)", re.I)
+
+
+def nom_avion(base):
+    # "..\inibuilds-aircraft-a306f-pw" -> "A306F PW"
+    nom = base.strip().replace("/", "\\").rstrip("\\").split("\\")[-1]
+    nom = PREFIXES_AVION.sub("", nom)
+    mots = []
+    for mot in re.split(r"[_\-\s]+", nom):
+        if not mot:
+            continue
+        if mot.islower() and mot[0].isalpha() and (any(c.isdigit() for c in mot) or len(mot) <= 3):
+            mot = mot.upper()
+        else:
+            mot = mot[0].upper() + mot[1:]
+        mots.append(mot)
+    return " ".join(mots)
+
+
+def _base_dans(dossier):
+    # Lit base_container dans dossier/aircraft.cfg ("" si absent).
+    try:
+        for entree in os.scandir(dossier):
+            if entree.is_file() and entree.name.lower() == "aircraft.cfg":
+                with open(entree.path, encoding="utf-8", errors="ignore") as f:
+                    trouve = BASE_CONTAINER.search(f.read())
+                return nom_avion(trouve.group(1)) if trouve else ""
+    except OSError:
+        pass
+    return ""
+
+
+def avion_de_livree(chemin):
+    # Avion de base d'une livrée ("" si ce n'est pas une livrée).
+    avion = _base_dans(chemin)  # livrée interne PMDG : dossier de la livrée
+    if avion:
+        return avion
+    airplanes = dossier_airplanes(chemin)
+    if not airplanes:
+        return ""
+    try:
+        for entree in os.scandir(airplanes):
+            if entree.is_dir():
+                avion = _base_dans(entree.path)
+                if avion:
+                    return avion
+    except OSError:
+        pass
+    return ""
+
+
 def est_conteneur(nom):
     # Paquets PMDG de livrées, dans lesquels on peut ranger des livrées une par une.
     n = nom.lower()
@@ -416,6 +470,8 @@ def lister_mods():
                 continue  # déjà listée (lien actif)
             _ajouter_interne(mods, choix, paquet, airplanes, nom, "inactif")
 
+    for m in mods:
+        m["avion"] = avion_de_livree(m["chemin"])
     return mods
 
 

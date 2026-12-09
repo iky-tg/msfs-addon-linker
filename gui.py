@@ -21,7 +21,7 @@ from textes import T
 # COL_ETAT / COL_ACTIF : MSFS 2020 ; COL_ETAT_2024 / COL_ACTIF_2024 : MSFS 2024.
 (COL_ACTIF, COL_TITRE, COL_CAT, COL_ETAT, COL_CREATEUR, COL_NOM,
  COL_IMAGE, COL_CHEMIN, COL_ETAT_AFF, COL_PROTEGE,
- COL_ETAT_2024, COL_ACTIF_2024) = range(12)
+ COL_ETAT_2024, COL_ACTIF_2024, COL_AVION) = range(13)
 LIBELLES_ETAT = {
     "actif (réel)": T("Dans Community"),
     "réel 2024": T("Dans Community 2024"),
@@ -162,14 +162,15 @@ class Fenetre(Gtk.Window):
         self.reglages = config.charger()
         self.magasin = Gtk.ListStore(
             bool, str, str, str, str, str, GdkPixbuf.Pixbuf, str, str, bool,
-            str, bool,
+            str, bool, str,
         )
         self.categories = Gtk.ListStore(str)
         self.cache_images = {}
         self.cache_grandes = {}
         self.texte_filtre = ""
-        self.colonnes_recherche = (COL_TITRE, COL_CAT, COL_CREATEUR, COL_NOM)
+        self.colonnes_recherche = (COL_TITRE, COL_CAT, COL_CREATEUR, COL_NOM, COL_AVION)
         self.cat_sel = set()
+        self.avion_sel = set()
         self.etat_sel = set()
         self.seul_affiche = None
         self.maj_en_cours = False
@@ -344,6 +345,12 @@ class Fenetre(Gtk.Window):
             T("Tous les états"), T("états"), self.on_filtre_change
         )
         self.selecteur_etats.definir_options(OPTIONS_ETATS)
+        self.selecteur_avions = SelecteurMultiple(
+            T("Tous les avions"), T("avions"), self.on_filtre_change
+        )
+        self.selecteur_avions.set_tooltip_text(
+            T("N'afficher que les livrées de ces avions")
+        )
         self.label_compteur = Gtk.Label(label="")
         # Choix du simulateur affiché (option « Un simulateur à la fois »).
         self.combo_simulateur = Gtk.ComboBoxText()
@@ -361,6 +368,7 @@ class Fenetre(Gtk.Window):
         barre_filtre.pack_start(self.case_titre_seul, False, False, 0)
         barre_filtre.pack_start(self.selecteur_categories, False, False, 0)
         barre_filtre.pack_start(self.selecteur_etats, False, False, 0)
+        barre_filtre.pack_start(self.selecteur_avions, False, False, 0)
         barre_filtre.pack_start(self.label_compteur, False, False, 6)
 
         # Barre d'actions
@@ -599,6 +607,9 @@ class Fenetre(Gtk.Window):
         if self.cat_sel:
             if modele.get_value(repere, COL_CAT) not in self.cat_sel:
                 return False
+        if self.avion_sel:
+            if modele.get_value(repere, COL_AVION) not in self.avion_sel:
+                return False
         if self.etat_sel:
             etat = cle_etat(
                 modele.get_value(repere, COL_ETAT) or "",
@@ -631,9 +642,10 @@ class Fenetre(Gtk.Window):
         if self.case_titre_seul.get_active():
             self.colonnes_recherche = (COL_TITRE,)
         else:
-            self.colonnes_recherche = (COL_TITRE, COL_CAT, COL_CREATEUR, COL_NOM)
+            self.colonnes_recherche = (COL_TITRE, COL_CAT, COL_CREATEUR, COL_NOM, COL_AVION)
         self.cat_sel = set(self.selecteur_categories.choisis)
         self.etat_sel = set(self.selecteur_etats.choisis)
+        self.avion_sel = set(self.selecteur_avions.choisis)
         self.seul_affiche = self.simulateur_seul()
         self.filtre.refilter()
         self.maj_compteur()
@@ -689,8 +701,11 @@ class Fenetre(Gtk.Window):
                 self.charger_image(m["chemin"]), m["chemin"],
                 etat_affiche(m["etat"], protege, m["etat_2024"]), protege,
                 m["etat_2024"], m["etat_2024"].startswith("actif"),
+                m["avion"],
             ])
             self.ajouter_categorie(m["categorie"])
+        avions = {ligne[COL_AVION] for ligne in self.magasin if ligne[COL_AVION]}
+        self.selecteur_avions.definir_options(sorted(avions, key=str.casefold))
         self.maj_options_categories()
         self.maj_aide_lettre()
 
