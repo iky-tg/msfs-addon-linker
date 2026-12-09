@@ -60,7 +60,7 @@ Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres*
 - Disque NTFS partagé avec Windows : testé dans MSFS 2020 sous Proton, sous Windows et avec le Linker de bad2000.
 - MSFS 2024 sous Proton : testé (Community de la 2024 sur un autre disque NTFS que le stock).
 - MSFS 2024 sous Windows (double démarrage, mêmes disques) : les jonctions créées depuis Linux sont lues par le simulateur et par le *MSFS Addons Linker 2024* de bad2000. Compatible dans les deux sens : un mod activé par le Linker sous Windows apparaît actif dans l'outil sous Linux.
-- Disque Linux (ext4) : création, désactivation, activation et retour des mods testés sur un faux dossier Community. **Pas encore testé avec MSFS lui-même** : si tu essaies, ton retour est bienvenu.
+- Disque Linux (ext4) : création, désactivation, activation et retour des mods testés sur un faux dossier Community. Pas encore confirmé avec MSFS entièrement installé sur ext4, mais très probablement fonctionnel : MSFS sous Proton suit déjà les liens symboliques que ntfs-3g présente à Linux, et l'outil crée le même genre de lien sur ext4 (c'est Linux qui suit le lien, avant que le simulateur le voie). Si tu essaies, ton retour est bienvenu.
 
 ## Crédits des données
 

@@ -60,7 +60,7 @@ To search again or change the paths, open the **Settings** tab: **Search** butto
 - NTFS drive shared with Windows: tested in MSFS 2020 under Proton, under Windows and with bad2000's Linker.
 - MSFS 2024 under Proton: tested (MSFS 2024 Community on a different NTFS drive from the storage folder).
 - MSFS 2024 under Windows (dual boot, same drives): junctions created from Linux are read by the simulator, and by bad2000's *MSFS Addons Linker 2024*. Works both ways: a mod activated by bad2000's Linker under Windows shows as active in this tool under Linux.
-- Linux drive (ext4): creating, deactivating, activating and putting back mods tested on a fake Community folder. **Not yet tested with MSFS itself**: if you try it, your feedback is welcome.
+- Linux drive (ext4): creating, deactivating, activating and putting back mods tested on a fake Community folder. Not yet confirmed with MSFS fully installed on ext4, but very likely to work: MSFS under Proton already follows the symbolic links that ntfs-3g shows to Linux, and the tool creates the same kind of link on ext4 (Linux follows the link before the simulator sees it). If you try it, your feedback is welcome.
 
 ## Data credits
 
