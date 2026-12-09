@@ -153,6 +153,7 @@ class Fenetre(Gtk.Window):
         self.colonnes_recherche = (COL_TITRE, COL_CAT, COL_CREATEUR, COL_NOM)
         self.cat_sel = set()
         self.etat_sel = set()
+        self.seul_affiche = None
         self.maj_en_cours = False
         self.minuteur_survol = None
         self.cible_survol = None
@@ -291,6 +292,18 @@ class Fenetre(Gtk.Window):
         )
         self.selecteur_etats.definir_options(OPTIONS_ETATS)
         self.label_compteur = Gtk.Label(label="")
+        # Choix du simulateur affiché (option « Un simulateur à la fois »).
+        self.combo_simulateur = Gtk.ComboBoxText()
+        self.combo_simulateur.append("2020", "MSFS 2020")
+        self.combo_simulateur.append("2024", "MSFS 2024")
+        self.combo_simulateur.set_active_id(
+            self.reglages.get("simulateur_affiche", "2020")
+        )
+        if self.combo_simulateur.get_active_id() is None:
+            self.combo_simulateur.set_active_id("2020")
+        self.combo_simulateur.set_no_show_all(True)
+        self.combo_simulateur.connect("changed", self.on_simulateur_change)
+        barre_filtre.pack_start(self.combo_simulateur, False, False, 0)
         barre_filtre.pack_start(self.champ_recherche, True, True, 0)
         barre_filtre.pack_start(self.case_titre_seul, False, False, 0)
         barre_filtre.pack_start(self.selecteur_categories, False, False, 0)
@@ -479,8 +492,49 @@ class Fenetre(Gtk.Window):
             )
         self.maj_compteur()
 
+    # ----- Affichage des simulateurs -----
+    def simulateur_seul(self):
+        # "2020" ou "2024" en mode « Un simulateur à la fois », sinon None
+        # (deux cases par mod, ou MSFS 2024 absent).
+        if not moteur.dossiers_community_2024():
+            return None
+        if self.reglages.get("affichage_simulateurs", "deux") != "un":
+            return None
+        return self.combo_simulateur.get_active_id() or "2020"
+
+    def appliquer_affichage(self, filtrer=True):
+        avec_2024 = bool(moteur.dossiers_community_2024())
+        seul = self.simulateur_seul()
+        self.combo_simulateur.set_visible(seul is not None)
+        if seul:
+            self.colonne_2020.set_visible(seul == "2020")
+            self.colonne_2024.set_visible(seul == "2024")
+            self.colonne_2020.set_title(T("Actif"))
+            self.colonne_2024.set_title(T("Actif"))
+        else:
+            self.colonne_2020.set_visible(True)
+            self.colonne_2024.set_visible(avec_2024)
+            self.colonne_2020.set_title("2020" if avec_2024 else T("Actif"))
+            self.colonne_2024.set_title("2024")
+        if filtrer:
+            self.on_filtre_change()
+
+    def on_simulateur_change(self, combo):
+        choix = combo.get_active_id() or "2020"
+        if choix != self.reglages.get("simulateur_affiche"):
+            self.reglages["simulateur_affiche"] = choix
+            config.modifier("simulateur_affiche", choix)
+        self.appliquer_affichage()
+
     # ----- Filtre -----
     def est_visible(self, modele, repere, donnees=None):
+        # Un simulateur à la fois : on cache les mods qui n'ont pas de case
+        # pour ce simulateur.
+        seul = self.seul_affiche
+        if seul == "2020" and modele.get_value(repere, COL_ETAT) == "absent":
+            return False
+        if seul == "2024" and not modele.get_value(repere, COL_ETAT_2024):
+            return False
         if self.cat_sel:
             if modele.get_value(repere, COL_CAT) not in self.cat_sel:
                 return False
@@ -519,6 +573,7 @@ class Fenetre(Gtk.Window):
             self.colonnes_recherche = (COL_TITRE, COL_CAT, COL_CREATEUR, COL_NOM)
         self.cat_sel = set(self.selecteur_categories.choisis)
         self.etat_sel = set(self.selecteur_etats.choisis)
+        self.seul_affiche = self.simulateur_seul()
         self.filtre.refilter()
         self.maj_compteur()
 
@@ -563,9 +618,7 @@ class Fenetre(Gtk.Window):
         self.categories.clear()
         for nom in moteur.CATEGORIES_DE_BASE:
             self.categories.append([moteur.nom_categorie(nom)])
-        avec_2024 = bool(moteur.dossiers_community_2024())
-        self.colonne_2024.set_visible(avec_2024)
-        self.colonne_2020.set_title("2020" if avec_2024 else T("Actif"))
+        self.appliquer_affichage(filtrer=False)
         donnees_protection = protection.charger()
         for m in moteur.lister_mods():
             protege = protection.est_protege(m["nom"], donnees_protection)
@@ -889,16 +942,32 @@ class Fenetre(Gtk.Window):
             self.combo_langue.set_active_id("auto")
         self.ajouter_widget(grille, 7, T("Langue :"), self.combo_langue)
 
+        self.combo_affichage = Gtk.ComboBoxText()
+        self.combo_affichage.append("deux", T("Deux cases par mod (2020 et 2024)"))
+        self.combo_affichage.append("un", T("Un simulateur à la fois"))
+        self.combo_affichage.set_active_id(
+            self.reglages.get("affichage_simulateurs", "deux")
+        )
+        if self.combo_affichage.get_active_id() is None:
+            self.combo_affichage.set_active_id("deux")
+        self.combo_affichage.set_tooltip_text(T(
+            "Un simulateur à la fois : un choix MSFS 2020 / MSFS 2024 "
+            "apparaît en haut de l'onglet Mods (seulement si MSFS 2024 est trouvé)."
+        ))
+        self.ajouter_widget(
+            grille, 8, T("Affichage MSFS 2020 / 2024 :"), self.combo_affichage
+        )
+
         self.case_derogation = Gtk.CheckButton(
             label=T("Ignorer l'interdiction de déplacer les mods non déplaçables "
                     "(DANGEREUX : à tes risques et périls)")
         )
         self.case_derogation.set_active(self.ignorer_protection())
-        grille.attach(self.case_derogation, 0, 8, 3, 1)
+        grille.attach(self.case_derogation, 0, 9, 3, 1)
 
         bouton = Gtk.Button(label=T("Enregistrer"))
         bouton.connect("clicked", self.on_enregistrer)
-        grille.attach(bouton, 1, 9, 1, 1)
+        grille.attach(bouton, 1, 10, 1, 1)
         bouton_reparer = Gtk.Button(label=T("Réparer les liens"))
         bouton_reparer.set_tooltip_text(T(
             "Après avoir déplacé ou renommé le stock ou le dossier PMDG : "
@@ -906,7 +975,7 @@ class Fenetre(Gtk.Window):
             "puis sur ce bouton pour recréer les liens cassés de Community."
         ))
         bouton_reparer.connect("clicked", self.on_reparer_liens)
-        grille.attach(bouton_reparer, 1, 10, 1, 1)
+        grille.attach(bouton_reparer, 1, 11, 1, 1)
         return grille
 
     def ajouter_widget(self, grille, rang, texte, widget):
@@ -1022,6 +1091,7 @@ class Fenetre(Gtk.Window):
             "zoom_delai": self.champ_delai.get_value(),
             "ignorer_protection": derogation,
             "langue": self.combo_langue.get_active_id() or "auto",
+            "affichage_simulateurs": self.combo_affichage.get_active_id() or "deux",
         })
         if pmdg:
             reglages["dossier_pmdg"] = pmdg

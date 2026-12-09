@@ -40,6 +40,13 @@ ANGLAIS = {
         "Internal PMDG livery: MSFS 2020 only for now: %s",
     "Déjà présent dans MSFS 2024 : %s": "Already present in MSFS 2024: %s",
     "Dans Community 2024": "In Community 2024",
+    "Deux cases par mod (2020 et 2024)": "Two checkboxes per mod (2020 and 2024)",
+    "Un simulateur à la fois": "One simulator at a time",
+    "Affichage MSFS 2020 / 2024 :": "MSFS 2020 / 2024 display:",
+    "Un simulateur à la fois : un choix MSFS 2020 / MSFS 2024 "
+    "apparaît en haut de l'onglet Mods (seulement si MSFS 2024 est trouvé).":
+        "One simulator at a time: an MSFS 2020 / MSFS 2024 choice appears "
+        "at the top of the Mods tab (only if MSFS 2024 is found).",
     "Actif dans MSFS 2024 : désactive-le d'abord dans la 2024 : %s":
         "Active in MSFS 2024: deactivate it in 2024 first: %s",
     "« %s » est un vrai dossier dans le Community de MSFS 2024.\n"
