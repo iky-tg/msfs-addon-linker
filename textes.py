@@ -39,6 +39,19 @@ ANGLAIS = {
     "Livrée interne PMDG : MSFS 2020 seulement pour l'instant : %s":
         "Internal PMDG livery: MSFS 2020 only for now: %s",
     "Déjà présent dans MSFS 2024 : %s": "Already present in MSFS 2024: %s",
+    "Dans Community 2024": "In Community 2024",
+    "Actif dans MSFS 2024 : désactive-le d'abord dans la 2024 : %s":
+        "Active in MSFS 2024: deactivate it in 2024 first: %s",
+    "« %s » est un vrai dossier dans le Community de MSFS 2024.\n"
+    "Le déplacer vers le stock et le désactiver dans MSFS 2024 ?":
+        "\u201c%s\u201d is a real folder in the MSFS 2024 Community.\n"
+        "Move it to the storage and deactivate it in MSFS 2024?",
+    "« %s » est un vrai dossier dans le Community de MSFS 2020.\n"
+    "Le déplacer vers le stock pour l'activer aussi dans MSFS 2024 ?\n"
+    "Il reste actif dans MSFS 2020 grâce à un lien.":
+        "\u201c%s\u201d is a real folder in the MSFS 2020 Community.\n"
+        "Move it to the storage to also activate it in MSFS 2024?\n"
+        "It stays active in MSFS 2020 through a link.",
     # Onglets
     "Mods": "Mods",
     "Carte": "Map",

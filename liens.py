@@ -282,6 +282,9 @@ def remettre_dans_community(nom):
     source = moteur.trouver_dans_stock(nom)
     if not source:
         raise FileNotFoundError(T("Absent du stock : %s") % nom)
+    if moteur.etat_2024(nom, True) == "actif (lien)":
+        # Le lien de la 2024 serait cassé : on demande d'abord de le désactiver.
+        raise ValueError(T("Actif dans MSFS 2024 : désactive-le d'abord dans la 2024 : %s") % nom)
     lien = os.path.join(moteur.COMMUNITY, nom)
     if os.path.lexists(lien):
         _supprimer_lien(lien)

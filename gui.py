@@ -18,16 +18,19 @@ import onglet_carte
 import protection
 from textes import T
 
+# COL_ETAT / COL_ACTIF : MSFS 2020 ; COL_ETAT_2024 / COL_ACTIF_2024 : MSFS 2024.
 (COL_ACTIF, COL_TITRE, COL_CAT, COL_ETAT, COL_CREATEUR, COL_NOM,
- COL_IMAGE, COL_CHEMIN, COL_ETAT_AFF, COL_PROTEGE) = range(10)
+ COL_IMAGE, COL_CHEMIN, COL_ETAT_AFF, COL_PROTEGE,
+ COL_ETAT_2024, COL_ACTIF_2024) = range(12)
 LIBELLES_ETAT = {
     "actif (réel)": T("Dans Community"),
+    "réel 2024": T("Dans Community 2024"),
     "actif (lien)": T("Déplacé – actif"),
     "inactif": T("Déplacé – inactif"),
 }
 OPTIONS_ETATS = (
-    T("Dans Community"), T("Déplacé – actif"), T("Déplacé – inactif"),
-    T("Non déplaçables"),
+    T("Dans Community"), T("Dans Community 2024"), T("Déplacé – actif"),
+    T("Déplacé – inactif"), T("Non déplaçables"),
 )
 ZOOM_MODES = ("Double-clic", "Survol", "Les deux", "Désactivé")
 LARGEUR_IMAGE = 96
@@ -36,8 +39,20 @@ ZOOM_MAX_LARGEUR = 800
 ZOOM_MAX_HAUTEUR = 450
 
 
-def etat_affiche(etat, protege):
-    texte = LIBELLES_ETAT.get(etat, etat)
+def cle_etat(etat, etat_2024=""):
+    # État résumé pour la colonne « État » : où est le vrai dossier du mod,
+    # et s'il est actif dans au moins un des deux simulateurs.
+    if etat == "actif (réel)":
+        return "actif (réel)"
+    if etat_2024 == "actif (réel)" and etat == "absent":
+        return "réel 2024"
+    if "actif (lien)" in (etat, etat_2024):
+        return "actif (lien)"
+    return "inactif"
+
+
+def etat_affiche(etat, protege, etat_2024=""):
+    texte = LIBELLES_ETAT[cle_etat(etat, etat_2024)]
     if protege:
         texte += T(" [non déplaçable]")
     return texte
@@ -128,7 +143,8 @@ class Fenetre(Gtk.Window):
         self.connect("delete-event", self.on_fermeture)
         self.reglages = config.charger()
         self.magasin = Gtk.ListStore(
-            bool, str, str, str, str, str, GdkPixbuf.Pixbuf, str, str, bool
+            bool, str, str, str, str, str, GdkPixbuf.Pixbuf, str, str, bool,
+            str, bool,
         )
         self.categories = Gtk.ListStore(str)
         self.cache_images = {}
@@ -198,11 +214,20 @@ class Fenetre(Gtk.Window):
         self.vue.connect("button-press-event", self.on_clic_vue)
         self.vue.connect("row-activated", self.on_ligne_activee)
 
+        # Une case par simulateur. La colonne 2024 est cachée sans MSFS 2024.
         case = Gtk.CellRendererToggle()
         case.connect("toggled", self.on_case_cochee)
-        colonne = Gtk.TreeViewColumn(T("Actif"), case, active=COL_ACTIF)
-        colonne.set_sort_column_id(COL_ACTIF)
-        self.vue.append_column(colonne)
+        self.colonne_2020 = Gtk.TreeViewColumn(T("Actif"), case, active=COL_ACTIF)
+        self.colonne_2020.set_cell_data_func(case, self.afficher_case, COL_ETAT)
+        self.colonne_2020.set_sort_column_id(COL_ACTIF)
+        self.vue.append_column(self.colonne_2020)
+
+        case = Gtk.CellRendererToggle()
+        case.connect("toggled", self.on_case_2024)
+        self.colonne_2024 = Gtk.TreeViewColumn("2024", case, active=COL_ACTIF_2024)
+        self.colonne_2024.set_cell_data_func(case, self.afficher_case, COL_ETAT_2024)
+        self.colonne_2024.set_sort_column_id(COL_ACTIF_2024)
+        self.vue.append_column(self.colonne_2024)
 
         colonne = Gtk.TreeViewColumn(
             T("Image"), Gtk.CellRendererPixbuf(), pixbuf=COL_IMAGE
@@ -285,6 +310,17 @@ class Fenetre(Gtk.Window):
         boite.pack_start(barre, False, False, 0)
         boite.pack_start(defilement, True, True, 0)
         return boite
+
+    def afficher_case(self, colonne, rendu, modele, repere, col_etat):
+        # Pas de case quand le mod n'existe pas pour ce simulateur
+        # (livrée interne PMDG pour la 2024, mod de la 2024 seule pour la 2020).
+        # Dans la 2024, « absent » garde sa case : la cocher propose de ranger
+        # le mod de la 2020 dans le stock pour le partager avec la 2024.
+        etat = modele.get_value(repere, col_etat) or ""
+        if col_etat == COL_ETAT_2024:
+            rendu.set_visible(etat != "")
+        else:
+            rendu.set_visible(etat not in ("", "absent"))
 
     def afficher_dossier(self, colonne, rendu, modele, repere, donnees=None):
         nom = modele.get_value(repere, COL_NOM) or ""
@@ -436,8 +472,11 @@ class Fenetre(Gtk.Window):
         protection.definir(noms, protege)
         for repere in reperes:
             etat = self.magasin.get_value(repere, COL_ETAT)
+            etat_2024 = self.magasin.get_value(repere, COL_ETAT_2024)
             self.magasin.set_value(repere, COL_PROTEGE, protege)
-            self.magasin.set_value(repere, COL_ETAT_AFF, etat_affiche(etat, protege))
+            self.magasin.set_value(
+                repere, COL_ETAT_AFF, etat_affiche(etat, protege, etat_2024)
+            )
         self.maj_compteur()
 
     # ----- Filtre -----
@@ -446,7 +485,10 @@ class Fenetre(Gtk.Window):
             if modele.get_value(repere, COL_CAT) not in self.cat_sel:
                 return False
         if self.etat_sel:
-            etat = modele.get_value(repere, COL_ETAT) or ""
+            etat = cle_etat(
+                modele.get_value(repere, COL_ETAT) or "",
+                modele.get_value(repere, COL_ETAT_2024) or "",
+            )
             correspond = False
             for option in self.etat_sel:
                 if option == T("Non déplaçables"):
@@ -521,26 +563,44 @@ class Fenetre(Gtk.Window):
         self.categories.clear()
         for nom in moteur.CATEGORIES_DE_BASE:
             self.categories.append([moteur.nom_categorie(nom)])
+        avec_2024 = bool(moteur.dossiers_community_2024())
+        self.colonne_2024.set_visible(avec_2024)
+        self.colonne_2020.set_title("2020" if avec_2024 else T("Actif"))
         donnees_protection = protection.charger()
         for m in moteur.lister_mods():
-            if m["etat"] == "absent":
-                continue  # mod de MSFS 2024 seulement : affiché à l'étape des colonnes
             protege = protection.est_protege(m["nom"], donnees_protection)
             self.magasin.append([
                 m["etat"].startswith("actif"),
                 m["titre"], m["categorie"], m["etat"], m["createur"], m["nom"],
                 self.charger_image(m["chemin"]), m["chemin"],
-                etat_affiche(m["etat"], protege), protege,
+                etat_affiche(m["etat"], protege, m["etat_2024"]), protege,
+                m["etat_2024"], m["etat_2024"].startswith("actif"),
             ])
             self.ajouter_categorie(m["categorie"])
         self.maj_options_categories()
 
     # ----- Actions -----
-    def definir_etat(self, repere, etat, actif):
+    def definir_etat(self, repere, etat=None, actif=None, etat_2024=None):
+        # Change l'état 2020 (etat) et/ou 2024 (etat_2024) d'une ligne.
+        # Un mod qui vient d'entrer dans le stock devient « inactif » dans
+        # le simulateur où il était absent.
+        etat = etat or self.magasin.get_value(repere, COL_ETAT)
+        etat_2024 = etat_2024 or self.magasin.get_value(repere, COL_ETAT_2024)
+        nom = self.magasin.get_value(repere, COL_NOM)
+        if "/" not in nom and moteur.trouver_dans_stock(nom):
+            if etat == "absent":
+                etat = "inactif"
+            if etat_2024 == "absent":
+                etat_2024 = "inactif"
+            self.magasin.set_value(repere, COL_CHEMIN, moteur.trouver_dans_stock(nom))
         protege = self.magasin.get_value(repere, COL_PROTEGE)
         self.magasin.set_value(repere, COL_ETAT, etat)
-        self.magasin.set_value(repere, COL_ACTIF, actif)
-        self.magasin.set_value(repere, COL_ETAT_AFF, etat_affiche(etat, protege))
+        self.magasin.set_value(repere, COL_ACTIF, etat.startswith("actif"))
+        self.magasin.set_value(repere, COL_ETAT_2024, etat_2024)
+        self.magasin.set_value(repere, COL_ACTIF_2024, etat_2024.startswith("actif"))
+        self.magasin.set_value(
+            repere, COL_ETAT_AFF, etat_affiche(etat, protege, etat_2024)
+        )
 
     def on_categorie_modifiee(self, rendu, chemin, nouveau_texte):
         nouvelle = nouveau_texte.strip()
@@ -552,7 +612,7 @@ class Fenetre(Gtk.Window):
         if nouvelle == self.magasin.get_value(repere, COL_CAT):
             return
         try:
-            if "/" not in nom and etat != "actif (réel)":
+            if "/" not in nom and etat in ("actif (lien)", "inactif"):
                 # Mod déplacé dans le stock : on déplace vraiment son dossier.
                 liens.changer_categorie(nom, nouvelle)
                 nouvelle = liens.nom_de_dossier(nouvelle)
@@ -574,6 +634,8 @@ class Fenetre(Gtk.Window):
         titre = self.magasin.get_value(repere, COL_TITRE)
         etat = self.magasin.get_value(repere, COL_ETAT)
         protege = self.magasin.get_value(repere, COL_PROTEGE)
+        if etat == "absent":
+            return  # mod de la 2024 seule : pas de case 2020
         try:
             if etat == "inactif":
                 liens.activer(nom)
@@ -606,6 +668,64 @@ class Fenetre(Gtk.Window):
             self.afficher_erreur(str(erreur))
         self.maj_compteur()
 
+    def proteger(self, titre, protege):
+        # Vrai si on peut déplacer ce mod (sinon un message l'explique).
+        if protege and not self.ignorer_protection():
+            self.afficher_info(T(
+                "« %s » est non déplaçable : il reste dans Community.\n"
+                "Clic droit pour le rendre déplaçable, ou active la dérogation "
+                "dans Paramètres (à tes risques et périls)."
+            ) % titre)
+            return False
+        return True
+
+    def on_case_2024(self, rendu, chemin):
+        repere = self.repere_depuis_chemin(chemin)
+        nom = self.magasin.get_value(repere, COL_NOM)
+        titre = self.magasin.get_value(repere, COL_TITRE)
+        etat_2024 = self.magasin.get_value(repere, COL_ETAT_2024)
+        protege = self.magasin.get_value(repere, COL_PROTEGE)
+        attention = T(
+            "\n\nATTENTION : ce mod est non déplaçable (installateur externe ?). "
+            "Dérogation active : à tes risques et périls."
+        ) if protege else ""
+        try:
+            if etat_2024 == "inactif":
+                liens.activer(nom, "2024")
+                self.definir_etat(repere, etat_2024="actif (lien)")
+            elif etat_2024 == "actif (lien)":
+                liens.desactiver(nom, "2024")
+                self.definir_etat(repere, etat_2024="inactif")
+            elif etat_2024 == "actif (réel)":
+                if not self.proteger(titre, protege):
+                    return
+                if not self.confirmer(T(
+                    "« %s » est un vrai dossier dans le Community de MSFS 2024.\n"
+                    "Le déplacer vers le stock et le désactiver dans MSFS 2024 ?"
+                ) % titre + attention):
+                    return
+                liens.desactiver(nom, "2024")
+                self.definir_etat(repere, etat_2024="inactif")
+            elif etat_2024 == "absent":
+                # Vrai dossier de la 2020 : on le range dans le stock (un lien
+                # le garde actif dans la 2020), puis on l'active dans la 2024.
+                if not self.proteger(titre, protege):
+                    return
+                if not self.confirmer(T(
+                    "« %s » est un vrai dossier dans le Community de MSFS 2020.\n"
+                    "Le déplacer vers le stock pour l'activer aussi dans MSFS 2024 ?\n"
+                    "Il reste actif dans MSFS 2020 grâce à un lien."
+                ) % titre + attention):
+                    return
+                categorie = self.magasin.get_value(repere, COL_CAT)
+                liens.ranger_en_stock(nom, categorie)
+                self.definir_etat(repere, "actif (lien)")
+                liens.activer(nom, "2024")
+                self.definir_etat(repere, etat_2024="actif (lien)")
+        except Exception as erreur:
+            self.afficher_erreur(str(erreur))
+        self.maj_compteur()
+
     def on_deplacer_selection(self, bouton):
         selection = self.vue.get_selection()
         modele, chemins = selection.get_selected_rows()
@@ -614,7 +734,11 @@ class Fenetre(Gtk.Window):
         ignores = 0
         proteges_inclus = 0
         for r in reperes:
-            if self.magasin.get_value(r, COL_ETAT) != "actif (réel)":
+            etat = self.magasin.get_value(r, COL_ETAT)
+            etat_2024 = self.magasin.get_value(r, COL_ETAT_2024)
+            if etat != "actif (réel)" and not (
+                etat == "absent" and etat_2024 == "actif (réel)"
+            ):
                 continue
             if self.magasin.get_value(r, COL_PROTEGE):
                 if not self.ignorer_protection():
@@ -648,8 +772,12 @@ class Fenetre(Gtk.Window):
             nom = self.magasin.get_value(repere, COL_NOM)
             categorie = self.magasin.get_value(repere, COL_CAT)
             try:
-                liens.ranger_en_stock(nom, categorie)
-                self.definir_etat(repere, "actif (lien)", True)
+                if self.magasin.get_value(repere, COL_ETAT) == "absent":
+                    liens.ranger_en_stock(nom, categorie, "2024")
+                    self.definir_etat(repere, etat_2024="actif (lien)")
+                else:
+                    liens.ranger_en_stock(nom, categorie)
+                    self.definir_etat(repere, "actif (lien)", True)
             except Exception as erreur:
                 erreurs.append(nom + " : " + str(erreur))
         if erreurs:
@@ -666,7 +794,7 @@ class Fenetre(Gtk.Window):
         for r in reperes:
             etat = self.magasin.get_value(r, COL_ETAT)
             nom = self.magasin.get_value(r, COL_NOM)
-            if etat == "actif (réel)" or "/" in nom:
+            if etat in ("actif (réel)", "absent") or "/" in nom:
                 ignores += 1
                 continue
             a_remettre.append(r)
