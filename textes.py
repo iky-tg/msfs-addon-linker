@@ -34,6 +34,11 @@ def T(texte):
 
 
 ANGLAIS = {
+    # MSFS 2024
+    "Dossier Community de MSFS 2024 introuvable.": "MSFS 2024 Community folder not found.",
+    "Livrée interne PMDG : MSFS 2020 seulement pour l'instant : %s":
+        "Internal PMDG livery: MSFS 2020 only for now: %s",
+    "Déjà présent dans MSFS 2024 : %s": "Already present in MSFS 2024: %s",
     # Onglets
     "Mods": "Mods",
     "Carte": "Map",

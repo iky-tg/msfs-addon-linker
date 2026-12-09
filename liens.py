@@ -123,31 +123,71 @@ def _supprimer_lien(chemin):
         ) % os.path.basename(chemin))
 
 
+SIMULATEURS = ("2020", "2024")
+
+
+def community_de(simulateur):
+    # Dossier Community où créer les liens pour ce simulateur.
+    if simulateur == "2024":
+        if not moteur.COMMUNITY_2024 or not os.path.isdir(moteur.COMMUNITY_2024):
+            raise FileNotFoundError(T("Dossier Community de MSFS 2024 introuvable."))
+        return moteur.COMMUNITY_2024
+    return moteur.COMMUNITY
+
+
+def emplacement(nom, simulateur):
+    # Où se trouve le mod pour ce simulateur. Pour la 2024, Community2024
+    # passe d'abord (c'est lui que MSFS 2024 utilise s'il y est).
+    if simulateur == "2024":
+        if "/" in nom:
+            raise ValueError(T("Livrée interne PMDG : MSFS 2020 seulement pour l'instant : %s") % nom)
+        for dossier in reversed(moteur.dossiers_community_2024()):
+            chemin = os.path.join(dossier, nom)
+            if os.path.lexists(chemin):
+                return chemin
+    return os.path.join(community_de(simulateur), nom)
+
+
+def communities():
+    # Dossiers Community des deux simulateurs (une seule fois s'ils sont partagés).
+    resultat = []
+    for dossier in (moteur.COMMUNITY, moteur.COMMUNITY_2024):
+        if dossier and os.path.isdir(dossier):
+            if os.path.realpath(dossier) not in [os.path.realpath(d) for d in resultat]:
+                resultat.append(dossier)
+    return resultat
+
+
 def _dans_stock(nom):
     if "/" in nom:
         return os.path.lexists(destination_stock(nom))
     return bool(moteur.trouver_dans_stock(nom))
 
 
-def categorie_par_defaut(nom):
+def categorie_par_defaut(nom, chemin=None):
     # Catégorie d'un vrai dossier de Community : choix de l'utilisateur, sinon automatique.
-    chemin = os.path.join(moteur.COMMUNITY, nom)
+    chemin = chemin or os.path.join(moteur.COMMUNITY, nom)
     manifest = moteur.lire_manifest(chemin) or {}
     return config.charger_categories().get(nom) or moteur.categorie_auto(chemin, manifest)
 
 
-def destination_stock(nom, categorie=None):
+def destination_stock(nom, categorie=None, chemin=None):
     # Où ranger un mod dans le stock.
     parties = nom.split("/")
     if len(parties) > 1:
         return os.path.join(moteur.dossier_paquet_pmdg(parties[0]), parties[-1])
-    categorie = categorie or categorie_par_defaut(nom)
+    categorie = categorie or categorie_par_defaut(nom, chemin)
     return os.path.join(moteur.STOCK, nom_de_dossier(categorie), nom)
 
 
-def activer(nom):
-    # Mod du stock : crée dans Community une jonction vers lui.
+def activer(nom, simulateur="2020"):
+    # Mod du stock : crée dans le Community du simulateur une jonction vers lui.
     lien, source = moteur.chemins(nom)
+    if simulateur == "2024":
+        deja = emplacement(nom, "2024")
+        if os.path.lexists(deja):
+            raise FileExistsError(T("Déjà présent dans MSFS 2024 : %s") % nom)
+        lien = os.path.join(community_de("2024"), nom)
     if not os.path.isdir(source):
         raise FileNotFoundError(T("Absent du stock : %s") % nom)
     if os.path.lexists(lien):
@@ -155,34 +195,38 @@ def activer(nom):
     creer_jonction(lien, source)
 
 
-def desactiver(nom):
+def desactiver(nom, simulateur="2020"):
     # Lien : on le supprime (le mod reste dans le stock).
     # Vrai dossier : on le range dans le stock, sans lien.
-    chemin = os.path.join(moteur.COMMUNITY, nom)
+    chemin = emplacement(nom, simulateur)
     if os.path.islink(chemin):
         os.unlink(chemin)
     elif os.path.lexists(chemin) and _dans_stock(nom):
         # Le mod est déjà dans le stock : c'est forcément un lien pas encore reconnu.
         _supprimer_lien(chemin)
     elif os.path.isdir(chemin):
-        destination = destination_stock(nom)
+        destination = destination_stock(nom, chemin=chemin)
         os.makedirs(os.path.dirname(destination), exist_ok=True)
         shutil.move(chemin, destination)
     else:
         raise FileNotFoundError(T("Absent de Community : %s") % nom)
 
 
-def ranger_en_stock(nom, categorie=None):
+def ranger_en_stock(nom, categorie=None, simulateur="2020"):
     # Vrai dossier de Community : déplacé dans le stock, remplacé par une jonction.
-    chemin = os.path.join(moteur.COMMUNITY, nom)
+    chemin = emplacement(nom, simulateur)
     if os.path.islink(chemin) or not os.path.isdir(chemin):
         raise ValueError(T("Ce n'est pas un vrai dossier de Community : %s") % nom)
     if _dans_stock(nom):
         raise FileExistsError(T("Déjà présent dans le stock : %s") % nom)
-    destination = destination_stock(nom, categorie)
+    destination = destination_stock(nom, categorie, chemin)
     os.makedirs(os.path.dirname(destination), exist_ok=True)
     shutil.move(chemin, destination)
-    activer(nom)
+    if os.path.basename(os.path.dirname(chemin)) == "Community2024":
+        # Le lien va dans le Community de la 2024, pas dans Community2024.
+        activer(nom, "2024")
+    else:
+        activer(nom, simulateur)
 
 
 def recreer_lien(nom):
@@ -208,9 +252,15 @@ def changer_categorie(nom, nouvelle):
         return
     if os.path.lexists(destination):
         raise FileExistsError(T("Déjà présent dans cette catégorie : %s") % nom)
-    lien = os.path.join(moteur.COMMUNITY, nom)
-    actif = os.path.lexists(lien)
-    if actif:
+    # Liens vers ce mod dans les deux simulateurs (à recréer après le déplacement).
+    liens_actifs = []
+    for dossier in communities():
+        lien = os.path.join(dossier, nom)
+        # Dans la 2020 on garde l'ancienne règle (un lien tout neuf peut ne pas
+        # encore être reconnu) ; dans la 2024, seulement les vrais liens.
+        if os.path.islink(lien) or (dossier == moteur.COMMUNITY and os.path.lexists(lien)):
+            liens_actifs.append(lien)
+    for lien in liens_actifs:
         _supprimer_lien(lien)
     os.makedirs(os.path.dirname(destination), exist_ok=True)
     shutil.move(source, destination)
@@ -220,7 +270,7 @@ def changer_categorie(nom, nouvelle):
             os.rmdir(ancien_dossier)  # supprimé seulement s'il est vide
         except OSError:
             pass
-    if actif:
+    for lien in liens_actifs:
         creer_jonction(lien, destination)
 
 
@@ -301,6 +351,24 @@ def reparer_liens():
     introuvables = []
     if not os.path.isdir(moteur.COMMUNITY):
         return 0, []
+    # Liens de MSFS 2024 (seulement les mods, pas les livrées internes PMDG).
+    if moteur.COMMUNITY_2024 and os.path.isdir(moteur.COMMUNITY_2024) and (
+        os.path.realpath(moteur.COMMUNITY_2024) != os.path.realpath(moteur.COMMUNITY)
+    ):
+        for nom in sorted(os.listdir(moteur.COMMUNITY_2024), key=str.lower):
+            lien = os.path.join(moteur.COMMUNITY_2024, nom)
+            if not _lien_casse(lien):
+                continue
+            cible = moteur.trouver_dans_stock(nom)
+            if not cible:
+                introuvables.append("2024 : " + nom)
+                continue
+            try:
+                _supprimer_lien(lien)
+                creer_jonction(lien, cible)
+                repares += 1
+            except OSError as erreur:
+                introuvables.append("2024 : " + nom + " : " + str(erreur))
     for nom in sorted(os.listdir(moteur.COMMUNITY), key=str.lower):
         lien = os.path.join(moteur.COMMUNITY, nom)
         if _lien_casse(lien):
