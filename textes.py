@@ -168,6 +168,7 @@ ANGLAIS = {
     'catégories': 'categories',
     'Tous les états': 'All statuses',
     'Tous les avions': 'All aircraft',
+    'Paquet PMDG absent de MSFS 2024 : %s': 'PMDG package not installed in MSFS 2024: %s',
     "Actif dans MSFS 2020 : désactive-le d'abord dans la 2020 : %s": 'Active in MSFS 2020: deactivate it in 2020 first: %s',
     'Un dossier du même nom existe déjà : %s': 'A folder with the same name already exists: %s',
     'Remettre dans le Community de quel simulateur ?': 'Put back into the Community folder of which simulator?',

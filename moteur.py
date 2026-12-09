@@ -282,14 +282,16 @@ def _categorie_auto_fr(chemin, manifest):
     return "À classer"
 
 
-def _ajouter_interne(mods, choix, paquet, airplanes, nom, etat):
-    # Livrée rangée à l'intérieur d'un paquet PMDG de livrées.
-    dossier_actif = os.path.join(airplanes, nom)
-    cle = os.path.relpath(dossier_actif, COMMUNITY)
-    if etat == "inactif":
-        chemin = os.path.join(dossier_paquet_pmdg(paquet), nom)
+def _ajouter_interne(mods, choix, paquet, airplanes, nom, etat, etat_2024):
+    # Livrée rangée à l'intérieur d'un paquet PMDG de livrées (2020 et/ou 2024).
+    # Clé : paquet/SimObjects/Airplanes/livrée (même clé pour les deux simulateurs).
+    paquet_chemin = os.path.dirname(os.path.dirname(airplanes))
+    cle = os.path.join(paquet, os.path.relpath(airplanes, paquet_chemin), nom)
+    dans_stock = os.path.join(dossier_paquet_pmdg(paquet), nom)
+    if os.path.isdir(dans_stock):
+        chemin = dans_stock
     else:
-        chemin = dossier_actif
+        chemin = os.path.join(airplanes, nom)
     mods.append({
         "nom": cle,
         "chemin": chemin,
@@ -298,8 +300,41 @@ def _ajouter_interne(mods, choix, paquet, airplanes, nom, etat):
         "type": "LIVERY",
         "categorie": choix.get(cle) or nom_categorie("Livrées"),
         "etat": etat,
-        "etat_2024": "",  # livrées internes PMDG : MSFS 2020 seulement
+        "etat_2024": etat_2024,
     })
+
+
+def airplanes_2024(paquet):
+    # Dossier Airplanes d'un paquet PMDG de livrées dans MSFS 2024
+    # (Community2024 d'abord), ou None s'il n'y est pas installé.
+    for dossier in reversed(dossiers_community_2024()):
+        chemin = os.path.join(dossier, paquet)
+        if os.path.isdir(chemin) and not os.path.islink(chemin):
+            airplanes = dossier_airplanes(chemin)
+            if airplanes:
+                return airplanes
+    return None
+
+
+def _airplanes_2020(paquet):
+    chemin = os.path.join(COMMUNITY, paquet)
+    if os.path.isdir(chemin) and not os.path.islink(chemin):
+        return dossier_airplanes(chemin)
+    return None
+
+
+def _livrees_tierces(airplanes):
+    # Livrées non officielles (vrais dossiers ou liens) d'un dossier Airplanes.
+    noms = []
+    try:
+        for entree in os.scandir(airplanes):
+            if OFFICIELLE.search(entree.name):
+                continue
+            if entree.is_dir() or entree.is_symlink():
+                noms.append(entree.name)
+    except OSError:
+        pass
+    return noms
 
 
 # Programmes du simulateur (lancés par Proton : on les trouve dans /proc).
@@ -444,31 +479,44 @@ def lister_mods():
                 "etat_2024": etat_2024(nom, False),
             })
 
-    # 3) Livrées non officielles à l'intérieur des paquets PMDG de livrées.
-    for paquet in sorted(os.listdir(COMMUNITY), key=str.lower):
-        chemin_paquet = os.path.join(COMMUNITY, paquet)
-        if not est_conteneur(paquet) or not os.path.isdir(chemin_paquet):
-            continue
-        airplanes = dossier_airplanes(chemin_paquet)
-        if not airplanes:
-            continue
-        for entree in sorted(os.scandir(airplanes), key=lambda e: e.name.lower()):
-            if not entree.is_dir() or OFFICIELLE.search(entree.name):
-                continue
-            etat = "actif (lien)" if entree.is_symlink() else "actif (réel)"
-            _ajouter_interne(mods, choix, paquet, airplanes, entree.name, etat)
-
-    # 4) Livrées internes rangées dans le stock (désactivées).
+    # 3) Livrées non officielles des paquets PMDG de livrées : présentes dans
+    # MSFS 2020, dans MSFS 2024, ou rangées (désactivées). Une même livrée
+    # peut être active dans un simulateur et pas dans l'autre.
+    paquets = set()
+    for dossier in [COMMUNITY] + dossiers_community_2024():
+        try:
+            for paquet in os.listdir(dossier):
+                if est_conteneur(paquet):
+                    paquets.add(paquet)
+        except OSError:
+            pass
+    rangees = {}
     for paquet, chemin_dossier in dossiers_livrees_rangees():
-        airplanes = dossier_airplanes(os.path.join(COMMUNITY, paquet))
-        if not airplanes:
+        try:
+            for nom in os.listdir(chemin_dossier):
+                if os.path.isdir(os.path.join(chemin_dossier, nom)):
+                    rangees.setdefault(paquet, set()).add(nom)
+        except OSError:
+            pass
+    for paquet in sorted(paquets, key=str.lower):
+        a2020 = _airplanes_2020(paquet)
+        a2024 = airplanes_2024(paquet)
+        if not a2020 and not a2024:
             continue
-        for nom in sorted(os.listdir(chemin_dossier), key=str.lower):
-            if not os.path.isdir(os.path.join(chemin_dossier, nom)):
-                continue
-            if os.path.lexists(os.path.join(airplanes, nom)):
-                continue  # déjà listée (lien actif)
-            _ajouter_interne(mods, choix, paquet, airplanes, nom, "inactif")
+        noms = set(rangees.get(paquet, ()))
+        for airplanes in (a2020, a2024):
+            if airplanes:
+                noms.update(_livrees_tierces(airplanes))
+        for nom in sorted(noms, key=str.lower):
+            dans_stock = nom in rangees.get(paquet, ())
+            def etat_dans(airplanes):
+                if not airplanes:
+                    return ""
+                return (_etat_dossier(os.path.join(airplanes, nom))
+                        or ("inactif" if dans_stock else "absent"))
+            etat = etat_dans(a2020) or "absent"
+            etat_24 = etat_dans(a2024) if dossiers_community_2024() else ""
+            _ajouter_interne(mods, choix, paquet, a2020 or a2024, nom, etat, etat_24)
 
     for m in mods:
         m["avion"] = avion_de_livree(m["chemin"])

@@ -140,7 +140,12 @@ def emplacement(nom, simulateur):
     # passe d'abord (c'est lui que MSFS 2024 utilise s'il y est).
     if simulateur == "2024":
         if "/" in nom:
-            raise ValueError(T("Livrée interne PMDG : MSFS 2020 seulement pour l'instant : %s") % nom)
+            # Livrée interne PMDG : dans le paquet de livrées de la 2024.
+            parties = nom.split("/")
+            airplanes = moteur.airplanes_2024(parties[0])
+            if not airplanes:
+                raise FileNotFoundError(T("Paquet PMDG absent de MSFS 2024 : %s") % parties[0])
+            return os.path.join(airplanes, parties[-1])
         for dossier in reversed(moteur.dossiers_community_2024()):
             chemin = os.path.join(dossier, nom)
             if os.path.lexists(chemin):
@@ -187,7 +192,10 @@ def activer(nom, simulateur="2020"):
         deja = emplacement(nom, "2024")
         if os.path.lexists(deja):
             raise FileExistsError(T("Déjà présent dans MSFS 2024 : %s") % nom)
-        lien = os.path.join(community_de("2024"), nom)
+        if "/" in nom:
+            lien = deja  # dans le paquet PMDG de livrées de la 2024
+        else:
+            lien = os.path.join(community_de("2024"), nom)
     if not os.path.isdir(source):
         raise FileNotFoundError(T("Absent du stock : %s") % nom)
     if os.path.lexists(lien):
@@ -367,7 +375,7 @@ def reparer_liens():
     introuvables = []
     if not os.path.isdir(moteur.COMMUNITY):
         return 0, []
-    # Liens de MSFS 2024 (seulement les mods, pas les livrées internes PMDG).
+    # Liens de MSFS 2024 (mods, puis livrées internes PMDG).
     if moteur.COMMUNITY_2024 and os.path.isdir(moteur.COMMUNITY_2024) and (
         os.path.realpath(moteur.COMMUNITY_2024) != os.path.realpath(moteur.COMMUNITY)
     ):
@@ -385,6 +393,27 @@ def reparer_liens():
                 repares += 1
             except OSError as erreur:
                 introuvables.append("2024 : " + nom + " : " + str(erreur))
+        # Livrées tierces PMDG dans les paquets de livrées de la 2024.
+        for paquet in sorted(os.listdir(moteur.COMMUNITY_2024), key=str.lower):
+            if not moteur.est_conteneur(paquet):
+                continue
+            airplanes = moteur.airplanes_2024(paquet)
+            if not airplanes:
+                continue
+            for livree in sorted(os.listdir(airplanes), key=str.lower):
+                lien_livree = os.path.join(airplanes, livree)
+                if not _lien_casse(lien_livree):
+                    continue
+                cible = os.path.join(moteur.dossier_paquet_pmdg(paquet), livree)
+                if not os.path.isdir(cible):
+                    introuvables.append("2024 : " + paquet + "/" + livree)
+                    continue
+                try:
+                    _supprimer_lien(lien_livree)
+                    creer_jonction(lien_livree, cible)
+                    repares += 1
+                except OSError as erreur:
+                    introuvables.append("2024 : " + livree + " : " + str(erreur))
     for nom in sorted(os.listdir(moteur.COMMUNITY), key=str.lower):
         lien = os.path.join(moteur.COMMUNITY, nom)
         if _lien_casse(lien):
