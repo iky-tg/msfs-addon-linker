@@ -26,6 +26,7 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
 - Livrées PMDG rangées à l'intérieur des dossiers `pmdg-aircraft-*-liveries` : gérées une par une (MSFS 2020 seulement pour l'instant).
 - Détection automatique du dossier Community de MSFS 2020 et de MSFS 2024 installés avec Steam/Proton (Steam classique, Debian/Mint ou Flatpak), dans toutes les bibliothèques Steam, y compris quand l'emplacement des paquets a été changé dans MSFS. Bouton « Chercher » dans les Paramètres pour chaque simulateur.
 - La fenêtre se rouvre à sa dernière taille (agrandie ou non).
+- Avertissement quand MSFS 2020 ou MSFS 2024 est en route (MSFS ne lit Community qu'au démarrage) : affiché au lancement, et confirmation demandée avant le premier changement.
 - Bouton **Réparer les liens** : après un déplacement ou un renommage du dossier de stockage, recrée les liens cassés de Community.
 - Interface en français ou en anglais : suit la langue de Linux, modifiable dans les Paramètres. Les noms des catégories (dossiers du stock) suivent la langue, mais un dossier existant n'est jamais renommé.
 - Onglet **Carte** : les scenery sont placées sur une carte du monde, automatiquement quand leur nom contient un code d'aéroport (ICAO), sinon à la main (clic, code ICAO ou coordonnées). Zoom à la molette, déplacement à la souris, grille de latitude/longitude, aéroports affichés quand on zoome. Position lue aussi dans les fichiers `.bgl` des scenery (aéroports fictifs ou sans code reconnu, scenery sans aéroport). Noms des pays et des villes affichés selon le zoom.
@@ -57,7 +58,8 @@ Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres*
 ## État des tests
 
 - Disque NTFS partagé avec Windows : testé dans MSFS 2020 sous Proton, sous Windows et avec le Linker de bad2000.
-- MSFS 2024 sous Proton : testé (Community de la 2024 sur un autre disque NTFS que le stock). Pas encore testé sous Windows ni avec le Linker de bad2000.
+- MSFS 2024 sous Proton : testé (Community de la 2024 sur un autre disque NTFS que le stock).
+- MSFS 2024 sous Windows (double démarrage, mêmes disques) : les jonctions créées depuis Linux sont lues par le simulateur et par le *MSFS Addons Linker 2024* de bad2000. Compatible dans les deux sens : un mod activé par le Linker sous Windows apparaît actif dans l'outil sous Linux.
 - Disque Linux (ext4) : création, désactivation, activation et retour des mods testés sur un faux dossier Community. **Pas encore testé avec MSFS lui-même** : si tu essaies, ton retour est bienvenu.
 
 ## Crédits des données

@@ -26,6 +26,7 @@ The type of link depends on the drive that holds `Community` (detected automatic
 - PMDG liveries stored inside the `pmdg-aircraft-*-liveries` folders: managed one by one (MSFS 2020 only for now).
 - Automatic detection of the Community folder of MSFS 2020 and MSFS 2024 installed with Steam/Proton (regular Steam, Debian/Mint or Flatpak), in every Steam library, including when the package location was changed in MSFS. **Search** button in the Settings for each simulator.
 - The window reopens at its last size (maximised or not).
+- Warning when MSFS 2020 or MSFS 2024 is running (MSFS only reads Community at startup): shown at launch, and a confirmation is asked before the first change.
 - **Repair links** button: after moving or renaming the storage folder, recreates the broken links in Community.
 - Interface in English or French: follows the Linux language, can be changed in the Settings. Category names (storage sub-folders) follow the language, but an existing folder is never renamed.
 - **Map** tab: sceneries are placed on a world map, automatically when their name contains an airport (ICAO) code or from the scenery's `.bgl` files (fictional airports, unknown codes, sceneries without an airport), otherwise by hand (click, ICAO code or coordinates). Mouse-wheel zoom, drag to move, latitude/longitude grid, country and city names and airports shown depending on the zoom level.
@@ -57,7 +58,8 @@ To search again or change the paths, open the **Settings** tab: **Search** butto
 ## Test status
 
 - NTFS drive shared with Windows: tested in MSFS 2020 under Proton, under Windows and with bad2000's Linker.
-- MSFS 2024 under Proton: tested (MSFS 2024 Community on a different NTFS drive from the storage folder). Not yet tested under Windows or with bad2000's Linker.
+- MSFS 2024 under Proton: tested (MSFS 2024 Community on a different NTFS drive from the storage folder).
+- MSFS 2024 under Windows (dual boot, same drives): junctions created from Linux are read by the simulator, and by bad2000's *MSFS Addons Linker 2024*. Works both ways: a mod activated by bad2000's Linker under Windows shows as active in this tool under Linux.
 - Linux drive (ext4): creating, deactivating, activating and putting back mods tested on a fake Community folder. **Not yet tested with MSFS itself**: if you try it, your feedback is welcome.
 
 ## Data credits
