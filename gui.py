@@ -938,12 +938,16 @@ class Fenetre(Gtk.Window):
         selection = self.vue.get_selection()
         modele, chemins = selection.get_selected_rows()
         reperes = [self.repere_depuis_chemin(chemin) for chemin in chemins]
+        simulateur = self.choisir_simulateur()
+        if simulateur is None:
+            return
+        col = COL_ETAT_2024 if simulateur == "2024" else COL_ETAT
         a_remettre = []
         ignores = 0
         for r in reperes:
-            etat = self.magasin.get_value(r, COL_ETAT)
+            etat = self.magasin.get_value(r, col)
             nom = self.magasin.get_value(r, COL_NOM)
-            if etat in ("actif (réel)", "absent") or "/" in nom:
+            if etat in ("actif (réel)", "absent", "") or "/" in nom:
                 ignores += 1
                 continue
             a_remettre.append(r)
@@ -963,15 +967,26 @@ class Fenetre(Gtk.Window):
             "Remettre %d mod(s) dans Community, "
             "sans lien ?\nLeur dossier sort du stock et ils deviennent actifs."
         ) % len(a_remettre) + note
+        if moteur.dossiers_community_2024():
+            question = "MSFS " + simulateur + " : " + question
         if not self.confirmer(question):
             return
         erreurs = []
         for repere in a_remettre:
             nom = self.magasin.get_value(repere, COL_NOM)
             try:
-                liens.remettre_dans_community(nom)
-                self.definir_etat(repere, "actif (réel)", True)
-                self.magasin.set_value(repere, COL_CHEMIN, moteur.chemins(nom)[0])
+                nouveau = liens.remettre_dans_community(nom, simulateur)
+                # Hors du stock, le mod n'existe plus pour l'autre simulateur.
+                autre = self.magasin.get_value(
+                    repere, COL_ETAT if simulateur == "2024" else COL_ETAT_2024
+                )
+                if autre == "inactif":
+                    autre = "absent"
+                if simulateur == "2024":
+                    self.definir_etat(repere, etat=autre, etat_2024="actif (réel)")
+                else:
+                    self.definir_etat(repere, etat="actif (réel)", etat_2024=autre)
+                self.magasin.set_value(repere, COL_CHEMIN, nouveau)
             except Exception as erreur:
                 erreurs.append(nom + " : " + str(erreur))
         if erreurs:
@@ -1253,6 +1268,30 @@ class Fenetre(Gtk.Window):
         return False
 
     # ----- Boîtes de dialogue -----
+    def choisir_simulateur(self):
+        # Simulateur concerné par « Remettre dans Community » : celui affiché
+        # (un simulateur à la fois), sinon on le demande. None = annulé.
+        if not moteur.dossiers_community_2024():
+            return "2020"
+        seul = self.simulateur_seul()
+        if seul:
+            return seul
+        boite = Gtk.MessageDialog(
+            transient_for=self, flags=0,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.NONE,
+            text=T("Remettre dans le Community de quel simulateur ?"),
+        )
+        boite.add_buttons(
+            T("Annuler"), Gtk.ResponseType.CANCEL,
+            "MSFS 2020", 2020, "MSFS 2024", 2024,
+        )
+        reponse = boite.run()
+        boite.destroy()
+        if reponse in (2020, 2024):
+            return str(reponse)
+        return None
+
     def confirmer(self, texte):
         boite = Gtk.MessageDialog(
             transient_for=self, flags=0,

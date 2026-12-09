@@ -274,27 +274,40 @@ def changer_categorie(nom, nouvelle):
         creer_jonction(lien, destination)
 
 
-def remettre_dans_community(nom):
-    # Mod du stock : supprime son lien dans Community (s'il existe),
-    # puis remet le vrai dossier à la place.
+def remettre_dans_community(nom, simulateur="2020"):
+    # Mod du stock : supprime son lien dans le Community de ce simulateur
+    # (s'il existe), puis remet le vrai dossier à la place.
+    # Renvoie le nouveau chemin du mod.
     if "/" in nom:
         raise ValueError(T("Livrée interne : non géré pour l'instant : %s") % nom)
     source = moteur.trouver_dans_stock(nom)
     if not source:
         raise FileNotFoundError(T("Absent du stock : %s") % nom)
-    if moteur.etat_2024(nom, True) == "actif (lien)":
-        # Le lien de la 2024 serait cassé : on demande d'abord de le désactiver.
-        raise ValueError(T("Actif dans MSFS 2024 : désactive-le d'abord dans la 2024 : %s") % nom)
-    lien = os.path.join(moteur.COMMUNITY, nom)
-    if os.path.lexists(lien):
-        _supprimer_lien(lien)
-    shutil.move(source, lien)
+    # Le lien de l'autre simulateur serait cassé : on demande d'abord de le
+    # désactiver.
+    if simulateur == "2024":
+        if os.path.islink(os.path.join(moteur.COMMUNITY, nom)):
+            raise ValueError(T("Actif dans MSFS 2020 : désactive-le d'abord dans la 2020 : %s") % nom)
+        dossiers = moteur.dossiers_community_2024()
+    else:
+        if moteur.etat_2024(nom, True) == "actif (lien)":
+            raise ValueError(T("Actif dans MSFS 2024 : désactive-le d'abord dans la 2024 : %s") % nom)
+        dossiers = [moteur.COMMUNITY]
+    for dossier in dossiers:
+        lien = os.path.join(dossier, nom)
+        if os.path.islink(lien):
+            _supprimer_lien(lien)
+    destination = os.path.join(community_de(simulateur), nom)
+    if os.path.lexists(destination):
+        raise FileExistsError(T("Un dossier du même nom existe déjà : %s") % destination)
+    shutil.move(source, destination)
     ancien_dossier = os.path.dirname(source)
     if os.path.abspath(ancien_dossier) != os.path.abspath(moteur.STOCK):
         try:
             os.rmdir(ancien_dossier)  # supprimé seulement s'il est vide
         except OSError:
             pass
+    return destination
 
 
 def migrer_livrees_pmdg():
