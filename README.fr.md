@@ -2,7 +2,7 @@
 
 *[English version](README.md)*
 
-Outil graphique (Python + GTK 3) pour gérer les mods de **Microsoft Flight Simulator 2020** sous Linux, sur le modèle du *MSFS Addons Linker* de bad2000 (Windows).
+Outil graphique (Python + GTK 3) pour gérer les mods de **Microsoft Flight Simulator 2020 et 2024** sous Linux, sur le modèle du *MSFS Addons Linker* de bad2000 (Windows).
 
 ## Principe
 
@@ -15,6 +15,7 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
 
 ## Fonctionnalités
 
+- **MSFS 2020 et MSFS 2024** : un seul stock pour les deux simulateurs. Chaque mod a une case « 2020 » et une case « 2024 » : un mod peut être actif dans l'un, l'autre ou les deux, sans être copié. Cocher « 2024 » sur un mod resté dans le Community de la 2020 propose de le ranger dans le stock pour le partager. Les mods déjà présents dans `Community` ou `Community2024` de la 2024 sont listés et gérés. Option **« Un simulateur à la fois »** dans les Paramètres : un menu MSFS 2020 / MSFS 2024 en haut de l'onglet Mods n'affiche qu'une seule colonne de cases.
 - Liste de tous les mods avec miniature (agrandie au double-clic ou au survol, délai réglable).
 - Activer / désactiver un mod d'une case à cocher.
 - Déplacer des mods vers le stock en laissant un lien dans Community.
@@ -22,8 +23,8 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
 - Catégories déduites des `manifest.json` et du contenu des dossiers, modifiables à la main (le dossier du stock suit).
 - Filtres : mot-clé multi-mots, catégories et états à choix multiples.
 - Mods non déplaçables (PMDG, FlyByWire… et choix de l'utilisateur), avec dérogation à ses risques dans les paramètres.
-- Livrées PMDG rangées à l'intérieur des dossiers `pmdg-aircraft-*-liveries` : gérées une par une.
-- Détection automatique du dossier Community d'une installation Steam/Proton (Steam classique, Debian/Mint ou Flatpak), dans toutes les bibliothèques Steam, y compris quand l'emplacement des paquets a été changé dans MSFS. Bouton « Chercher » dans les Paramètres.
+- Livrées PMDG rangées à l'intérieur des dossiers `pmdg-aircraft-*-liveries` : gérées une par une (MSFS 2020 seulement pour l'instant).
+- Détection automatique du dossier Community de MSFS 2020 et de MSFS 2024 installés avec Steam/Proton (Steam classique, Debian/Mint ou Flatpak), dans toutes les bibliothèques Steam, y compris quand l'emplacement des paquets a été changé dans MSFS. Bouton « Chercher » dans les Paramètres pour chaque simulateur.
 - La fenêtre se rouvre à sa dernière taille (agrandie ou non).
 - Bouton **Réparer les liens** : après un déplacement ou un renommage du dossier de stockage, recrée les liens cassés de Community.
 - Interface en français ou en anglais : suit la langue de Linux, modifiable dans les Paramètres. Les noms des catégories (dossiers du stock) suivent la langue, mais un dossier existant n'est jamais renommé.
@@ -33,8 +34,8 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
 
 - Linux (testé sur Linux Mint 22.3 Cinnamon), Python 3.12 et GTK 3 :
   `sudo apt install python3-gi gir1.2-gtk-3.0`
-- MSFS 2020 installé via Steam avec Proton (MSFS 2024 non testé).
-- Sur un disque NTFS : le disque qui contient `Community` **et** le stock doit être le même, monté avec ntfs-3g (type `fuseblk`).
+- MSFS 2020 et/ou MSFS 2024 installés via Steam avec Proton.
+- Sur un disque NTFS : le `Community` de MSFS 2020 **et** le stock doivent être sur le même disque, monté avec ntfs-3g (type `fuseblk`). Le `Community` de MSFS 2024 peut être sur un autre disque NTFS : l'outil crée alors le petit lien `.NTFS-3G/<lettre>:` dont ntfs-3g a besoin pour suivre la jonction sous Linux.
 - Sur un disque Linux : le stock peut être n'importe où, mais le déplacement d'un mod vers un autre disque est une copie, donc plus lent.
 
 ## Lancement
@@ -49,13 +50,14 @@ Un modèle de lanceur pour le menu Linux et une icône sont dans `extras/`.
 
 ## Premier réglage
 
-Au premier lancement, l'outil cherche le `Community` de MSFS 2020 dans toutes les bibliothèques Steam (fichier `libraryfolders.vdf`), à l'emplacement choisi dans MSFS (`InstalledPackagesPath` du fichier `UserCfg.opt`) ou à défaut à l'emplacement par défaut. Il crée un stock sur le même disque que `Community` (à la racine de ce disque), ou dans `~/MSFS_Addons_Stock` si `Community` est sur le disque du dossier personnel.
+Au premier lancement, l'outil cherche le `Community` de MSFS 2020 et celui de MSFS 2024 dans toutes les bibliothèques Steam (fichier `libraryfolders.vdf`), à l'emplacement choisi dans MSFS (`InstalledPackagesPath` du fichier `UserCfg.opt`) ou à défaut à l'emplacement par défaut. Il crée un stock sur le même disque que `Community` (à la racine de ce disque), ou dans `~/MSFS_Addons_Stock` si `Community` est sur le disque du dossier personnel.
 
-Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres** : bouton **Chercher**, dossier Community, dossier de stockage, et (disque NTFS seulement) lettre du disque vue par Windows, par exemple `E:`. Les réglages sont enregistrés dans `~/.config/addon-linker/`.
+Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres** : boutons **Chercher**, dossiers Community de MSFS 2020 et de MSFS 2024, dossier de stockage, affichage des deux simulateurs, et (disque NTFS seulement) lettre du disque vue par Windows, par exemple `E:`. Les réglages sont enregistrés dans `~/.config/addon-linker/`.
 
 ## État des tests
 
 - Disque NTFS partagé avec Windows : testé dans MSFS 2020 sous Proton, sous Windows et avec le Linker de bad2000.
+- MSFS 2024 sous Proton : testé (Community de la 2024 sur un autre disque NTFS que le stock). Pas encore testé sous Windows ni avec le Linker de bad2000.
 - Disque Linux (ext4) : création, désactivation, activation et retour des mods testés sur un faux dossier Community. **Pas encore testé avec MSFS lui-même** : si tu essaies, ton retour est bienvenu.
 
 ## Crédits des données

@@ -2,7 +2,7 @@
 
 *[Version française](README.fr.md)*
 
-A graphical tool (Python + GTK 3) to manage **Microsoft Flight Simulator 2020** mods on Linux, modelled on bad2000's *MSFS Addons Linker* (Windows).
+A graphical tool (Python + GTK 3) to manage **Microsoft Flight Simulator 2020 and 2024** mods on Linux, modelled on bad2000's *MSFS Addons Linker* (Windows).
 
 ## How it works
 
@@ -15,6 +15,7 @@ The type of link depends on the drive that holds `Community` (detected automatic
 
 ## Features
 
+- **MSFS 2020 and MSFS 2024**: one storage folder for both simulators. Each mod has a "2020" and a "2024" checkbox: a mod can be active in either or both, without being copied. Ticking "2024" on a mod still in the MSFS 2020 Community offers to move it to storage so it can be shared. Mods already in the MSFS 2024 `Community` or `Community2024` folders are listed and managed. **"One simulator at a time"** option in the Settings: an MSFS 2020 / MSFS 2024 menu at the top of the Mods tab shows only one checkbox column.
 - List of all mods with thumbnails (enlarged on double-click or hover, adjustable delay).
 - Activate / deactivate a mod with a checkbox.
 - Move mods to storage, leaving a link in Community.
@@ -22,8 +23,8 @@ The type of link depends on the drive that holds `Community` (detected automatic
 - Categories deduced from `manifest.json` files and folder contents, editable by hand (the storage folder follows).
 - Filters: multi-word keyword, multiple-choice categories and statuses.
 - Non-movable mods (PMDG, FlyByWire… and the user's own choices), with an at-your-own-risk override in the settings.
-- PMDG liveries stored inside the `pmdg-aircraft-*-liveries` folders: managed one by one.
-- Automatic detection of the Community folder of a Steam/Proton installation (regular Steam, Debian/Mint or Flatpak), in every Steam library, including when the package location was changed in MSFS. **Search** button in the Settings.
+- PMDG liveries stored inside the `pmdg-aircraft-*-liveries` folders: managed one by one (MSFS 2020 only for now).
+- Automatic detection of the Community folder of MSFS 2020 and MSFS 2024 installed with Steam/Proton (regular Steam, Debian/Mint or Flatpak), in every Steam library, including when the package location was changed in MSFS. **Search** button in the Settings for each simulator.
 - The window reopens at its last size (maximised or not).
 - **Repair links** button: after moving or renaming the storage folder, recreates the broken links in Community.
 - Interface in English or French: follows the Linux language, can be changed in the Settings. Category names (storage sub-folders) follow the language, but an existing folder is never renamed.
@@ -33,8 +34,8 @@ The type of link depends on the drive that holds `Community` (detected automatic
 
 - Linux (tested on Linux Mint 22.3 Cinnamon), Python 3.12 and GTK 3:
   `sudo apt install python3-gi gir1.2-gtk-3.0`
-- MSFS 2020 installed through Steam with Proton (MSFS 2024 not tested).
-- On an NTFS drive: `Community` **and** the storage folder must be on the same drive, mounted with ntfs-3g (type `fuseblk`).
+- MSFS 2020 and/or MSFS 2024 installed through Steam with Proton.
+- On an NTFS drive: the MSFS 2020 `Community` **and** the storage folder must be on the same drive, mounted with ntfs-3g (type `fuseblk`). The MSFS 2024 `Community` can be on another NTFS drive: the tool then creates the small `.NTFS-3G/<letter>:` link that ntfs-3g needs to follow the junction on Linux.
 - On a Linux drive: the storage folder can be anywhere, but moving a mod to another drive is a copy, so it is slower.
 
 ## Running
@@ -49,13 +50,14 @@ A launcher template for the Linux menu and an icon are in `extras/`.
 
 ## First setup
 
-On first launch, the tool looks for the MSFS 2020 `Community` folder in every Steam library (`libraryfolders.vdf` file), at the location chosen in MSFS (`InstalledPackagesPath` in `UserCfg.opt`) or else at the default location. It creates a storage folder on the same drive as `Community` (at the root of that drive), or in `~/MSFS_Addons_Stock` if `Community` is on the same drive as the home folder.
+On first launch, the tool looks for the MSFS 2020 and MSFS 2024 `Community` folders in every Steam library (`libraryfolders.vdf` file), at the location chosen in MSFS (`InstalledPackagesPath` in `UserCfg.opt`) or else at the default location. It creates a storage folder on the same drive as `Community` (at the root of that drive), or in `~/MSFS_Addons_Stock` if `Community` is on the same drive as the home folder.
 
-To search again or change the paths, open the **Settings** tab: **Search** button, Community folder, storage folder, and (NTFS drives only) the drive letter seen by Windows, for example `E:`. Settings are saved in `~/.config/addon-linker/`.
+To search again or change the paths, open the **Settings** tab: **Search** buttons, MSFS 2020 and MSFS 2024 Community folders, storage folder, display of the two simulators, and (NTFS drives only) the drive letter seen by Windows, for example `E:`. Settings are saved in `~/.config/addon-linker/`.
 
 ## Test status
 
 - NTFS drive shared with Windows: tested in MSFS 2020 under Proton, under Windows and with bad2000's Linker.
+- MSFS 2024 under Proton: tested (MSFS 2024 Community on a different NTFS drive from the storage folder). Not yet tested under Windows or with bad2000's Linker.
 - Linux drive (ext4): creating, deactivating, activating and putting back mods tested on a fake Community folder. **Not yet tested with MSFS itself**: if you try it, your feedback is welcome.
 
 ## Data credits
