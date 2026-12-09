@@ -196,6 +196,41 @@ class Fenetre(Gtk.Window):
         self.recharger()
         if migrees or erreurs:
             GLib.idle_add(self.annoncer_migration, migrees, erreurs)
+        # Simulateurs déjà acceptés en route (on ne redemande pas à chaque clic).
+        self.simus_acceptes = set()
+        GLib.idle_add(self.annoncer_simulateur)
+
+    def annoncer_simulateur(self):
+        # Au lancement : prévient si un simulateur tourne déjà.
+        en_route = moteur.simulateurs_en_route()
+        if en_route:
+            self.afficher_info(T(
+                "%s est en route.\n"
+                "MSFS ne lit le dossier Community qu'à son démarrage : les mods "
+                "activés ou désactivés maintenant ne changeront qu'au prochain "
+                "lancement. Déplacer un mod pendant qu'il est utilisé peut aussi "
+                "poser problème.\n\nLe mieux est de quitter le simulateur avant "
+                "de faire des changements."
+            ) % T(" et ").join(en_route))
+            self.simus_acceptes = set(en_route)
+        return False
+
+    def simulateur_ok(self):
+        # Avant une action : si un simulateur tourne (et qu'on n'a pas encore
+        # demandé pour lui), demande confirmation. Vrai = on peut continuer.
+        en_route = set(moteur.simulateurs_en_route())
+        self.simus_acceptes &= en_route  # simulateur fermé : on redemandera
+        nouveaux = en_route - self.simus_acceptes
+        if not nouveaux:
+            return True
+        if not self.confirmer(T(
+            "%s est en route : ce changement ne sera pris en compte qu'au "
+            "prochain lancement du simulateur, et déplacer un mod utilisé "
+            "peut poser problème.\n\nContinuer quand même ?"
+        ) % T(" et ").join(sorted(en_route))):
+            return False
+        self.simus_acceptes |= en_route
+        return True
 
     def annoncer_migration(self, migrees, erreurs):
         if migrees:
@@ -695,7 +730,7 @@ class Fenetre(Gtk.Window):
 
     def on_categorie_modifiee(self, rendu, chemin, nouveau_texte):
         nouvelle = nouveau_texte.strip()
-        if not nouvelle:
+        if not nouvelle or not self.simulateur_ok():
             return
         repere = self.repere_depuis_chemin(chemin)
         nom = self.magasin.get_value(repere, COL_NOM)
@@ -727,6 +762,8 @@ class Fenetre(Gtk.Window):
         protege = self.magasin.get_value(repere, COL_PROTEGE)
         if etat == "absent":
             return  # mod de la 2024 seule : pas de case 2020
+        if not self.simulateur_ok():
+            return
         try:
             if etat == "inactif":
                 liens.activer(nom)
@@ -771,6 +808,8 @@ class Fenetre(Gtk.Window):
         return True
 
     def on_case_2024(self, rendu, chemin):
+        if not self.simulateur_ok():
+            return
         repere = self.repere_depuis_chemin(chemin)
         nom = self.magasin.get_value(repere, COL_NOM)
         titre = self.magasin.get_value(repere, COL_TITRE)
@@ -818,6 +857,8 @@ class Fenetre(Gtk.Window):
         self.maj_compteur()
 
     def on_deplacer_selection(self, bouton):
+        if not self.simulateur_ok():
+            return
         selection = self.vue.get_selection()
         modele, chemins = selection.get_selected_rows()
         reperes = [self.repere_depuis_chemin(chemin) for chemin in chemins]
@@ -877,6 +918,8 @@ class Fenetre(Gtk.Window):
             self.afficher_info(T("%d mod(s) déplacé(s) vers le stock.") % len(a_deplacer))
         self.maj_compteur()
     def on_remettre_selection(self, bouton):
+        if not self.simulateur_ok():
+            return
         selection = self.vue.get_selection()
         modele, chemins = selection.get_selected_rows()
         reperes = [self.repere_depuis_chemin(chemin) for chemin in chemins]

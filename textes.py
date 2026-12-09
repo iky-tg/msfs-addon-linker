@@ -40,6 +40,24 @@ ANGLAIS = {
         "Internal PMDG livery: MSFS 2020 only for now: %s",
     "Déjà présent dans MSFS 2024 : %s": "Already present in MSFS 2024: %s",
     "Dans Community 2024": "In Community 2024",
+    " et ": " and ",
+    "%s est en route.\n"
+    "MSFS ne lit le dossier Community qu'à son démarrage : les mods "
+    "activés ou désactivés maintenant ne changeront qu'au prochain "
+    "lancement. Déplacer un mod pendant qu'il est utilisé peut aussi "
+    "poser problème.\n\nLe mieux est de quitter le simulateur avant "
+    "de faire des changements.":
+        "%s is running.\n"
+        "MSFS only reads the Community folder when it starts: mods "
+        "activated or deactivated now will only change at the next launch. "
+        "Moving a mod while it is in use can also cause problems.\n\n"
+        "It is best to quit the simulator before making changes.",
+    "%s est en route : ce changement ne sera pris en compte qu'au "
+    "prochain lancement du simulateur, et déplacer un mod utilisé "
+    "peut poser problème.\n\nContinuer quand même ?":
+        "%s is running: this change will only take effect at the next "
+        "launch of the simulator, and moving a mod in use can cause "
+        "problems.\n\nContinue anyway?",
     "Lettre Windows du disque du stock :": "Windows letter of the storage drive:",
     "Sous Windows, chaque lien pointe vers le stock avec une adresse "
     "comme E:\\MSFS_Addons_Stock\\...\n"

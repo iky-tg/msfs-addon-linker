@@ -248,6 +248,36 @@ def _ajouter_interne(mods, choix, paquet, airplanes, nom, etat):
     })
 
 
+# Programmes du simulateur (lancés par Proton : on les trouve dans /proc).
+EXE_SIMULATEURS = {
+    "flightsimulator.exe": "MSFS 2020",
+    "flightsimulator2024.exe": "MSFS 2024",
+}
+
+
+def simulateurs_en_route():
+    # Liste des simulateurs en cours d'exécution, par ex. ["MSFS 2024"].
+    trouves = set()
+    try:
+        processus = os.listdir("/proc")
+    except OSError:
+        return []
+    for pid in processus:
+        if not pid.isdigit():
+            continue
+        try:
+            with open(os.path.join("/proc", pid, "cmdline"), "rb") as fichier:
+                ligne = fichier.read().decode("utf-8", "replace")
+        except OSError:
+            continue
+        for morceau in ligne.split("\0"):
+            # Chemin Windows (Z:\...\FlightSimulator.exe) ou Linux.
+            nom = re.split(r"[\\/]", morceau)[-1].lower()
+            if nom in EXE_SIMULATEURS:
+                trouves.add(EXE_SIMULATEURS[nom])
+    return sorted(trouves)
+
+
 def dossiers_community_2024():
     # Dossiers lus par MSFS 2024 : son Community, et Community2024 à côté
     # s'il existe (lu seulement par la 2024). Liste vide sans MSFS 2024.
