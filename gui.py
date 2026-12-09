@@ -39,9 +39,27 @@ ZOOM_MAX_LARGEUR = 800
 ZOOM_MAX_HAUTEUR = 450
 
 
+# En mode « Un simulateur à la fois », simulateur affiché ("2020" ou "2024").
+SIMULATEUR_SEUL = None
+
+# État 2024 -> texte de la colonne « État » quand seule la 2024 est affichée
+# (« absent » = vrai dossier dans le Community de la 2020).
+CLES_2024 = {
+    "actif (réel)": "réel 2024",
+    "actif (lien)": "actif (lien)",
+    "inactif": "inactif",
+    "absent": "actif (réel)",
+}
+
+
 def cle_etat(etat, etat_2024=""):
-    # État résumé pour la colonne « État » : où est le vrai dossier du mod,
-    # et s'il est actif dans au moins un des deux simulateurs.
+    # État pour la colonne « État ». Un simulateur à la fois : son état à lui.
+    # Deux cases : où est le vrai dossier du mod, et s'il est actif dans au
+    # moins un des deux simulateurs.
+    if SIMULATEUR_SEUL == "2020":
+        return etat if etat in LIBELLES_ETAT else "inactif"
+    if SIMULATEUR_SEUL == "2024":
+        return CLES_2024.get(etat_2024, "inactif")
     if etat == "actif (réel)":
         return "actif (réel)"
     if etat_2024 == "actif (réel)" and etat == "absent":
@@ -503,8 +521,16 @@ class Fenetre(Gtk.Window):
         return self.combo_simulateur.get_active_id() or "2020"
 
     def appliquer_affichage(self, filtrer=True):
+        global SIMULATEUR_SEUL
         avec_2024 = bool(moteur.dossiers_community_2024())
         seul = self.simulateur_seul()
+        if seul != SIMULATEUR_SEUL:
+            # La colonne « État » change : on recalcule son texte.
+            SIMULATEUR_SEUL = seul
+            for ligne in self.magasin:
+                ligne[COL_ETAT_AFF] = etat_affiche(
+                    ligne[COL_ETAT], ligne[COL_PROTEGE], ligne[COL_ETAT_2024]
+                )
         self.combo_simulateur.set_visible(seul is not None)
         if seul:
             self.colonne_2020.set_visible(seul == "2020")
