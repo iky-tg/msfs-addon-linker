@@ -523,6 +523,8 @@ class Fenetre(Gtk.Window):
             self.categories.append([moteur.nom_categorie(nom)])
         donnees_protection = protection.charger()
         for m in moteur.lister_mods():
+            if m["etat"] == "absent":
+                continue  # mod de MSFS 2024 seulement : affiché à l'étape des colonnes
             protege = protection.est_protege(m["nom"], donnees_protection)
             self.magasin.append([
                 m["etat"].startswith("actif"),

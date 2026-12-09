@@ -244,10 +244,48 @@ def _ajouter_interne(mods, choix, paquet, airplanes, nom, etat):
         "type": "LIVERY",
         "categorie": choix.get(cle) or nom_categorie("Livrées"),
         "etat": etat,
+        "etat_2024": "",  # livrées internes PMDG : MSFS 2020 seulement
     })
 
 
+def dossiers_community_2024():
+    # Dossiers lus par MSFS 2024 : son Community, et Community2024 à côté
+    # s'il existe (lu seulement par la 2024). Liste vide sans MSFS 2024.
+    if not COMMUNITY_2024 or not os.path.isdir(COMMUNITY_2024):
+        return []
+    dossiers = [COMMUNITY_2024]
+    autre = os.path.join(os.path.dirname(COMMUNITY_2024), "Community2024")
+    if os.path.isdir(autre):
+        dossiers.append(autre)
+    return dossiers
+
+
+def _etat_dossier(chemin):
+    # État d'un mod à cet endroit : lien, vrai dossier, ou None s'il n'y est pas.
+    if os.path.islink(chemin):
+        return "actif (lien)"
+    if os.path.isdir(chemin):
+        return "actif (réel)"
+    return None
+
+
+def etat_2024(nom, dans_stock):
+    # État d'un mod dans MSFS 2024 : "actif (lien)", "actif (réel)",
+    # "inactif" (dans le stock), "absent", ou "" si MSFS 2024 n'est pas là.
+    dossiers = dossiers_community_2024()
+    if not dossiers:
+        return ""
+    # Community2024 d'abord : s'il y est, c'est lui que la 2024 utilise.
+    for dossier in reversed(dossiers):
+        etat = _etat_dossier(os.path.join(dossier, nom))
+        if etat:
+            return etat
+    return "inactif" if dans_stock else "absent"
+
+
 def lister_mods():
+    # Chaque mod a deux états : "etat" pour MSFS 2020 et "etat_2024" pour
+    # MSFS 2024 ("absent" = ni dans ce simulateur, ni dans le stock).
     mods = []
     deja_vus = set()
     choix = config.charger_categories()
@@ -259,9 +297,9 @@ def lister_mods():
             continue
         manifest = lire_manifest(chemin) or {}
         dossier_categorie = None
+        dans_stock = trouver_dans_stock(nom)
         if os.path.islink(chemin):
             etat = "actif (lien)"
-            dans_stock = trouver_dans_stock(nom)
             if dans_stock:
                 dossier_categorie = categorie_du_stock(dans_stock)
         else:
@@ -278,6 +316,7 @@ def lister_mods():
             "type": manifest.get("content_type", ""),
             "categorie": categorie,
             "etat": etat,
+            "etat_2024": etat_2024(nom, bool(dans_stock)),
         })
 
     # 2) Mods rangés dans le stock et désactivés.
@@ -297,7 +336,29 @@ def lister_mods():
             "type": manifest.get("content_type", ""),
             "categorie": categorie,
             "etat": "inactif",
+            "etat_2024": etat_2024(nom, True),
         })
+
+    # 2 bis) Mods présents seulement dans MSFS 2024 (vrais dossiers ou liens
+    # dans son Community ou dans Community2024), absents de la 2020.
+    for dossier in dossiers_community_2024():
+        for nom in sorted(os.listdir(dossier), key=str.lower):
+            chemin = os.path.join(dossier, nom)
+            if nom in deja_vus or not os.path.isdir(chemin):
+                continue
+            deja_vus.add(nom)
+            manifest = lire_manifest(chemin) or {}
+            categorie = choix.get(nom) or categorie_auto(chemin, manifest)
+            mods.append({
+                "nom": nom,
+                "chemin": chemin,
+                "titre": manifest.get("title", nom),
+                "createur": manifest.get("creator", ""),
+                "type": manifest.get("content_type", ""),
+                "categorie": categorie,
+                "etat": "absent",
+                "etat_2024": etat_2024(nom, False),
+            })
 
     # 3) Livrées non officielles à l'intérieur des paquets PMDG de livrées.
     for paquet in sorted(os.listdir(COMMUNITY), key=str.lower):
@@ -338,6 +399,17 @@ if __name__ == "__main__":
     for m in mods:
         if m["categorie"] == "À classer":
             print("  " + m["nom"])
+    print()
+    print("MSFS 2024 :", COMMUNITY_2024 or "(non trouvé)")
+    compte = Counter(
+        (m["etat"], m["etat_2024"]) for m in mods if m["etat_2024"]
+    )
+    for (e2020, e2024), n in sorted(compte.items()):
+        print(f"  2020 : {e2020:14} 2024 : {e2024:14} {n}")
+    print("Mods présents dans la 2024 :")
+    for m in mods:
+        if m["etat_2024"].startswith("actif"):
+            print("  " + m["etat_2024"] + " | " + m["nom"])
     print()
     print("Livrées internes aux paquets PMDG :")
     for m in mods:
