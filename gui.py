@@ -657,6 +657,18 @@ class Fenetre(Gtk.Window):
             ])
             self.ajouter_categorie(m["categorie"])
         self.maj_options_categories()
+        self.maj_aide_lettre()
+
+    def maj_aide_lettre(self):
+        # Affiche à côté de la lettre quel disque Linux elle désigne.
+        stock = moteur.STOCK
+        if not os.path.isdir(stock):
+            texte = ""
+        elif liens.est_ntfs(stock):
+            texte = T("← disque %s") % config.point_de_montage(stock)
+        else:
+            texte = T("(inutile : stock hors NTFS)")
+        self.label_disque_stock.set_text(texte)
 
     # ----- Actions -----
     def definir_etat(self, repere, etat=None, actif=None, etat_2024=None):
@@ -940,8 +952,22 @@ class Fenetre(Gtk.Window):
         )
         lettre = self.reglages.get("lettre_windows", "E:")
         self.champ_lettre = self.ajouter_ligne(
-            grille, 4, T("Lettre du disque du stock sous Windows :"), lettre, False
+            grille, 4, T("Lettre Windows du disque du stock :"), lettre, False
         )
+        aide_lettre = T(
+            "Sous Windows, chaque lien pointe vers le stock avec une adresse "
+            "comme E:\\MSFS_Addons_Stock\\...\n"
+            "Indique ici la lettre que Windows donne au disque qui contient "
+            "le stock (regarde dans « Ce PC » sous Windows).\n"
+            "La lettre du disque de MSFS 2024 n'a pas d'importance, même si "
+            "c'est un autre disque.\n"
+            "Inutile si le stock n'est pas sur un disque NTFS."
+        )
+        self.champ_lettre.set_tooltip_text(aide_lettre)
+        # Rappel du disque concerné, à droite du champ (mis à jour par recharger).
+        self.label_disque_stock = Gtk.Label(label="", xalign=0)
+        self.label_disque_stock.set_tooltip_text(aide_lettre)
+        grille.attach(self.label_disque_stock, 2, 4, 2, 1)
 
         self.combo_zoom = Gtk.ComboBoxText()
         for mode in ZOOM_MODES:

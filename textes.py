@@ -40,6 +40,23 @@ ANGLAIS = {
         "Internal PMDG livery: MSFS 2020 only for now: %s",
     "Déjà présent dans MSFS 2024 : %s": "Already present in MSFS 2024: %s",
     "Dans Community 2024": "In Community 2024",
+    "Lettre Windows du disque du stock :": "Windows letter of the storage drive:",
+    "Sous Windows, chaque lien pointe vers le stock avec une adresse "
+    "comme E:\\MSFS_Addons_Stock\\...\n"
+    "Indique ici la lettre que Windows donne au disque qui contient "
+    "le stock (regarde dans « Ce PC » sous Windows).\n"
+    "La lettre du disque de MSFS 2024 n'a pas d'importance, même si "
+    "c'est un autre disque.\n"
+    "Inutile si le stock n'est pas sur un disque NTFS.":
+        "On Windows, each link points to the storage folder with an address "
+        "like E:\\MSFS_Addons_Stock\\...\n"
+        "Enter the letter Windows gives to the drive that holds the storage "
+        "folder (look in \u201cThis PC\u201d on Windows).\n"
+        "The letter of the MSFS 2024 drive does not matter, even if it is "
+        "another drive.\n"
+        "Not needed if the storage folder is not on an NTFS drive.",
+    "← disque %s": "← drive %s",
+    "(inutile : stock hors NTFS)": "(not needed: storage not on NTFS)",
     "Deux cases par mod (2020 et 2024)": "Two checkboxes per mod (2020 and 2024)",
     "Un simulateur à la fois": "One simulator at a time",
     "Affichage MSFS 2020 / 2024 :": "MSFS 2020 / 2024 display:",
