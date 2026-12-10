@@ -675,6 +675,12 @@ class Fenetre(Gtk.Window):
         )
 
     def maj_options_categories(self):
+        # Retire les catégories qui ne servent plus à aucun mod (sauf celles de base).
+        utilisees = {ligne[COL_CAT] for ligne in self.magasin}
+        utilisees |= {moteur.nom_categorie(n) for n in moteur.CATEGORIES_DE_BASE}
+        for i in reversed(range(len(self.categories))):
+            if self.categories[i][0] not in utilisees:
+                del self.categories[i]
         noms = sorted((ligne[0] for ligne in self.categories), key=str.casefold)
         self.selecteur_categories.definir_options(noms)
         self.on_filtre_change()
@@ -966,15 +972,14 @@ class Fenetre(Gtk.Window):
         for r in reperes:
             etat = self.magasin.get_value(r, col)
             nom = self.magasin.get_value(r, COL_NOM)
-            if etat in ("actif (réel)", "absent", "") or "/" in nom:
+            if etat in ("actif (réel)", "absent", ""):
                 ignores += 1
                 continue
             a_remettre.append(r)
         note = ""
         if ignores:
             note = T(
-                "\n(%d mod(s) ignoré(s) : déjà dans "
-                "Community, ou livrées internes.)"
+                "\n(%d mod(s) ignoré(s) : déjà dans Community.)"
             ) % ignores
         if not a_remettre:
             self.afficher_info(T(

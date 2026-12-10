@@ -189,7 +189,7 @@ ANGLAIS = {
     'Aucun mod à déplacer dans la sélection : choisis des mods « Dans Community » (Ctrl+clic ou Maj+clic pour en choisir plusieurs).': 'No mod to move in the selection: choose “In Community” mods (Ctrl+click or Shift+click to choose several).',
     'Déplacer %d mod(s) vers le stock, dans le dossier de leur catégorie ?\nUn lien reste dans Community : ils restent actifs.': 'Move %d mod(s) to storage, into their category folder?\nA link stays in Community: they remain active.',
     '%d mod(s) déplacé(s) vers le stock.': '%d mod(s) moved to storage.',
-    '\n(%d mod(s) ignoré(s) : déjà dans Community, ou livrées internes.)': '\n(%d mod(s) ignored: already in Community, or internal liveries.)',
+    '\n(%d mod(s) ignoré(s) : déjà dans Community.)': '\n(%d mod(s) ignored: already in Community.)',
     'Aucun mod à remettre : choisis des mods « Déplacé – actif » ou « Déplacé – inactif ».': 'No mod to put back: choose “Moved – active” or “Moved – inactive” mods.',
     'Remettre %d mod(s) dans Community, sans lien ?\nLeur dossier sort du stock et ils deviennent actifs.': 'Put %d mod(s) back into Community, without a link?\nTheir folder leaves storage and they become active.',
     '%d mod(s) remis dans Community.': '%d mod(s) put back into Community.',

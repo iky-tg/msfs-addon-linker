@@ -287,7 +287,7 @@ def remettre_dans_community(nom, simulateur="2020"):
     # (s'il existe), puis remet le vrai dossier à la place.
     # Renvoie le nouveau chemin du mod.
     if "/" in nom:
-        raise ValueError(T("Livrée interne : non géré pour l'instant : %s") % nom)
+        return _remettre_livree_interne(nom, simulateur)
     source = moteur.trouver_dans_stock(nom)
     if not source:
         raise FileNotFoundError(T("Absent du stock : %s") % nom)
@@ -315,6 +315,37 @@ def remettre_dans_community(nom, simulateur="2020"):
             os.rmdir(ancien_dossier)  # supprimé seulement s'il est vide
         except OSError:
             pass
+    return destination
+
+
+def _remettre_livree_interne(nom, simulateur):
+    # Livrée tierce PMDG rangée : supprime son lien dans le paquet de livrées
+    # de ce simulateur et remet le vrai dossier à sa place.
+    source = destination_stock(nom)
+    if not os.path.isdir(source):
+        raise FileNotFoundError(T("Absent du stock : %s") % nom)
+    # Le lien de l'autre simulateur serait cassé : on demande d'abord de le
+    # désactiver.
+    if simulateur == "2024":
+        if os.path.islink(os.path.join(moteur.COMMUNITY, nom)):
+            raise ValueError(T("Actif dans MSFS 2020 : désactive-le d'abord dans la 2020 : %s") % nom)
+    else:
+        try:
+            lien_2024 = emplacement(nom, "2024")
+        except FileNotFoundError:
+            lien_2024 = None  # paquet absent de la 2024
+        if lien_2024 and os.path.islink(lien_2024):
+            raise ValueError(T("Actif dans MSFS 2024 : désactive-le d'abord dans la 2024 : %s") % nom)
+    destination = emplacement(nom, simulateur)
+    if os.path.islink(destination):
+        _supprimer_lien(destination)
+    if os.path.lexists(destination):
+        raise FileExistsError(T("Un dossier du même nom existe déjà : %s") % destination)
+    shutil.move(source, destination)
+    try:
+        os.rmdir(os.path.dirname(source))  # dossier du paquet, s'il est vide
+    except OSError:
+        pass
     return destination
 
 
