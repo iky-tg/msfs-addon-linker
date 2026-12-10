@@ -23,8 +23,9 @@ The type of link depends on the drive that holds `Community` (detected automatic
 - Categories deduced from `manifest.json` files and folder contents, editable by hand (the storage folder follows).
 - Filters: multi-word keyword, multiple-choice categories and statuses.
 - Non-movable mods (PMDG, FlyByWire… and the user's own choices), with an at-your-own-risk override in the settings.
-- PMDG liveries stored inside the `pmdg-aircraft-*-liveries` folders: managed one by one (MSFS 2020 only for now).
+- PMDG liveries stored inside the `pmdg-aircraft-*-liveries` folders: managed one by one, in MSFS 2020 and MSFS 2024, and can also be put back into their package.
 - Automatic detection of the Community folder of MSFS 2020 and MSFS 2024 installed with Steam/Proton (regular Steam, Debian/Mint or Flatpak), in every Steam library, including when the package location was changed in MSFS. **Search** button in the Settings for each simulator.
+- **Launch MSFS 2020 / MSFS 2024** buttons (through Steam).
 - The window reopens at its last size (maximised or not).
 - Warning when MSFS 2020 or MSFS 2024 is running (MSFS only reads Community at startup): shown at launch, and a confirmation is asked before the first change.
 - **Repair links** button: after moving or renaming the storage folder, recreates the broken links in Community.
@@ -61,6 +62,7 @@ To search again or change the paths, open the **Settings** tab: **Search** butto
 - MSFS 2024 under Proton: tested (MSFS 2024 Community on a different NTFS drive from the storage folder).
 - MSFS 2024 under Windows (dual boot, same drives): junctions created from Linux are read by the simulator, and by bad2000's *MSFS Addons Linker 2024*. Works both ways: a mod activated by bad2000's Linker under Windows shows as active in this tool under Linux.
 - Linux drive (ext4): creating, deactivating, activating and putting back mods tested on a fake Community folder. Not yet confirmed with MSFS fully installed on ext4, but very likely to work: MSFS under Proton already follows the symbolic links that ntfs-3g shows to Linux, and the tool creates the same kind of link on ext4 (Linux follows the link before the simulator sees it). If you try it, your feedback is welcome.
+- PMDG liveries in MSFS 2024: tested only on a fake folder tree (I don't own a PMDG aircraft for MSFS 2024). If you have one, your feedback is welcome.
 
 ## Data credits
 
