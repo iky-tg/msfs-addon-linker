@@ -70,6 +70,10 @@ Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres*
 - Aéroports : [OurAirports](https://ourairports.com/data/) (domaine public), version réduite dans `extras/aeroports.csv`.
 - Pays et villes : [Natural Earth](https://www.naturalearthdata.com) (domaine public), versions réduites dans `extras/pays.csv` et `extras/villes.csv`.
 
+## Licence
+
+Licence MIT : voir le fichier `LICENSE`. Version 1.0.0.
+
 ## Avertissement
 
 Cet outil déplace des dossiers de mods. Utilisation à vos risques et périls : faites une sauvegarde avant de déplacer beaucoup de mods.

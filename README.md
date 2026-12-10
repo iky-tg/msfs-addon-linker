@@ -70,6 +70,10 @@ To search again or change the paths, open the **Settings** tab: **Search** butto
 - Airports: [OurAirports](https://ourairports.com/data/) (public domain), reduced version in `extras/aeroports.csv`.
 - Countries and cities: [Natural Earth](https://www.naturalearthdata.com) (public domain), reduced versions in `extras/pays.csv` and `extras/villes.csv`.
 
+## License
+
+MIT License: see the `LICENSE` file. Version 1.0.0.
+
 ## Disclaimer
 
 This tool moves mod folders. Use at your own risk: make a backup before moving many mods.
