@@ -259,4 +259,7 @@ ANGLAIS = {
     "Cocher crée le raccourci, décocher le supprime (sans avoir à cliquer sur « Enregistrer »).":
         'Ticking creates the shortcut, unticking removes it (no need to click “Save”).',
     "Raccourcis de l'outil :": 'Tool shortcuts:',
+    # Auteur
+    'Créé par iky_tg — licence MIT': 'Created by iky_tg — MIT licence',
+    "Code écrit avec l'aide de Claude (Anthropic)": 'Code written with the help of Claude (Anthropic)',
 }

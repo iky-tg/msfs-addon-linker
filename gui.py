@@ -1142,6 +1142,36 @@ class Fenetre(Gtk.Window):
             case.connect("toggled", self.on_raccourci, ou)
             boite_raccourcis.pack_start(case, False, False, 0)
         self.ajouter_widget(grille, 12, T("Raccourcis de l'outil :"), boite_raccourcis)
+
+        # Mention de l'auteur, en bas de l'onglet.
+        grille.attach(Gtk.Separator(), 0, 13, 4, 1)
+        chemin_avatar = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "avatar.png"
+        )
+        if os.path.isfile(chemin_avatar):
+            try:
+                image_avatar = Gtk.Image.new_from_pixbuf(
+                    GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                        chemin_avatar, 64, 64, True
+                    )
+                )
+                grille.attach(image_avatar, 0, 14, 1, 2)
+            except GLib.Error:
+                pass
+        auteur = Gtk.Label(xalign=0)
+        auteur.set_markup(
+            "<b>MSFS Addon Linker 1.0.0</b>\n"
+            + T("Créé par iky_tg — licence MIT")
+            + "\n<small>" + T("Code écrit avec l'aide de Claude (Anthropic)")
+            + "</small>"
+        )
+        grille.attach(auteur, 1, 14, 2, 1)
+        lien = Gtk.LinkButton(
+            uri="https://github.com/iky-tg/msfs-addon-linker",
+            label="github.com/iky-tg/msfs-addon-linker",
+        )
+        lien.set_halign(Gtk.Align.START)
+        grille.attach(lien, 1, 15, 2, 1)
         return grille
 
     def on_raccourci(self, case, ou):
