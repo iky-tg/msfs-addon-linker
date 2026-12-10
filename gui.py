@@ -216,6 +216,16 @@ class Fenetre(Gtk.Window):
             self.simus_acceptes = set(en_route)
         return False
 
+    def on_lancer_simulateur(self, bouton, simulateur):
+        nom = "MSFS " + simulateur
+        if nom in moteur.simulateurs_en_route():
+            self.afficher_info(T("%s est déjà en route.") % nom)
+            return
+        if not moteur.lancer_simulateur(simulateur):
+            self.afficher_erreur(T(
+                "Impossible de lancer %s : la commande xdg-open est introuvable."
+            ) % nom)
+
     def simulateur_ok(self):
         # Avant une action : si un simulateur tourne (et qu'on n'a pas encore
         # demandé pour lui), demande confirmation. Vrai = on peut continuer.
@@ -379,6 +389,15 @@ class Fenetre(Gtk.Window):
         bouton2 = Gtk.Button(label=T("Remettre dans Community (sans lien)"))
         bouton2.connect("clicked", self.on_remettre_selection)
         barre.pack_start(bouton2, False, False, 0)
+        # Boutons de lancement des simulateurs (à droite).
+        simulateurs = ["2020"]
+        if moteur.COMMUNITY_2024:
+            simulateurs.append("2024")
+        for simulateur in reversed(simulateurs):
+            bouton_lancer = Gtk.Button(label=T("Lancer MSFS %s") % simulateur)
+            bouton_lancer.set_tooltip_text(T("Lance le simulateur avec Steam"))
+            bouton_lancer.connect("clicked", self.on_lancer_simulateur, simulateur)
+            barre.pack_end(bouton_lancer, False, False, 0)
         boite = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         boite.pack_start(barre_filtre, False, False, 0)
         boite.pack_start(barre, False, False, 0)

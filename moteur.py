@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import subprocess
 from collections import Counter
 
 import config
@@ -365,6 +366,20 @@ def simulateurs_en_route():
             if nom in EXE_SIMULATEURS:
                 trouves.add(EXE_SIMULATEURS[nom])
     return sorted(trouves)
+
+
+# Numéros des jeux sur Steam.
+NUMEROS_STEAM = {"2020": "1250410", "2024": "2537590"}
+
+
+def lancer_simulateur(simulateur):
+    # Demande à Steam de lancer MSFS 2020 ou 2024.
+    adresse = "steam://rungameid/" + NUMEROS_STEAM[simulateur]
+    try:
+        subprocess.Popen(["xdg-open", adresse])
+    except OSError:
+        return False
+    return True
 
 
 def dossiers_community_2024():

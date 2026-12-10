@@ -246,4 +246,10 @@ ANGLAIS = {
     'Lettre du disque du stock sous Windows :': 'Drive letter of the storage folder under Windows:',
     'Aucun dossier Community de MSFS 2024 trouvé dans les bibliothèques Steam.\nChoisis-le avec « Parcourir… ».': 'No MSFS 2024 Community folder found in the Steam libraries.\nChoose it with “Browse…”.',
     'Dossier Community de MSFS 2024 trouvé :\n%s\n\nVérifie, puis clique sur « Enregistrer ».': 'MSFS 2024 Community folder found:\n%s\n\nCheck, then click “Save”.',
+    # Lancement des simulateurs
+    'Lancer MSFS %s': 'Launch MSFS %s',
+    'Lance le simulateur avec Steam': 'Launches the simulator with Steam',
+    '%s est déjà en route.': '%s is already running.',
+    'Impossible de lancer %s : la commande xdg-open est introuvable.':
+        'Cannot launch %s: the xdg-open command was not found.',
 }
