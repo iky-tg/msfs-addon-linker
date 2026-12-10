@@ -48,7 +48,7 @@ cd msfs-addon-linker
 python3 gui.py
 ```
 
-Un modèle de lanceur pour le menu Linux et une icône sont dans `extras/`.
+Après ce premier lancement, ouvre l'onglet **Paramètres** : **Raccourcis de l'outil** ajoute l'outil au menu des applications et/ou sur le bureau (décocher supprime le raccourci). Si tu déplaces le dossier de l'outil, les raccourcis suivent au lancement suivant.
 
 ## Premier réglage
 
@@ -69,6 +69,10 @@ Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres*
 - Fond de carte : [Natural Earth](https://www.naturalearthdata.com) (domaine public), version réduite dans `extras/carte_monde.jpg`.
 - Aéroports : [OurAirports](https://ourairports.com/data/) (domaine public), version réduite dans `extras/aeroports.csv`.
 - Pays et villes : [Natural Earth](https://www.naturalearthdata.com) (domaine public), versions réduites dans `extras/pays.csv` et `extras/villes.csv`.
+
+## Auteur
+
+Conçu et testé par moi sur ma propre installation (Linux, double démarrage NTFS, MSFS 2020 et 2024) ; code écrit avec l'aide de Claude, l'assistant IA d'Anthropic.
 
 ## Licence
 

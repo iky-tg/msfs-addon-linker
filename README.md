@@ -48,7 +48,7 @@ cd msfs-addon-linker
 python3 gui.py
 ```
 
-A launcher template for the Linux menu and an icon are in `extras/`.
+After this first launch, open the **Settings** tab: **Tool shortcuts** adds the tool to the applications menu and/or the desktop (untick to remove the shortcut). If you move the tool's folder, the shortcuts follow at the next launch.
 
 ## First setup
 
@@ -69,6 +69,10 @@ To search again or change the paths, open the **Settings** tab: **Search** butto
 - Map background: [Natural Earth](https://www.naturalearthdata.com) (public domain), reduced version in `extras/carte_monde.jpg`.
 - Airports: [OurAirports](https://ourairports.com/data/) (public domain), reduced version in `extras/aeroports.csv`.
 - Countries and cities: [Natural Earth](https://www.naturalearthdata.com) (public domain), reduced versions in `extras/pays.csv` and `extras/villes.csv`.
+
+## Credits
+
+Designed and tested by me on my own setup (Linux, NTFS dual boot, MSFS 2020 and 2024); code written with the help of Claude, Anthropic's AI assistant.
 
 ## License
 

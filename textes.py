@@ -252,4 +252,11 @@ ANGLAIS = {
     '%s est déjà en route.': '%s is already running.',
     'Impossible de lancer %s : la commande xdg-open est introuvable.':
         'Cannot launch %s: the xdg-open command was not found.',
+    # Raccourcis
+    'Gérer les mods de MSFS 2020 et 2024 avec des liens': 'Manage MSFS 2020 and 2024 mods with links',
+    'Dans le menu des applications': 'In the applications menu',
+    'Sur le bureau': 'On the desktop',
+    "Cocher crée le raccourci, décocher le supprime (sans avoir à cliquer sur « Enregistrer »).":
+        'Ticking creates the shortcut, unticking removes it (no need to click “Save”).',
+    "Raccourcis de l'outil :": 'Tool shortcuts:',
 }

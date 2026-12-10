@@ -11,6 +11,7 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 import config
+import lanceur
 import liens
 import miniatures
 import moteur
@@ -1125,7 +1126,35 @@ class Fenetre(Gtk.Window):
         ))
         bouton_reparer.connect("clicked", self.on_reparer_liens)
         grille.attach(bouton_reparer, 1, 11, 1, 1)
+
+        # Raccourcis : cocher installe, décocher supprime (tout de suite).
+        boite_raccourcis = Gtk.Box(spacing=12)
+        for ou, texte in (
+            ("menu", T("Dans le menu des applications")),
+            ("bureau", T("Sur le bureau")),
+        ):
+            case = Gtk.CheckButton(label=texte)
+            case.set_active(lanceur.est_installe(ou))
+            case.set_tooltip_text(T(
+                "Cocher crée le raccourci, décocher le supprime "
+                "(sans avoir à cliquer sur « Enregistrer »)."
+            ))
+            case.connect("toggled", self.on_raccourci, ou)
+            boite_raccourcis.pack_start(case, False, False, 0)
+        self.ajouter_widget(grille, 12, T("Raccourcis de l'outil :"), boite_raccourcis)
         return grille
+
+    def on_raccourci(self, case, ou):
+        try:
+            if case.get_active():
+                lanceur.installer(ou)
+            else:
+                lanceur.desinstaller(ou)
+        except OSError as erreur:
+            self.afficher_erreur(str(erreur))
+            case.handler_block_by_func(self.on_raccourci)
+            case.set_active(lanceur.est_installe(ou))
+            case.handler_unblock_by_func(self.on_raccourci)
 
     def ajouter_widget(self, grille, rang, texte, widget):
         etiquette = Gtk.Label(label=texte, xalign=0)
@@ -1348,7 +1377,13 @@ class Fenetre(Gtk.Window):
 
 GLib.set_prgname("msfs-addon-linker")
 GLib.set_application_name("MSFS Addon Linker")
-Gtk.Window.set_default_icon_name("msfs-addon-linker")
+try:
+    Gtk.Window.set_default_icon_from_file(
+        os.path.join(lanceur.DOSSIER_OUTIL, "extras", "msfs-addon-linker.svg")
+    )
+except GLib.Error:
+    Gtk.Window.set_default_icon_name("msfs-addon-linker")
+lanceur.mettre_a_jour()
 fenetre = Fenetre()
 fenetre.connect("destroy", Gtk.main_quit)
 fenetre.show_all()
