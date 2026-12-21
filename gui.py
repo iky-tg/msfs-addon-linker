@@ -187,8 +187,10 @@ class Fenetre(Gtk.Window):
         self.tri.set_sort_column_id(COL_TITRE, Gtk.SortType.ASCENDING)
 
         onglets = Gtk.Notebook()
+        self.onglets = onglets
         onglets.append_page(self.creer_onglet_mods(), Gtk.Label(label=T("Mods")))
-        onglets.append_page(onglet_carte.OngletCarte(), Gtk.Label(label=T("Carte")))
+        self.carte = onglet_carte.OngletCarte()
+        onglets.append_page(self.carte, Gtk.Label(label=T("Carte")))
         onglets.append_page(
             self.creer_onglet_parametres(), Gtk.Label(label=T("Paramètres"))
         )
@@ -201,6 +203,31 @@ class Fenetre(Gtk.Window):
         # Simulateurs déjà acceptés en route (on ne redemande pas à chaque clic).
         self.simus_acceptes = set()
         GLib.idle_add(self.annoncer_simulateur)
+        GLib.idle_add(self.annoncer_community_absent)
+
+    def annoncer_community_absent(self):
+        # Au lancement : aucun dossier Community, ou dossier réglé introuvable
+        # (disque pas monté...). On ouvre les Paramètres avec une explication.
+        regles = [d for d in (moteur.COMMUNITY, moteur.COMMUNITY_2024) if d]
+        manquants = [d for d in regles if not os.path.isdir(d)]
+        if regles and not manquants:
+            return False
+        self.onglets.set_current_page(2)
+        if manquants:
+            self.afficher_info(T(
+                "Dossier Community introuvable :\n%s\n\n"
+                "Si ce dossier est sur un autre disque, vérifie que ce disque "
+                "est bien monté, puis relance l'outil. Sinon, choisis le bon "
+                "dossier ici et clique sur « Enregistrer »."
+            ) % "\n".join(manquants))
+        else:
+            self.afficher_info(T(
+                "Aucun dossier Community trouvé automatiquement.\n\n"
+                "Choisis avec « Parcourir… » le dossier Community de MSFS 2020 "
+                "ou de MSFS 2024 (un seul des deux suffit), puis clique sur "
+                "« Enregistrer »."
+            ))
+        return False
 
     def annoncer_simulateur(self):
         # Au lancement : prévient si un simulateur tourne déjà.
@@ -1145,22 +1172,21 @@ class Fenetre(Gtk.Window):
 
         # Mention de l'auteur, en bas de l'onglet.
         grille.attach(Gtk.Separator(), 0, 13, 4, 1)
-        chemin_avatar = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)), "avatar.png"
+        # Icône de l'outil à gauche, avatar de l'auteur au-dessus du lien GitHub.
+        dossier_outil = os.path.dirname(os.path.abspath(__file__))
+        icone = self.image_carree(
+            os.path.join(dossier_outil, "extras", "msfs-addon-linker.svg")
         )
-        if os.path.isfile(chemin_avatar):
-            try:
-                image_avatar = Gtk.Image.new_from_pixbuf(
-                    GdkPixbuf.Pixbuf.new_from_file_at_scale(
-                        chemin_avatar, 64, 64, True
-                    )
-                )
-                grille.attach(image_avatar, 0, 14, 1, 2)
-            except GLib.Error:
-                pass
+        if icone:
+            icone.set_valign(Gtk.Align.START)
+            grille.attach(icone, 0, 14, 1, 1)
+        avatar = self.image_carree(os.path.join(dossier_outil, "avatar.png"))
+        if avatar:
+            avatar.set_halign(Gtk.Align.START)
+            grille.attach(avatar, 1, 15, 2, 1)
         auteur = Gtk.Label(xalign=0)
         auteur.set_markup(
-            "<b>MSFS Addon Linker 1.0.0</b>\n"
+            "<b>MSFS Addon Linker 1.0.1</b>\n"
             + T("Créé par iky_tg — licence MIT")
             + "\n<small>" + T("Code écrit avec l'aide de Claude (Anthropic)")
             + "</small>"
@@ -1171,8 +1197,17 @@ class Fenetre(Gtk.Window):
             label="github.com/iky-tg/msfs-addon-linker",
         )
         lien.set_halign(Gtk.Align.START)
-        grille.attach(lien, 1, 15, 2, 1)
+        grille.attach(lien, 1, 16, 2, 1)
         return grille
+
+    def image_carree(self, chemin, taille=64):
+        # Image réduite à cette taille, ou None si elle est absente ou illisible.
+        try:
+            return Gtk.Image.new_from_pixbuf(
+                GdkPixbuf.Pixbuf.new_from_file_at_scale(chemin, taille, taille, True)
+            )
+        except GLib.Error:
+            return None
 
     def on_raccourci(self, case, ou):
         try:
@@ -1253,9 +1288,21 @@ class Fenetre(Gtk.Window):
         if community_2024 and not os.path.isdir(community_2024):
             self.afficher_erreur(T("Dossier introuvable : %s") % community_2024)
             return
+        if not community and not community_2024:
+            self.afficher_erreur(T(
+                "Indique au moins un dossier Community (MSFS 2020 ou MSFS 2024)."
+            ))
+            return
+        if community and not os.path.isdir(community):
+            self.afficher_erreur(T("Dossier introuvable : %s") % community)
+            return
         stock = self.champ_stock.get_text().strip()
+        if not stock:
+            # Pas de stock choisi : on propose l'emplacement habituel.
+            stock = config.stock_par_defaut(community or community_2024)
+            self.champ_stock.set_text(stock)
         lettre = self.champ_lettre.get_text().strip().upper()
-        if os.path.isdir(community) and not os.path.isdir(stock):
+        if not os.path.isdir(stock):
             if not self.confirmer(
                 T("Le dossier de stockage n'existe pas encore :\n%s\n\nLe créer ?") % stock
             ):
@@ -1264,10 +1311,6 @@ class Fenetre(Gtk.Window):
                 os.makedirs(stock)
             except OSError as erreur:
                 self.afficher_erreur(T("Impossible de créer le dossier : %s") % erreur)
-                return
-        for chemin in (community, stock):
-            if not os.path.isdir(chemin):
-                self.afficher_erreur(T("Dossier introuvable : %s") % chemin)
                 return
         if not re.fullmatch(r"[A-Z]:", lettre):
             self.afficher_erreur(T(
@@ -1313,6 +1356,7 @@ class Fenetre(Gtk.Window):
         moteur.COMMUNITY_2024 = community_2024
         moteur.DOSSIER_PMDG = reglages.get("dossier_pmdg")
         self.recharger()
+        self.carte.actualiser()
         self.afficher_info(T("Réglages enregistrés, liste rechargée."))
         if langue_changee:
             self.afficher_info(

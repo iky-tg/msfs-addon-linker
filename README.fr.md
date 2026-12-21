@@ -54,6 +54,8 @@ Après ce premier lancement, ouvre l'onglet **Paramètres** : **Raccourcis de l'
 
 Au premier lancement, l'outil cherche le `Community` de MSFS 2020 et celui de MSFS 2024 dans toutes les bibliothèques Steam (fichier `libraryfolders.vdf`), à l'emplacement choisi dans MSFS (`InstalledPackagesPath` du fichier `UserCfg.opt`) ou à défaut à l'emplacement par défaut. Il crée un stock sur le même disque que `Community` (à la racine de ce disque), ou dans `~/MSFS_Addons_Stock` si `Community` est sur le disque du dossier personnel.
 
+Si aucun dossier `Community` n'est trouvé, l'outil ouvre l'onglet **Paramètres** : choisis celui de MSFS 2020 ou de MSFS 2024 avec **Parcourir…** (un seul suffit), puis clique sur **Enregistrer**.
+
 Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres** : boutons **Chercher**, dossiers Community de MSFS 2020 et de MSFS 2024, dossier de stockage, affichage des deux simulateurs, et (disque NTFS seulement) lettre du disque vue par Windows, par exemple `E:`. Les réglages sont enregistrés dans `~/.config/addon-linker/`.
 
 ## État des tests

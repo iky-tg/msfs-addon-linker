@@ -132,6 +132,8 @@ def community_de(simulateur):
         if not moteur.COMMUNITY_2024 or not os.path.isdir(moteur.COMMUNITY_2024):
             raise FileNotFoundError(T("Dossier Community de MSFS 2024 introuvable."))
         return moteur.COMMUNITY_2024
+    if not os.path.isdir(moteur.COMMUNITY):
+        raise FileNotFoundError(T("Dossier Community de MSFS 2020 introuvable."))
     return moteur.COMMUNITY
 
 
@@ -196,6 +198,8 @@ def activer(nom, simulateur="2020"):
             lien = deja  # dans le paquet PMDG de livrées de la 2024
         else:
             lien = os.path.join(community_de("2024"), nom)
+    else:
+        community_de("2020")  # erreur claire si MSFS 2020 n'est pas là
     if not os.path.isdir(source):
         raise FileNotFoundError(T("Absent du stock : %s") % nom)
     if os.path.lexists(lien):
@@ -404,8 +408,6 @@ def reparer_liens():
     # Renvoie (nombre de liens réparés, liste des mods introuvables).
     repares = 0
     introuvables = []
-    if not os.path.isdir(moteur.COMMUNITY):
-        return 0, []
     # Liens de MSFS 2024 (mods, puis livrées internes PMDG).
     if moteur.COMMUNITY_2024 and os.path.isdir(moteur.COMMUNITY_2024) and (
         os.path.realpath(moteur.COMMUNITY_2024) != os.path.realpath(moteur.COMMUNITY)
@@ -445,6 +447,8 @@ def reparer_liens():
                     repares += 1
                 except OSError as erreur:
                     introuvables.append("2024 : " + livree + " : " + str(erreur))
+    if not os.path.isdir(moteur.COMMUNITY):
+        return repares, introuvables
     for nom in sorted(os.listdir(moteur.COMMUNITY), key=str.lower):
         lien = os.path.join(moteur.COMMUNITY, nom)
         if _lien_casse(lien):

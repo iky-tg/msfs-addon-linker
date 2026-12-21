@@ -54,6 +54,8 @@ After this first launch, open the **Settings** tab: **Tool shortcuts** adds the 
 
 On first launch, the tool looks for the MSFS 2020 and MSFS 2024 `Community` folders in every Steam library (`libraryfolders.vdf` file), at the location chosen in MSFS (`InstalledPackagesPath` in `UserCfg.opt`) or else at the default location. It creates a storage folder on the same drive as `Community` (at the root of that drive), or in `~/MSFS_Addons_Stock` if `Community` is on the same drive as the home folder.
 
+If no `Community` folder is found, the tool opens the **Settings** tab: choose the MSFS 2020 or MSFS 2024 folder with **Browse…** (one is enough), then click **Save**.
+
 To search again or change the paths, open the **Settings** tab: **Search** buttons, MSFS 2020 and MSFS 2024 Community folders, storage folder, display of the two simulators, and (NTFS drives only) the drive letter seen by Windows, for example `E:`. Settings are saved in `~/.config/addon-linker/`.
 
 ## Test status

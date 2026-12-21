@@ -36,6 +36,24 @@ def T(texte):
 ANGLAIS = {
     # MSFS 2024
     "Dossier Community de MSFS 2024 introuvable.": "MSFS 2024 Community folder not found.",
+    "Dossier Community de MSFS 2020 introuvable.": "MSFS 2020 Community folder not found.",
+    "Dossier Community introuvable :\n%s\n\n"
+    "Si ce dossier est sur un autre disque, vérifie que ce disque "
+    "est bien monté, puis relance l'outil. Sinon, choisis le bon "
+    "dossier ici et clique sur « Enregistrer ».":
+        "Community folder not found:\n%s\n\n"
+        "If this folder is on another drive, check that the drive is mounted, "
+        "then restart the tool. Otherwise, choose the right folder here and "
+        "click “Save”.",
+    "Aucun dossier Community trouvé automatiquement.\n\n"
+    "Choisis avec « Parcourir… » le dossier Community de MSFS 2020 "
+    "ou de MSFS 2024 (un seul des deux suffit), puis clique sur "
+    "« Enregistrer ».":
+        "No Community folder was found automatically.\n\n"
+        "Use “Browse…” to choose the Community folder of MSFS 2020 or "
+        "MSFS 2024 (one of them is enough), then click “Save”.",
+    "Indique au moins un dossier Community (MSFS 2020 ou MSFS 2024).":
+        "Enter at least one Community folder (MSFS 2020 or MSFS 2024).",
     "Livrée interne PMDG : MSFS 2020 seulement pour l'instant : %s":
         "Internal PMDG livery: MSFS 2020 only for now: %s",
     "Déjà présent dans MSFS 2024 : %s": "Already present in MSFS 2024: %s",

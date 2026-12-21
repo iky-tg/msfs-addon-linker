@@ -7,9 +7,11 @@ import re
 DOSSIER = os.path.expanduser("~/.config/addon-linker")
 FICHIER = os.path.join(DOSSIER, "config.json")
 
+# Chemins vides = pas encore trouvés : l'outil s'ouvre quand même et demande
+# de les choisir dans l'onglet Paramètres.
 PAR_DEFAUT = {
-    "community": "/mnt/GamesStor/Microsoft Flight Simulator/Packages/Community",
-    "stock": "/mnt/GamesStor/MSFS_Addons_Stock",
+    "community": "",
+    "stock": "",
     "lettre_windows": "E:",
 }
 
@@ -17,10 +19,11 @@ PAR_DEFAUT = {
 def charger():
     reglages = dict(PAR_DEFAUT)
     trouve = chercher_community()
-    if trouve:
-        reglages["community"] = trouve
-        reglages["stock"] = stock_par_defaut(trouve)
-    reglages["community_2024"] = chercher_community_2024() or ""
+    trouve_2024 = chercher_community_2024()
+    reglages["community"] = trouve or ""
+    reglages["community_2024"] = trouve_2024 or ""
+    if trouve or trouve_2024:
+        reglages["stock"] = stock_par_defaut(trouve or trouve_2024)
     try:
         with open(FICHIER, encoding="utf-8") as f:
             reglages.update(json.load(f))

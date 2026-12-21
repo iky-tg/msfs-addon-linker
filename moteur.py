@@ -19,8 +19,12 @@ DOSSIER_PMDG = _reglages.get("dossier_pmdg")
 
 # Crée le stock au premier lancement (seulement si Community existe, pour ne
 # pas créer de dossier au mauvais endroit quand un disque n'est pas monté).
-if os.path.isdir(COMMUNITY):
-    os.makedirs(STOCK, exist_ok=True)
+# Sans MSFS 2020, c'est le Community de la 2024 qui compte.
+if STOCK and os.path.isdir(COMMUNITY or COMMUNITY_2024):
+    try:
+        os.makedirs(STOCK, exist_ok=True)
+    except OSError:
+        pass  # disque protégé en écriture : à choisir dans les Paramètres
 
 # Livrées officielles PMDG : gérées par PMDG, on ne les touche pas.
 OFFICIELLE = re.compile(r"_or_")
@@ -115,6 +119,8 @@ def est_conteneur(nom):
 
 def trouver_dans_stock(nom):
     # Cherche un mod dans le stock : à la racine, ou dans un dossier de catégorie.
+    if not STOCK:
+        return None
     direct = os.path.join(STOCK, nom)
     if os.path.isdir(direct):
         return direct
@@ -140,6 +146,8 @@ def categorie_du_stock(chemin_stock):
 def lister_stock():
     # Renvoie (nom, chemin, catégorie du dossier ou None) pour chaque mod du stock.
     resultats = []
+    if not os.path.isdir(STOCK):
+        return resultats
     for entree in sorted(os.scandir(STOCK), key=lambda e: e.name.lower()):
         if not entree.is_dir() or entree.name.startswith("_"):
             continue
@@ -163,6 +171,8 @@ def dossier_pmdg():
 def dossier_pmdg_par_defaut():
     # À côté du stock (et pas dedans, pour que le Linker de bad2000 ne le
     # prenne pas pour une catégorie). None s'il ne serait pas sur le même disque.
+    if not STOCK:
+        return None
     stock = os.path.abspath(STOCK)
     parent = os.path.dirname(stock)
     if config.point_de_montage(parent) != config.point_de_montage(stock):
@@ -425,7 +435,9 @@ def lister_mods():
     choix = config.charger_categories()
 
     # 1) Mods présents dans Community (vrais dossiers ou liens).
-    for nom in sorted(os.listdir(COMMUNITY), key=str.lower):
+    # Community peut manquer : pas de MSFS 2020, ou disque pas monté.
+    noms_2020 = os.listdir(COMMUNITY) if os.path.isdir(COMMUNITY) else []
+    for nom in sorted(noms_2020, key=str.lower):
         chemin = os.path.join(COMMUNITY, nom)
         if not os.path.isdir(chemin):
             continue
