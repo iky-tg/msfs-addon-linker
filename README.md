@@ -38,7 +38,7 @@ The type of link depends on the drive that holds `Community` (detected automatic
   `sudo apt install python3-gi gir1.2-gtk-3.0`
 - MSFS 2020 and/or MSFS 2024 installed through Steam with Proton.
 - On an NTFS drive: the MSFS 2020 `Community` **and** the storage folder must be on the same drive, mounted with ntfs-3g (type `fuseblk`). The MSFS 2024 `Community` can be on another NTFS drive: the tool then creates the small `.NTFS-3G/<letter>:` link that ntfs-3g needs to follow the junction on Linux.
-- On a Linux drive: the storage folder can be anywhere, but moving a mod to another drive is a copy, so it is slower.
+- On a Linux drive (btrfs, ext4…), with no Windows needed, for example on Bazzite: the storage folder can be anywhere, but moving a mod to another drive is a copy, so it is slower.
 
 ## Running
 
@@ -63,7 +63,7 @@ To search again or change the paths, open the **Settings** tab: **Search** butto
 - NTFS drive shared with Windows: tested in MSFS 2020 under Proton, under Windows and with bad2000's Linker.
 - MSFS 2024 under Proton: tested (MSFS 2024 Community on a different NTFS drive from the storage folder).
 - MSFS 2024 under Windows (dual boot, same drives): junctions created from Linux are read by the simulator, and by bad2000's *MSFS Addons Linker 2024*. Works both ways: a mod activated by bad2000's Linker under Windows shows as active in this tool under Linux.
-- Linux drive (ext4): creating, deactivating, activating and putting back mods tested on a fake Community folder. Not yet confirmed with MSFS fully installed on ext4, but very likely to work: MSFS under Proton already follows the symbolic links that ntfs-3g shows to Linux, and the tool creates the same kind of link on ext4 (Linux follows the link before the simulator sees it). If you try it, your feedback is welcome.
+- Linux drive: confirmed with MSFS 2024 installed on a btrfs drive under Bazzite (thanks to Cmdr_Flight / Wackelblume): Community folder found automatically, mods moved to the storage folder, activated with links and loaded by the simulator, **Launch MSFS 2024** button working. MSFS 2020 on a Linux drive is not tested yet, but it uses the same kind of link. If you try it, your feedback is welcome.
 - PMDG liveries in MSFS 2024: tested only on a fake folder tree (I don't own a PMDG aircraft for MSFS 2024). If you have one, your feedback is welcome.
 
 ## Data credits

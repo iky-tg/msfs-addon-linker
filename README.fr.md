@@ -38,7 +38,7 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
   `sudo apt install python3-gi gir1.2-gtk-3.0`
 - MSFS 2020 et/ou MSFS 2024 installés via Steam avec Proton.
 - Sur un disque NTFS : le `Community` de MSFS 2020 **et** le stock doivent être sur le même disque, monté avec ntfs-3g (type `fuseblk`). Le `Community` de MSFS 2024 peut être sur un autre disque NTFS : l'outil crée alors le petit lien `.NTFS-3G/<lettre>:` dont ntfs-3g a besoin pour suivre la jonction sous Linux.
-- Sur un disque Linux : le stock peut être n'importe où, mais le déplacement d'un mod vers un autre disque est une copie, donc plus lent.
+- Sur un disque Linux (btrfs, ext4…), sans Windows à côté, par exemple sous Bazzite : le stock peut être n'importe où, mais le déplacement d'un mod vers un autre disque est une copie, donc plus lent.
 
 ## Lancement
 
@@ -63,7 +63,7 @@ Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres*
 - Disque NTFS partagé avec Windows : testé dans MSFS 2020 sous Proton, sous Windows et avec le Linker de bad2000.
 - MSFS 2024 sous Proton : testé (Community de la 2024 sur un autre disque NTFS que le stock).
 - MSFS 2024 sous Windows (double démarrage, mêmes disques) : les jonctions créées depuis Linux sont lues par le simulateur et par le *MSFS Addons Linker 2024* de bad2000. Compatible dans les deux sens : un mod activé par le Linker sous Windows apparaît actif dans l'outil sous Linux.
-- Disque Linux (ext4) : création, désactivation, activation et retour des mods testés sur un faux dossier Community. Pas encore confirmé avec MSFS entièrement installé sur ext4, mais très probablement fonctionnel : MSFS sous Proton suit déjà les liens symboliques que ntfs-3g présente à Linux, et l'outil crée le même genre de lien sur ext4 (c'est Linux qui suit le lien, avant que le simulateur le voie). Si tu essaies, ton retour est bienvenu.
+- Disque Linux : confirmé avec MSFS 2024 installé sur un disque btrfs sous Bazzite (merci à Cmdr_Flight / Wackelblume) : dossier Community trouvé tout seul, mods rangés dans le stock, activés par des liens et chargés par le simulateur, bouton **Lancer MSFS 2024** fonctionnel. MSFS 2020 sur un disque Linux n'est pas encore testé, mais il utilise le même genre de lien. Si tu essaies, ton retour est bienvenu.
 - Livrées PMDG dans MSFS 2024 : testées seulement sur un faux arbre de dossiers (je n'ai pas d'avion PMDG pour MSFS 2024). Si tu en as un, ton retour est bienvenu.
 
 ## Crédits des données
