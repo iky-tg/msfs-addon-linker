@@ -29,7 +29,7 @@ The type of link depends on the drive that holds `Community` (detected automatic
 - The window reopens at its last size (maximised or not).
 - Warning when MSFS 2020 or MSFS 2024 is running (MSFS only reads Community at startup): shown at launch, and a confirmation is asked before the first change.
 - **Repair links** button: after moving or renaming the storage folder, recreates the broken links in Community.
-- Interface in English or French: follows the Linux language, can be changed in the Settings. Category names (storage sub-folders) follow the language, but an existing folder is never renamed.
+- Interface in English or French, and other languages through translation files (see **Translating** below): follows the Linux language, can be changed in the Settings. Category names (storage sub-folders) follow the language, but an existing folder is never renamed.
 - **Map** tab: sceneries are placed on a world map, automatically when their name contains an airport (ICAO) code or from the scenery's `.bgl` files (fictional airports, unknown codes, sceneries without an airport), otherwise by hand (click, ICAO code or coordinates). Mouse-wheel zoom, drag to move, latitude/longitude grid, country and city names and airports shown depending on the zoom level.
 
 ## Requirements
@@ -86,4 +86,17 @@ This tool moves mod folders. Use at your own risk: make a backup before moving m
 
 ## Contributing
 
-See `CONTEXT.md` (in French: architecture, technical findings, status and task list). The code and its comments are in French; interface texts are translated in `textes.py`.
+See `CONTEXT.md` (in French: architecture, technical findings, status and task list). The code and its comments are in French; English interface texts are in `textes.py`.
+
+## Translating
+
+Each extra language is a simple table in the `langues` folder, for example `langues/de.csv` for German. No coding needed:
+
+1. Open the file with LibreOffice Calc (character set **UTF-8**, separated by **commas**).
+2. The **Translation (AI)** column may be pre-filled by an AI. For each line, write `yes` or `no` in **OK?** (in your own language if you like, for example `ja` / `nein`), and your own version in **Correction** when needed. For a new language, write the translations in **Correction**. Don't change the **Key** column.
+3. Keep the `%s`, `%d` and `%.4f` marks: the tool puts a name or a number there. A translation with missing or extra marks is ignored.
+4. Save in the same CSV format (UTF-8, commas). A line break inside a cell: Ctrl+Enter.
+
+The tool uses the **Correction** when there is one, otherwise the **Translation (AI)**. A text left empty is shown in English, so a partial translation already works. The tool uses the language automatically when Linux is set to it, or choose it under **Settings → Language**.
+
+To start a new language (here Spanish), or to add the new texts of a later version to an existing file: `python3 textes.py es`. Existing translations are kept. Country names on the map are in `extras/pays.csv` (one `nom_<code>` column per language).

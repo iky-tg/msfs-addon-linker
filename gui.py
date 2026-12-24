@@ -17,6 +17,7 @@ import miniatures
 import moteur
 import onglet_carte
 import protection
+import textes
 from textes import T
 
 # COL_ETAT / COL_ACTIF : MSFS 2020 ; COL_ETAT_2024 / COL_ACTIF_2024 : MSFS 2024.
@@ -1112,8 +1113,8 @@ class Fenetre(Gtk.Window):
 
         self.combo_langue = Gtk.ComboBoxText()
         self.combo_langue.append("auto", T("Automatique (langue de Linux)"))
-        self.combo_langue.append("fr", "Français")
-        self.combo_langue.append("en", "English")
+        for code, nom in textes.langues_disponibles().items():
+            self.combo_langue.append(code, nom)
         self.combo_langue.set_active_id(self.reglages.get("langue", "auto"))
         if self.combo_langue.get_active_id() is None:
             self.combo_langue.set_active_id("auto")
@@ -1172,7 +1173,8 @@ class Fenetre(Gtk.Window):
 
         # Mention de l'auteur, en bas de l'onglet.
         grille.attach(Gtk.Separator(), 0, 13, 4, 1)
-        # Icône de l'outil à gauche, avatar de l'auteur au-dessus du lien GitHub.
+        # Icône de l'outil à gauche ; à droite, de haut en bas : l'auteur,
+        # son avatar, les traducteurs, puis le lien GitHub.
         dossier_outil = os.path.dirname(os.path.abspath(__file__))
         icone = self.image_carree(
             os.path.join(dossier_outil, "extras", "msfs-addon-linker.svg")
@@ -1180,10 +1182,6 @@ class Fenetre(Gtk.Window):
         if icone:
             icone.set_valign(Gtk.Align.START)
             grille.attach(icone, 0, 14, 1, 1)
-        avatar = self.image_carree(os.path.join(dossier_outil, "avatar.png"))
-        if avatar:
-            avatar.set_halign(Gtk.Align.START)
-            grille.attach(avatar, 1, 15, 2, 1)
         auteur = Gtk.Label(xalign=0)
         auteur.set_markup(
             "<b>MSFS Addon Linker 1.0.1</b>\n"
@@ -1192,12 +1190,24 @@ class Fenetre(Gtk.Window):
             + "</small>"
         )
         grille.attach(auteur, 1, 14, 2, 1)
+        avatar = self.image_carree(os.path.join(dossier_outil, "avatar.png"))
+        if avatar:
+            avatar.set_halign(Gtk.Align.START)
+            grille.attach(avatar, 1, 15, 2, 1)
+        if textes.ligne_traducteurs():
+            traducteurs = Gtk.Label(xalign=0)
+            traducteurs.set_markup(
+                "<small>" + GLib.markup_escape_text(
+                    T("Traductions : %s") % textes.ligne_traducteurs()
+                ) + "</small>"
+            )
+            grille.attach(traducteurs, 1, 16, 2, 1)
         lien = Gtk.LinkButton(
             uri="https://github.com/iky-tg/msfs-addon-linker",
             label="github.com/iky-tg/msfs-addon-linker",
         )
         lien.set_halign(Gtk.Align.START)
-        grille.attach(lien, 1, 16, 2, 1)
+        grille.attach(lien, 1, 17, 2, 1)
         return grille
 
     def image_carree(self, chemin, taille=64):

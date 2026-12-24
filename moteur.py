@@ -240,28 +240,27 @@ def contient_modele_de_vol(dossier_airplanes_):
     return False
 
 
-# Nom anglais des catégories de base (les dossiers du stock portent ces noms).
-CATEGORIES_EN = {
-    "Avions": "Aircraft",
-    "Livrées": "Liveries",
-    "Scenery": "Scenery",
-    "Instruments": "Instruments",
-    "Sons": "Sounds",
-    "Outils et divers": "Tools and misc",
-    "À classer": "Unsorted",
-}
+CATEGORIES_EN = textes.CATEGORIES_EN
 CATEGORIES_DE_BASE = tuple(CATEGORIES_EN)
+
+
+def noms_categorie(francais):
+    # Noms possibles d'une catégorie de base : français, anglais, et dans la
+    # langue de l'outil (un stock peut avoir été créé dans une autre langue).
+    anglais = CATEGORIES_EN.get(francais, francais)
+    noms = [francais, anglais, textes.traduire(francais, anglais)]
+    return list(dict.fromkeys(noms))
 
 
 def nom_categorie(francais):
     # Nom à utiliser pour une catégorie de base : si son dossier existe déjà
-    # dans le stock (en français ou en anglais), on le réutilise ; sinon on
-    # prend le nom dans la langue de l'outil.
-    anglais = CATEGORIES_EN.get(francais, francais)
-    for nom in (francais, anglais):
-        if os.path.isdir(os.path.join(STOCK, nom)):
+    # dans le stock (en français, en anglais ou dans la langue de l'outil),
+    # on le réutilise ; sinon on prend le nom dans la langue de l'outil.
+    noms = noms_categorie(francais)
+    for nom in noms:
+        if STOCK and os.path.isdir(os.path.join(STOCK, nom)):
             return nom
-    return anglais if textes.langue() == "en" else francais
+    return textes.traduire(francais, CATEGORIES_EN.get(francais, francais))
 
 
 def categorie_auto(chemin, manifest):

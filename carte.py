@@ -22,7 +22,7 @@ _villes = None
 
 
 def langue():
-    # Langue des noms de pays : celle de l'interface ("fr" ou "en").
+    # Langue des noms de pays : celle de l'interface ("fr", "en", "de"...).
     import textes
     return textes.langue()
 
@@ -37,8 +37,9 @@ def pays():
         try:
             with open(FICHIER_PAYS, encoding="utf-8", newline="") as f:
                 for ligne in csv.DictReader(f):
+                    # Pas de colonne pour cette langue : noms en anglais.
                     _pays.append((
-                        ligne[colonne], float(ligne["lat"]), float(ligne["lon"]),
+                        ligne.get(colonne) or ligne["nom_en"], float(ligne["lat"]), float(ligne["lon"]),
                         float(ligne["zoom_min"]), float(ligne["zoom_max"]),
                     ))
         except (OSError, ValueError, KeyError):

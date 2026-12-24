@@ -1,36 +1,164 @@
 #!/usr/bin/env python3
 # Traduction de l'interface de l'Addon Linker.
 # Les textes sont écrits en français dans le code, entourés de T("...").
-# En anglais, T() renvoie la traduction trouvée dans ANGLAIS (ou le texte
-# français s'il manque une traduction).
+# Anglais : dictionnaire ANGLAIS ci-dessous. Autres langues : un fichier
+# langues/<code>.csv par langue (par ex. langues/de.csv pour l'allemand),
+# à remplir dans un tableur. Un texte non traduit s'affiche en anglais.
+# Créer ou compléter le fichier d'une langue : python3 textes.py de
+import csv
+import glob
 import os
+import re
+import sys
 
 import config
 
+DOSSIER_LANGUES = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "langues"
+)
+# Nom de chaque langue dans sa propre langue (menu des Paramètres).
+NOMS_LANGUES = {
+    "fr": "Français", "en": "English", "de": "Deutsch", "es": "Español",
+    "it": "Italiano", "nl": "Nederlands", "pt": "Português", "pl": "Polski",
+    "cs": "Čeština", "sv": "Svenska", "da": "Dansk", "fi": "Suomi",
+    "nb": "Norsk", "hu": "Magyar", "tr": "Türkçe", "ru": "Русский",
+    "uk": "Українська", "ja": "日本語", "zh": "中文", "ko": "한국어",
+}
+# Nom anglais des catégories de base (les dossiers du stock portent ces noms).
+CATEGORIES_EN = {
+    "Avions": "Aircraft",
+    "Livrées": "Liveries",
+    "Scenery": "Scenery",
+    "Instruments": "Instruments",
+    "Sons": "Sounds",
+    "Outils et divers": "Tools and misc",
+    "À classer": "Unsorted",
+}
+# Traducteurs de chaque langue (affichés en bas de l'onglet Paramètres).
+TRADUCTEURS = {
+    "de": "Cmdr_Flight",
+}
+
+
+def ligne_traducteurs():
+    # « Deutsch — Cmdr_Flight · ... », ou "" s'il n'y a aucun traducteur.
+    return " · ".join(
+        NOMS_LANGUES.get(code, code) + " — " + nom
+        for code, nom in TRADUCTEURS.items()
+    )
+
+
+# Colonnes des fichiers de langue (lues par leur position) : texte anglais,
+# traduction proposée par l'IA, relue ? (yes/no, ja/nein...), correction du
+# relecteur, et le texte français, qui sert de clé.
+ENTETE = (
+    "English", "Translation (AI)", "OK? (yes/no)", "Correction",
+    "Key (do not change)",
+)
+ANGLAIS_, IA, OK, CORRECTION, CLE = range(5)
+
 _langue = None
+_traductions = None
+
+
+def langues_disponibles():
+    # {code: nom} : français, anglais, puis chaque fichier langues/<code>.csv.
+    langues = {"fr": NOMS_LANGUES["fr"], "en": NOMS_LANGUES["en"]}
+    for chemin in sorted(glob.glob(os.path.join(DOSSIER_LANGUES, "*.csv"))):
+        code = os.path.basename(chemin)[:-4].lower()
+        if re.fullmatch(r"[a-z]{2,3}", code) and code not in langues:
+            langues[code] = NOMS_LANGUES.get(code, code.upper())
+    return langues
 
 
 def langue():
-    # "fr" ou "en". Réglage "langue" : "auto" (langue de Linux), "fr" ou "en".
+    # Code de la langue de l'interface ("fr", "en", "de"...). Réglage
+    # "langue" : "auto" (langue de Linux) ou un code. Langue inconnue : anglais.
     global _langue
     if _langue is None:
+        disponibles = langues_disponibles()
         choix = config.charger().get("langue", "auto")
-        if choix in ("fr", "en"):
-            _langue = choix
-        else:
+        if choix == "auto":
             systeme = ""
             for variable in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
                 systeme = os.environ.get(variable, "")
                 if systeme:
                     break
-            _langue = "fr" if systeme.lower().startswith("fr") else "en"
+            choix = systeme.split(":")[0][:2].lower()
+        _langue = choix if choix in disponibles else "en"
     return _langue
 
 
+def _marques(texte):
+    # Marques comme %s ou %d, qui doivent rester les mêmes dans la traduction.
+    return sorted(re.findall(r"%(?:\.\d+)?[sdf]", texte))
+
+
+def lire_fichier(code):
+    # {texte français: traduction} d'un fichier langues/<code>.csv : la
+    # correction du relecteur, sinon la traduction de l'IA. Une traduction
+    # dont les %s / %d ne correspondent pas à l'anglais est ignorée.
+    traductions = {}
+    for ligne in _lignes(code):
+        for traduction in (ligne[CORRECTION], ligne[IA]):
+            traduction = traduction.strip().replace("\r\n", "\n")
+            if traduction and _marques(traduction) == _marques(ligne[ANGLAIS_]):
+                traductions[ligne[CLE]] = traduction
+                break
+    return traductions
+
+
+def _lignes(code):
+    # Lignes du fichier langues/<code>.csv (sans l'en-tête), à 5 colonnes.
+    chemin = os.path.join(DOSSIER_LANGUES, code + ".csv")
+    try:
+        with open(chemin, encoding="utf-8-sig", newline="") as f:
+            lignes = list(csv.reader(f))[1:]
+    except OSError:
+        return []
+    return [l[:5] for l in lignes if len(l) >= 5 and l[CLE]]
+
+
+def traduire(francais, anglais):
+    # Texte dans la langue de l'outil (anglais quand la traduction manque).
+    global _traductions
+    code = langue()
+    if code == "fr":
+        return francais
+    if code == "en":
+        return anglais
+    if _traductions is None:
+        _traductions = lire_fichier(code)
+    return _traductions.get(francais) or anglais
+
+
 def T(texte):
-    if langue() == "en":
-        return ANGLAIS.get(texte, texte)
-    return texte
+    return traduire(texte, ANGLAIS.get(texte, texte))
+
+
+def creer_modele(code):
+    # Crée ou complète langues/<code>.csv : tous les textes, en gardant ce qui
+    # est déjà rempli (traduction, relecture, correction). Les textes qui
+    # n'existent plus sont retirés. Renvoie (chemin, nombre de textes, traduits).
+    chemin = os.path.join(DOSSIER_LANGUES, code + ".csv")
+    existantes = {l[CLE]: l for l in _lignes(code)}
+    textes = dict(ANGLAIS)
+    for francais, anglais in CATEGORIES_EN.items():
+        textes.setdefault(francais, anglais)
+    os.makedirs(DOSSIER_LANGUES, exist_ok=True)
+    with open(chemin, "w", encoding="utf-8", newline="") as f:
+        ecriture = csv.writer(f, lineterminator="\n")
+        ecriture.writerow(ENTETE)
+        for francais, anglais in textes.items():
+            ancienne = existantes.get(francais, ("",) * 5)
+            ecriture.writerow((
+                anglais, ancienne[IA], ancienne[OK], ancienne[CORRECTION], francais,
+            ))
+    traduites = sum(
+        1 for cle in textes
+        if cle in existantes and (existantes[cle][IA] or existantes[cle][CORRECTION])
+    )
+    return chemin, len(textes), traduites
 
 
 ANGLAIS = {
@@ -279,5 +407,14 @@ ANGLAIS = {
     "Raccourcis de l'outil :": 'Tool shortcuts:',
     # Auteur
     'Créé par iky_tg — licence MIT': 'Created by iky_tg — MIT licence',
+    "Traductions : %s": "Translations: %s",
     "Code écrit avec l'aide de Claude (Anthropic)": 'Code written with the help of Claude (Anthropic)',
 }
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or not re.fullmatch(r"[a-z]{2,3}", sys.argv[1]):
+        print("Usage : python3 textes.py <code de langue>   (par ex. de, es, it)")
+        sys.exit(1)
+    fichier, total, faites = creer_modele(sys.argv[1])
+    print("%s : %d textes, dont %d déjà traduits." % (fichier, total, faites))

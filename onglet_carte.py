@@ -157,7 +157,7 @@ class OngletCarte(Gtk.Box):
         self.autres = {}
         self.magasin.clear()
         for m in moteur.lister_mods():
-            if m["categorie"] != "Scenery":
+            if m["categorie"] not in moteur.noms_categorie("Scenery"):
                 continue
             position = carte.position_de(m["nom"], m["titre"], m["chemin"])
             self.titres[m["nom"]] = m["titre"]

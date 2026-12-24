@@ -29,7 +29,7 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
 - La fenêtre se rouvre à sa dernière taille (agrandie ou non).
 - Avertissement quand MSFS 2020 ou MSFS 2024 est en route (MSFS ne lit Community qu'au démarrage) : affiché au lancement, et confirmation demandée avant le premier changement.
 - Bouton **Réparer les liens** : après un déplacement ou un renommage du dossier de stockage, recrée les liens cassés de Community.
-- Interface en français ou en anglais : suit la langue de Linux, modifiable dans les Paramètres. Les noms des catégories (dossiers du stock) suivent la langue, mais un dossier existant n'est jamais renommé.
+- Interface en français ou en anglais, et dans d'autres langues grâce à des fichiers de traduction (voir **Traduire** plus bas) : suit la langue de Linux, modifiable dans les Paramètres. Les noms des catégories (dossiers du stock) suivent la langue, mais un dossier existant n'est jamais renommé.
 - Onglet **Carte** : les scenery sont placées sur une carte du monde, automatiquement quand leur nom contient un code d'aéroport (ICAO), sinon à la main (clic, code ICAO ou coordonnées). Zoom à la molette, déplacement à la souris, grille de latitude/longitude, aéroports affichés quand on zoome. Position lue aussi dans les fichiers `.bgl` des scenery (aéroports fictifs ou sans code reconnu, scenery sans aéroport). Noms des pays et des villes affichés selon le zoom.
 
 ## Prérequis
@@ -87,3 +87,16 @@ Cet outil déplace des dossiers de mods. Utilisation à vos risques et périls :
 ## Pour contribuer ou reprendre le projet
 
 Voir `CONTEXT.md` (architecture, découvertes techniques, état et liste de tâches).
+
+## Traduire
+
+Chaque langue supplémentaire est un simple tableau dans le dossier `langues`, par exemple `langues/de.csv` pour l'allemand. Aucune connaissance en code n'est nécessaire :
+
+1. Ouvre le fichier avec LibreOffice Calc (jeu de caractères **UTF-8**, séparé par des **virgules**).
+2. La colonne **Translation (AI)** peut être pré-remplie par une IA. Pour chaque ligne, écris `yes` ou `no` dans **OK?** (ou dans ta langue, par exemple `ja` / `nein`), et ta version dans **Correction** si besoin. Pour une nouvelle langue, écris les traductions dans **Correction**. Ne modifie pas la colonne **Key**.
+3. Garde les marques `%s`, `%d` et `%.4f` : l'outil y met un nom ou un nombre. Une traduction où elles manquent ou sont en trop est ignorée.
+4. Enregistre au même format CSV (UTF-8, virgules). Retour à la ligne dans une case : Ctrl+Entrée.
+
+L'outil utilise la **Correction** quand il y en a une, sinon la **Translation (AI)**. Un texte laissé vide s'affiche en anglais : une traduction partielle fonctionne donc déjà. L'outil utilise la langue tout seul quand Linux est réglé dans cette langue, ou on la choisit dans **Paramètres → Langue**.
+
+Pour commencer une nouvelle langue (ici l'espagnol), ou ajouter à un fichier existant les nouveaux textes d'une version suivante : `python3 textes.py es`. Les traductions déjà faites sont gardées. Les noms des pays de la carte sont dans `extras/pays.csv` (une colonne `nom_<code>` par langue).

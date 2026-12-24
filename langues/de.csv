@@ -1,0 +1,312 @@
+English,Translation (AI),OK? (yes/no),Correction,Key (do not change)
+MSFS 2024 Community folder not found.,Community-Ordner von MSFS 2024 nicht gefunden.,,,Dossier Community de MSFS 2024 introuvable.
+MSFS 2020 Community folder not found.,Community-Ordner von MSFS 2020 nicht gefunden.,,,Dossier Community de MSFS 2020 introuvable.
+"Community folder not found:
+%s
+
+If this folder is on another drive, check that the drive is mounted, then restart the tool. Otherwise, choose the right folder here and click “Save”.","Community-Ordner nicht gefunden:
+%s
+
+Wenn sich dieser Ordner auf einem anderen Laufwerk befindet, prüfe, ob das Laufwerk eingehängt ist, und starte das Tool neu. Andernfalls wähle hier den richtigen Ordner und klicke auf „Speichern“.",,,"Dossier Community introuvable :
+%s
+
+Si ce dossier est sur un autre disque, vérifie que ce disque est bien monté, puis relance l'outil. Sinon, choisis le bon dossier ici et clique sur « Enregistrer »."
+"No Community folder was found automatically.
+
+Use “Browse…” to choose the Community folder of MSFS 2020 or MSFS 2024 (one of them is enough), then click “Save”.","Es wurde kein Community-Ordner automatisch gefunden.
+
+Wähle mit „Durchsuchen…“ den Community-Ordner von MSFS 2020 oder MSFS 2024 (einer genügt) und klicke dann auf „Speichern“.",,,"Aucun dossier Community trouvé automatiquement.
+
+Choisis avec « Parcourir… » le dossier Community de MSFS 2020 ou de MSFS 2024 (un seul des deux suffit), puis clique sur « Enregistrer »."
+Enter at least one Community folder (MSFS 2020 or MSFS 2024).,Gib mindestens einen Community-Ordner an (MSFS 2020 oder MSFS 2024).,,,Indique au moins un dossier Community (MSFS 2020 ou MSFS 2024).
+Internal PMDG livery: MSFS 2020 only for now: %s,Interne PMDG-Lackierung: vorerst nur MSFS 2020: %s,,,Livrée interne PMDG : MSFS 2020 seulement pour l'instant : %s
+Already present in MSFS 2024: %s,Bereits in MSFS 2024 vorhanden: %s,,,Déjà présent dans MSFS 2024 : %s
+In Community 2024,In Community 2024,,,Dans Community 2024
+ and , und ,,, et 
+"%s is running.
+MSFS only reads the Community folder when it starts: mods activated or deactivated now will only change at the next launch. Moving a mod while it is in use can also cause problems.
+
+It is best to quit the simulator before making changes.","%s läuft.
+MSFS liest den Community-Ordner nur beim Start: Jetzt aktivierte oder deaktivierte Mods ändern sich erst beim nächsten Start. Einen Mod zu verschieben, während er benutzt wird, kann außerdem Probleme verursachen.
+
+Am besten beendest du den Simulator, bevor du etwas änderst.",,,"%s est en route.
+MSFS ne lit le dossier Community qu'à son démarrage : les mods activés ou désactivés maintenant ne changeront qu'au prochain lancement. Déplacer un mod pendant qu'il est utilisé peut aussi poser problème.
+
+Le mieux est de quitter le simulateur avant de faire des changements."
+"%s is running: this change will only take effect at the next launch of the simulator, and moving a mod in use can cause problems.
+
+Continue anyway?","%s läuft: Diese Änderung wird erst beim nächsten Start des Simulators wirksam, und einen benutzten Mod zu verschieben, kann Probleme verursachen.
+
+Trotzdem fortfahren?",,,"%s est en route : ce changement ne sera pris en compte qu'au prochain lancement du simulateur, et déplacer un mod utilisé peut poser problème.
+
+Continuer quand même ?"
+Windows letter of the storage drive:,Windows-Laufwerksbuchstabe des Lagers:,,,Lettre Windows du disque du stock :
+"On Windows, each link points to the storage folder with an address like E:\MSFS_Addons_Stock\...
+Enter the letter Windows gives to the drive that holds the storage folder (look in “This PC” on Windows).
+The letter of the MSFS 2024 drive does not matter, even if it is another drive.
+Not needed if the storage folder is not on an NTFS drive.","Unter Windows zeigt jeder Link mit einer Adresse wie E:\MSFS_Addons_Stock\... auf das Lager.
+Gib hier den Buchstaben an, den Windows dem Laufwerk mit dem Lager gibt (siehe „Dieser PC“ unter Windows).
+Der Buchstabe des MSFS-2024-Laufwerks spielt keine Rolle, auch wenn es ein anderes Laufwerk ist.
+Nicht nötig, wenn das Lager nicht auf einem NTFS-Laufwerk liegt.",,,"Sous Windows, chaque lien pointe vers le stock avec une adresse comme E:\MSFS_Addons_Stock\...
+Indique ici la lettre que Windows donne au disque qui contient le stock (regarde dans « Ce PC » sous Windows).
+La lettre du disque de MSFS 2024 n'a pas d'importance, même si c'est un autre disque.
+Inutile si le stock n'est pas sur un disque NTFS."
+← drive %s,← Laufwerk %s,,,← disque %s
+(not needed: storage not on NTFS),(nicht nötig: Lager nicht auf NTFS),,,(inutile : stock hors NTFS)
+Two checkboxes per mod (2020 and 2024),Zwei Kästchen pro Mod (2020 und 2024),,,Deux cases par mod (2020 et 2024)
+One simulator at a time,Ein Simulator nach dem anderen,,,Un simulateur à la fois
+MSFS 2020 / 2024 display:,Anzeige MSFS 2020 / 2024:,,,Affichage MSFS 2020 / 2024 :
+One simulator at a time: an MSFS 2020 / MSFS 2024 choice appears at the top of the Mods tab (only if MSFS 2024 is found).,Ein Simulator nach dem anderen: Oben im Reiter Mods erscheint eine Auswahl MSFS 2020 / MSFS 2024 (nur wenn MSFS 2024 gefunden wurde).,,,Un simulateur à la fois : un choix MSFS 2020 / MSFS 2024 apparaît en haut de l'onglet Mods (seulement si MSFS 2024 est trouvé).
+Active in MSFS 2024: deactivate it in 2024 first: %s,In MSFS 2024 aktiv: zuerst in 2024 deaktivieren: %s,,,Actif dans MSFS 2024 : désactive-le d'abord dans la 2024 : %s
+"“%s” is a real folder in the MSFS 2024 Community.
+Move it to the storage and deactivate it in MSFS 2024?","„%s“ ist ein echter Ordner im Community-Ordner von MSFS 2024.
+Ins Lager verschieben und in MSFS 2024 deaktivieren?",,,"« %s » est un vrai dossier dans le Community de MSFS 2024.
+Le déplacer vers le stock et le désactiver dans MSFS 2024 ?"
+"“%s” is a real folder in the MSFS 2020 Community.
+Move it to the storage to also activate it in MSFS 2024?
+It stays active in MSFS 2020 through a link.","„%s“ ist ein echter Ordner im Community-Ordner von MSFS 2020.
+Ins Lager verschieben, um ihn auch in MSFS 2024 zu aktivieren?
+In MSFS 2020 bleibt er über einen Link aktiv.",,,"« %s » est un vrai dossier dans le Community de MSFS 2020.
+Le déplacer vers le stock pour l'activer aussi dans MSFS 2024 ?
+Il reste actif dans MSFS 2020 grâce à un lien."
+Mods,Mods,,,Mods
+Map,Karte,,,Carte
+Settings,Einstellungen,,,Paramètres
+Community folder:,Community-Ordner:,,,Dossier Community :
+Storage folder:,Lagerordner:,,,Dossier de stockage :
+Drive letter under Windows:,Laufwerksbuchstabe unter Windows:,,,Lettre du disque sous Windows :
+Image zoom:,Bildvergrößerung:,,,Zoom des images :
+Hover delay (seconds):,Verzögerung beim Überfahren (Sekunden):,,,Délai du survol (secondes) :
+Language:,Sprache:,,,Langue :
+Automatic (Linux language),Automatisch (Linux-Sprache),,,Automatique (langue de Linux)
+Double-click,Doppelklick,,,Double-clic
+Hover,Überfahren,,,Survol
+Both,Beides,,,Les deux
+Disabled,Deaktiviert,,,Désactivé
+Ignore the ban on moving non-movable mods (DANGEROUS: at your own risk),Verschiebeverbot für nicht verschiebbare Mods ignorieren (GEFÄHRLICH: auf eigene Gefahr),,,Ignorer l'interdiction de déplacer les mods non déplaçables (DANGEREUX : à tes risques et périls)
+Save,Speichern,,,Enregistrer
+Browse…,Durchsuchen…,,,Parcourir…
+Search,Suchen,,,Chercher
+Looks for the Community folder of MSFS 2020 installed with Steam,"Sucht den Community-Ordner von MSFS 2020, installiert mit Steam",,,Cherche le dossier Community de MSFS 2020 installé avec Steam
+Choose a folder,Ordner wählen,,,Choisir un dossier
+Cancel,Abbrechen,,,Annuler
+Choose,Wählen,,,Choisir
+"No Community folder found in the Steam libraries.
+Choose it with “Browse…”.","Kein Community-Ordner in den Steam-Bibliotheken gefunden.
+Wähle ihn mit „Durchsuchen…“.",,,"Aucun dossier Community trouvé dans les bibliothèques Steam.
+Choisis-le avec « Parcourir… »."
+"Community folder found:
+%s
+
+Suggested storage folder:
+%s
+
+Check, then click “Save”.","Community-Ordner gefunden:
+%s
+
+Vorgeschlagener Lagerordner:
+%s
+
+Prüfe und klicke dann auf „Speichern“.",,,"Dossier Community trouvé :
+%s
+
+Dossier de stockage proposé :
+%s
+
+Vérifie, puis clique sur « Enregistrer »."
+"The storage folder does not exist yet:
+%s
+
+Create it?","Der Lagerordner existiert noch nicht:
+%s
+
+Jetzt erstellen?",,,"Le dossier de stockage n'existe pas encore :
+%s
+
+Le créer ?"
+Cannot create the folder: %s,Ordner kann nicht erstellt werden: %s,,,Impossible de créer le dossier : %s
+Folder not found: %s,Ordner nicht gefunden: %s,,,Dossier introuvable : %s
+The drive letter must look like E: (a letter followed by a colon).,"Der Laufwerksbuchstabe muss wie E: aussehen (ein Buchstabe, gefolgt von einem Doppelpunkt).",,,La lettre du disque doit ressembler à E: (une lettre suivie de deux-points).
+"WARNING: by ignoring the protection, you will be able to move mods managed by external installers (PMDG Operations Center, FlyByWire…).
+This may break them or make them lose their updates.
+
+Continue at your own risk?","ACHTUNG: Wenn du den Schutz ignorierst, kannst du Mods verschieben, die von externen Installationsprogrammen verwaltet werden (PMDG Operations Center, FlyByWire…).
+Das kann sie beschädigen oder ihre Updates verhindern.
+
+Auf eigene Gefahr fortfahren?",,,"ATTENTION : en ignorant la protection, tu pourras déplacer des mods gérés par des installateurs externes (PMDG Operations Center, FlyByWire…).
+Cela peut les casser ou leur faire perdre leurs mises à jour.
+
+Continuer, à tes risques et périls ?"
+"Settings saved, list reloaded.","Einstellungen gespeichert, Liste neu geladen.",,,"Réglages enregistrés, liste rechargée."
+The new language will be used the next time the tool starts.,Die neue Sprache wird beim nächsten Start des Tools verwendet.,,,La nouvelle langue sera utilisée au prochain lancement de l'outil.
+Error,Fehler,,,Erreur
+In Community,In Community,,,Dans Community
+Moved – active,Verschoben – aktiv,,,Déplacé – actif
+Moved – inactive,Verschoben – inaktiv,,,Déplacé – inactif
+Non-movable,Nicht verschiebbar,,,Non déplaçables
+ [non-movable], [nicht verschiebbar],,, [non déplaçable]
+Show all,Alle anzeigen,,,Tout afficher
+Active,Aktiv,,,Actif
+Image,Bild,,,Image
+Mod,Mod,,,Mod
+Category,Kategorie,,,Catégorie
+Status,Status,,,État
+Creator,Ersteller,,,Créateur
+Folder,Ordner,,,Dossier
+"Keyword (title, creator, category, folder…)","Suchbegriff (Titel, Ersteller, Kategorie, Ordner…)",,,"Mot-clé (titre, créateur, catégorie, dossier…)"
+All categories,Alle Kategorien,,,Toutes les catégories
+categories,Kategorien,,,catégories
+All statuses,Alle Status,,,Tous les états
+All aircraft,Alle Flugzeuge,,,Tous les avions
+PMDG package not installed in MSFS 2024: %s,PMDG-Paket nicht in MSFS 2024 installiert: %s,,,Paquet PMDG absent de MSFS 2024 : %s
+Active in MSFS 2020: deactivate it in 2020 first: %s,In MSFS 2020 aktiv: zuerst in 2020 deaktivieren: %s,,,Actif dans MSFS 2020 : désactive-le d'abord dans la 2020 : %s
+A folder with the same name already exists: %s,Ein Ordner mit demselben Namen existiert bereits: %s,,,Un dossier du même nom existe déjà : %s
+Put back into the Community folder of which simulator?,In den Community-Ordner welches Simulators zurücklegen?,,,Remettre dans le Community de quel simulateur ?
+aircraft,Flugzeuge,,,avions
+Show only liveries for these aircraft,Nur Lackierungen für diese Flugzeuge anzeigen,,,N'afficher que les livrées de ces avions
+statuses,Status,,,états
+Move to storage (a link stays in Community),Ins Lager verschieben (ein Link bleibt in Community),,,Déplacer vers le stock (un lien reste dans Community)
+Put back into Community (no link),Zurück nach Community (ohne Link),,,Remettre dans Community (sans lien)
+This mod has no image.,Dieser Mod hat kein Bild.,,,Ce mod n'a pas d'image.
+Make movable,Verschiebbar machen,,,Rendre déplaçable
+Make non-movable,Nicht verschiebbar machen,,,Rendre non déplaçable
+%d / %d mods,%d / %d Mods,,,%d / %d mods
+"“%s” is non-movable: it stays in Community.
+Right-click to make it movable, or enable the override in Settings (at your own risk).","„%s“ ist nicht verschiebbar: Er bleibt in Community.
+Rechtsklick, um ihn verschiebbar zu machen, oder die Ausnahme in den Einstellungen aktivieren (auf eigene Gefahr).",,,"« %s » est non déplaçable : il reste dans Community.
+Clic droit pour le rendre déplaçable, ou active la dérogation dans Paramètres (à tes risques et périls)."
+"“%s” is a real folder in Community.
+Move it to storage and deactivate it?","„%s“ ist ein echter Ordner in Community.
+Ins Lager verschieben und deaktivieren?",,,"« %s » est un vrai dossier dans Community.
+Le déplacer vers le stock et le désactiver ?"
+"
+
+WARNING: this mod is non-movable (external installer?). Override enabled: at your own risk.","
+
+ACHTUNG: Dieser Mod ist nicht verschiebbar (externes Installationsprogramm?). Ausnahme aktiv: auf eigene Gefahr.",,,"
+
+ATTENTION : ce mod est non déplaçable (installateur externe ?). Dérogation active : à tes risques et périls."
+"
+(%d non-movable mod(s) ignored.)","
+(%d nicht verschiebbare(r) Mod(s) übersprungen.)",,,"
+(%d mod(s) non déplaçable(s) sont ignoré(s).)"
+"
+
+WARNING: %d non-movable mod(s) will be moved (override enabled), at your own risk.","
+
+ACHTUNG: %d nicht verschiebbare(r) Mod(s) wird/werden verschoben (Ausnahme aktiv), auf eigene Gefahr.",,,"
+
+ATTENTION : %d mod(s) non déplaçable(s) seront déplacés (dérogation active), à tes risques et périls."
+No mod to move in the selection: choose “In Community” mods (Ctrl+click or Shift+click to choose several).,Kein Mod zum Verschieben in der Auswahl: Wähle Mods mit „In Community“ (Strg+Klick oder Umschalt+Klick für mehrere).,,,Aucun mod à déplacer dans la sélection : choisis des mods « Dans Community » (Ctrl+clic ou Maj+clic pour en choisir plusieurs).
+"Move %d mod(s) to storage, into their category folder?
+A link stays in Community: they remain active.","%d Mod(s) ins Lager verschieben, in den Ordner ihrer Kategorie?
+Ein Link bleibt in Community: Sie bleiben aktiv.",,,"Déplacer %d mod(s) vers le stock, dans le dossier de leur catégorie ?
+Un lien reste dans Community : ils restent actifs."
+%d mod(s) moved to storage.,%d Mod(s) ins Lager verschoben.,,,%d mod(s) déplacé(s) vers le stock.
+"
+(%d mod(s) ignored: already in Community.)","
+(%d Mod(s) übersprungen: bereits in Community.)",,,"
+(%d mod(s) ignoré(s) : déjà dans Community.)"
+No mod to put back: choose “Moved – active” or “Moved – inactive” mods.,Kein Mod zum Zurücklegen: Wähle Mods mit „Verschoben – aktiv“ oder „Verschoben – inaktiv“.,,,Aucun mod à remettre : choisis des mods « Déplacé – actif » ou « Déplacé – inactif ».
+"Put %d mod(s) back into Community, without a link?
+Their folder leaves storage and they become active.","%d Mod(s) ohne Link nach Community zurücklegen?
+Ihr Ordner verlässt das Lager und sie werden aktiv.",,,"Remettre %d mod(s) dans Community, sans lien ?
+Leur dossier sort du stock et ils deviennent actifs."
+%d mod(s) put back into Community.,%d Mod(s) nach Community zurückgelegt.,,,%d mod(s) remis dans Community.
+Storage and Community must be on the same NTFS drive.,Das Lager und Community müssen auf demselben NTFS-Laufwerk liegen.,,,Le stock et Community doivent être sur le même disque NTFS.
+"The link is not recognised by the system yet, try again in a few seconds: %s","Der Link wird vom System noch nicht erkannt, versuche es in ein paar Sekunden erneut: %s",,,"Le lien n'est pas encore reconnu par le système, réessaie dans quelques secondes : %s"
+Not in storage: %s,Nicht im Lager: %s,,,Absent du stock : %s
+Already in Community: %s,Bereits in Community: %s,,,Déjà présent dans Community : %s
+Not in Community: %s,Nicht in Community: %s,,,Absent de Community : %s
+Not a real Community folder: %s,Kein echter Community-Ordner: %s,,,Ce n'est pas un vrai dossier de Community : %s
+Already in storage: %s,Bereits im Lager: %s,,,Déjà présent dans le stock : %s
+Not a link: %s,Kein Link: %s,,,Ce n'est pas un lien : %s
+Category cannot be changed for an internal livery: %s,Die Kategorie einer internen Lackierung kann nicht geändert werden: %s,,,Catégorie non modifiable pour une livrée interne : %s
+This mod is not in storage: %s,Dieser Mod ist nicht im Lager: %s,,,Ce mod n'est pas dans le stock : %s
+Already in this category: %s,Bereits in dieser Kategorie: %s,,,Déjà présent dans cette catégorie : %s
+Internal livery: not supported yet: %s,Interne Lackierung: noch nicht unterstützt: %s,,,Livrée interne : non géré pour l'instant : %s
+Scenery,Szenerie,,,Scenery
+Position,Position,,,Position
+"Choose a scenery in the list, then click on the map to place it (the click snaps to a nearby airport). Wheel: zoom. Drag: move the map. Yellow dot: the chosen scenery; red dots: the others.","Wähle eine Szenerie in der Liste und klicke dann auf die Karte, um sie zu platzieren (der Klick rastet an einem nahen Flughafen ein). Mausrad: Zoom. Ziehen: Karte verschieben. Gelber Punkt: die gewählte Szenerie; rote Punkte: die anderen.",,,"Choisis une scenery dans la liste, puis clique sur la carte pour la placer (le clic s'accroche à un aéroport proche). Molette : zoom. Glisser : déplacer la carte. Point jaune : la scenery choisie ; points rouges : les autres."
+"ICAO code or lat, lon","ICAO-Code oder Breite, Länge",,,"Code ICAO ou lat, lon"
+Place,Platzieren,,,Placer
+Remove the manually chosen position,Manuell gewählte Position entfernen,,,Retirer la position choisie à la main
+Refresh the list,Liste aktualisieren,,,Actualiser la liste
+Show all,Alle anzeigen,,,Tout voir
+First choose a scenery in the list.,Wähle zuerst eine Szenerie in der Liste.,,,Choisis d'abord une scenery dans la liste.
+to place,zu platzieren,,,à placer
+manual,manuell,,,à la main
+objects,Objekte,,,objets
+Coordinates out of range: %s,Koordinaten außerhalb des Bereichs: %s,,,Coordonnées hors limites : %s
+"Placed at %.4f°, %.4f°","Platziert bei %.4f°, %.4f°",,,"Placée en %.4f°, %.4f°"
+Unknown code: %s,Unbekannter Code: %s,,,Code inconnu : %s
+(empty),(leer),,,(vide)
+Placed on %s: %s,Platziert auf %s: %s,,,Placée sur %s : %s
+   —   %s: %s (click = place here),   —   %s: %s (Klick = hier platzieren),,,   —   %s : %s (clic = placer ici)
+Title only,Nur Titel,,,Titre seulement
+Search the keyword in the mod titles only,Suchbegriff nur in den Titeln der Mods suchen,,,Ne chercher le mot-clé que dans le titre des mods
+"%d PMDG livery(ies) moved to:
+%s
+
+This folder is next to the storage folder: bad2000's Linker no longer takes it for a category.","%d PMDG-Lackierung(en) verschoben nach:
+%s
+
+Dieser Ordner liegt neben dem Lager: Der Linker von bad2000 hält ihn nicht mehr für eine Kategorie.",,,"%d livrée(s) PMDG déplacée(s) vers :
+%s
+
+Ce dossier est à côté du stock : le Linker de bad2000 ne le prend plus pour une catégorie."
+Third-party PMDG liveries folder:,Ordner für PMDG-Lackierungen von Drittanbietern:,,,Dossier des livrées PMDG tierces :
+Repair links,Links reparieren,,,Réparer les liens
+"After moving or renaming the storage or PMDG folder: enter the new paths, click “Save”, then this button to recreate the broken links in Community.","Nach dem Verschieben oder Umbenennen des Lagers oder des PMDG-Ordners: neue Pfade angeben, auf „Speichern“ klicken, dann auf diese Schaltfläche, um die kaputten Links in Community neu zu erstellen.",,,"Après avoir déplacé ou renommé le stock ou le dossier PMDG : indique les nouveaux chemins, clique sur « Enregistrer », puis sur ce bouton pour recréer les liens cassés de Community."
+"Recreate the broken links in Community towards the current storage and PMDG folders?
+(Remember to save the new paths first.)","Die kaputten Links in Community zum aktuellen Lager und PMDG-Ordner neu erstellen?
+(Denk daran, die neuen Pfade vorher zu speichern.)",,,"Recréer les liens cassés de Community vers le stock et le dossier PMDG actuels ?
+(Pense à enregistrer d'abord les nouveaux chemins.)"
+%d link(s) repaired.,%d Link(s) repariert.,,,%d lien(s) réparé(s).
+"
+
+Not found (neither in storage nor in the PMDG folder):
+%s","
+
+Nicht gefunden (weder im Lager noch im PMDG-Ordner):
+%s",,,"
+
+Introuvables (ni dans le stock, ni dans le dossier PMDG) :
+%s"
+%s already exists but does not point to %s: check the drive letter in the Settings.,"%s existiert bereits, zeigt aber nicht auf %s: Prüfe den Laufwerksbuchstaben in den Einstellungen.",,,%s existe déjà mais ne pointe pas vers %s : vérifie la lettre du disque dans les Paramètres.
+MSFS 2020 Community folder:,Community-Ordner MSFS 2020:,,,Dossier Community MSFS 2020 :
+MSFS 2024 Community folder:,Community-Ordner MSFS 2024:,,,Dossier Community MSFS 2024 :
+Looks for the Community folder of MSFS 2024 installed with Steam,"Sucht den Community-Ordner von MSFS 2024, installiert mit Steam",,,Cherche le dossier Community de MSFS 2024 installé avec Steam
+Drive letter of the storage folder under Windows:,Laufwerksbuchstabe des Lagers unter Windows:,,,Lettre du disque du stock sous Windows :
+"No MSFS 2024 Community folder found in the Steam libraries.
+Choose it with “Browse…”.","Kein Community-Ordner von MSFS 2024 in den Steam-Bibliotheken gefunden.
+Wähle ihn mit „Durchsuchen…“.",,,"Aucun dossier Community de MSFS 2024 trouvé dans les bibliothèques Steam.
+Choisis-le avec « Parcourir… »."
+"MSFS 2024 Community folder found:
+%s
+
+Check, then click “Save”.","Community-Ordner von MSFS 2024 gefunden:
+%s
+
+Prüfe und klicke dann auf „Speichern“.",,,"Dossier Community de MSFS 2024 trouvé :
+%s
+
+Vérifie, puis clique sur « Enregistrer »."
+Launch MSFS %s,MSFS %s starten,,,Lancer MSFS %s
+Launches the simulator with Steam,Startet den Simulator mit Steam,,,Lance le simulateur avec Steam
+%s is already running.,%s läuft bereits.,,,%s est déjà en route.
+Cannot launch %s: the xdg-open command was not found.,%s kann nicht gestartet werden: Der Befehl xdg-open wurde nicht gefunden.,,,Impossible de lancer %s : la commande xdg-open est introuvable.
+Manage MSFS 2020 and 2024 mods with links,Mods von MSFS 2020 und 2024 mit Links verwalten,,,Gérer les mods de MSFS 2020 et 2024 avec des liens
+In the applications menu,Im Anwendungsmenü,,,Dans le menu des applications
+On the desktop,Auf dem Desktop,,,Sur le bureau
+"Ticking creates the shortcut, unticking removes it (no need to click “Save”).","Ankreuzen erstellt die Verknüpfung, Abwählen entfernt sie (ohne auf „Speichern“ zu klicken).",,,"Cocher crée le raccourci, décocher le supprime (sans avoir à cliquer sur « Enregistrer »)."
+Tool shortcuts:,Verknüpfungen des Tools:,,,Raccourcis de l'outil :
+Created by iky_tg — MIT licence,Erstellt von iky_tg — MIT-Lizenz,,,Créé par iky_tg — licence MIT
+Translations: %s,Übersetzungen: %s,,,Traductions : %s
+Code written with the help of Claude (Anthropic),Code geschrieben mit Hilfe von Claude (Anthropic),,,Code écrit avec l'aide de Claude (Anthropic)
+Aircraft,Flugzeuge,,,Avions
+Liveries,Lackierungen,,,Livrées
+Instruments,Instrumente,,,Instruments
+Sounds,Sounds,,,Sons
+Tools and misc,Tools und Sonstiges,,,Outils et divers
+Unsorted,Unsortiert,,,À classer
