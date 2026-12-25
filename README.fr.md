@@ -30,7 +30,8 @@ Le type de lien dépend du disque qui contient `Community` (détecté automatiqu
 - Avertissement quand MSFS 2020 ou MSFS 2024 est en route (MSFS ne lit Community qu'au démarrage) : affiché au lancement, et confirmation demandée avant le premier changement.
 - Bouton **Réparer les liens** : après un déplacement ou un renommage du dossier de stockage, recrée les liens cassés de Community.
 - Interface en français ou en anglais, et dans d'autres langues grâce à des fichiers de traduction (voir **Traduire** plus bas) : suit la langue de Linux, modifiable dans les Paramètres. Les noms des catégories (dossiers du stock) suivent la langue, mais un dossier existant n'est jamais renommé.
-- Onglet **Carte** : les scenery sont placées sur une carte du monde, automatiquement quand leur nom contient un code d'aéroport (ICAO), sinon à la main (clic, code ICAO ou coordonnées). Zoom à la molette, déplacement à la souris, grille de latitude/longitude, aéroports affichés quand on zoome. Position lue aussi dans les fichiers `.bgl` des scenery (aéroports fictifs ou sans code reconnu, scenery sans aéroport). Noms des pays et des villes affichés selon le zoom.
+- Onglet **Carte** : les scenery sont placées sur une carte du monde, automatiquement quand leur nom contient un code d'aéroport (ICAO), sinon à la main (clic, code ICAO ou coordonnées). Zoom à la molette, déplacement à la souris, grille de latitude/longitude, aéroports affichés quand on zoome. Position lue aussi dans les fichiers `.bgl` des scenery (aéroports fictifs ou sans code reconnu, scenery sans aéroport). Noms des pays et des villes affichés selon le zoom. Fond en relief ombré (plus détaillé quand on zoome), terrains colorés selon leur altitude (altitude affichée sous la souris), tes scenery dessinées avec un symbole selon leur type (grand aéroport, aéroport, aérodrome, militaire, hydrobase, héliport) et une colonne **Type** dans la liste (clic droit sur une scenery pour choisir son type à la main), scenery placées d'après leurs objets (sans aérodrome) en bleu, noms des îles et des territoires d'outre-mer. Déplacer une scenery déjà placée demande une confirmation.
+- Onglet **Aide** : explications courtes (premier réglage, renommage des dossiers des catégories, disques NTFS, carte…).
 
 ## Prérequis
 
@@ -58,6 +59,14 @@ Si aucun dossier `Community` n'est trouvé, l'outil ouvre l'onglet **Paramètres
 
 Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres** : boutons **Chercher**, dossiers Community de MSFS 2020 et de MSFS 2024, dossier de stockage, affichage des deux simulateurs, et (disque NTFS seulement) lettre du disque vue par Windows, par exemple `E:`. Les réglages sont enregistrés dans `~/.config/addon-linker/`.
 
+### Renommer les dossiers des catégories
+
+L'outil ne renomme jamais un dossier existant du stock : si tes dossiers de catégories ont été créés dans une autre langue (par exemple `Aircraft` alors que l'outil est maintenant en français), ils gardent leur nom. Pour les renommer :
+
+1. Ferme l'outil.
+2. Renomme les dossiers dans le stock (par exemple `Aircraft` → `Avions`).
+3. Ouvre l'outil et clique sur **Réparer les liens** dans l'onglet **Paramètres**, pour que les mods actifs soient de nouveau reliés. Ne saute pas cette étape, sinon le simulateur ne trouvera plus ces mods.
+
 ## État des tests
 
 - Disque NTFS partagé avec Windows : testé dans MSFS 2020 sous Proton, sous Windows et avec le Linker de bad2000.
@@ -68,13 +77,17 @@ Pour relancer la recherche ou changer les chemins, ouvre l'onglet **Paramètres*
 
 ## Crédits des données
 
-- Fond de carte : [Natural Earth](https://www.naturalearthdata.com) (domaine public), version réduite dans `extras/carte_monde.jpg`.
-- Aéroports : [OurAirports](https://ourairports.com/data/) (domaine public), version réduite dans `extras/aeroports.csv`.
-- Pays et villes : [Natural Earth](https://www.naturalearthdata.com) (domaine public), versions réduites dans `extras/pays.csv` et `extras/villes.csv`.
+- Fond de carte : relief ombré de [Natural Earth](https://www.naturalearthdata.com) (domaine public), dans `extras/carte_monde.jpg` (monde entier) et `extras/relief/` (tuiles détaillées).
+- Aéroports (avec altitude et type) : [OurAirports](https://ourairports.com/data/) (domaine public), version réduite dans `extras/aeroports.csv`.
+- Pays, îles et villes : [Natural Earth](https://www.naturalearthdata.com) (domaine public), versions réduites dans `extras/pays.csv`, `extras/iles.csv` et `extras/villes.csv`.
 
 ## Auteur
 
 Conçu et testé par moi sur ma propre installation (Linux, double démarrage NTFS, MSFS 2020 et 2024) ; code écrit avec l'aide de Claude, l'assistant IA d'Anthropic.
+
+## Contributeurs
+
+- **Wackelblume** (Cmdr_Flight sur flightsim.to) : traduction allemande (relecture et correction d'une pré-traduction par IA), premier test sur une installation 100 % Linux (Bazzite, disque btrfs, MSFS 2024), signalements de bugs.
 
 ## Licence
 

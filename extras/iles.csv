@@ -1,0 +1,456 @@
+nom_fr,nom_en,nom_de,lat,lon,zoom_min,zoom_max
+Indes occidentales,West Indies,Westindische Inseln,18.493,-71.491,2,5
+Archipel arctique canadien,Canadian Arctic Archipelago,Kanadisch-arktischer Archipel,72.576,-98.993,2,6
+Polynésie,Polynesia,Polynesien,-8.027,-155.481,2,6
+Îles Britanniques,British Isles,Britische Inseln,54.686,-5.177,2,5
+Svalbard,Svalbard,Spitzbergen,78.778,18.081,3,8
+Archipel d'Hawaï,Hawaiian Islands,Hawaii-Inseln,24.25,-164.885,3,6
+Îles de la Ligne,Line Islands,Line Islands,-1.848,-156.774,3,6
+Hawaï,Hawaii,Hawaiʻi,19.609,-155.44,3,6
+Mélanésie,Melanesia,Melanesien,-13.196,162.745,3,6
+Micronésie,Micronesia,Mikronesien,8.157,153.691,3,6
+Archipel Malais,Malay Archipelago,Malaiischer Archipel,-2.498,103.923,3,6
+Île de Tasmanie,Mainland Tasmania,TASMANIEN,-42.144,146.71,3.5,7
+Nouvelle-Guinée,New Guinea,Neuguinea,-5.501,141.975,3.5,7
+Grande-Bretagne,Great Britain,Großbritannien,54.339,-1.93,3.5,6
+Moluques,Maluku Islands,Molukken,-2.801,127.454,3.5,7
+Îles Aléoutiennes,Aleutian Islands,Aleuten,52.248,176.385,3.5,7
+Îles de la Reine-Élisabeth,Queen Elizabeth Islands,Königin-Elisabeth-Inseln,78.688,-94.221,3.5,7
+Île Victoria,Victoria Island,Victoria-Insel,70.908,-111.217,3.7,8
+Jan Mayen,Jan Mayen,Jan Mayen,77.384,-8.707,4,9
+Terre de Feu,Tierra del Fuego,Feuerland,-53.744,-68.932,4,8
+Nouvelle-Écosse,Nova Scotia,Nova Scotia,44.747,-64.212,4,8
+Île de Vancouver,Vancouver Island,Vancouver Island,49.605,-125.695,4,8
+Labrador,Labrador,Labrador,56.81,-64.083,4,8
+Île d'Ellesmere,Ellesmere Island,Ellesmere Island,79.672,-76.729,4,8
+Île de Baffin,Baffin Island,Baffininsel,67.87,-69.599,4,8
+Célèbes,Sulawesi,Sulawesi,-2.011,120.358,4,8
+Java,Java,Java,-7.334,109.61,4,8
+Hokkaidō,Hokkaidō,Hokkaidō,43.488,143.331,4,8
+Sakhaline,Sakhalin,Sachalin,50.156,143.029,4,8
+Sardaigne,Sardinia,Sardinien,40.085,9.079,4,8
+Corse,Corsica,Korsika,42.19,9.066,4,8
+Sicile,Sicily,Sizilien,37.492,14.118,4,8
+Honshū,Honshu,Honshū,37.491,139.841,4,7
+Île Berkner,Berkner Island,Berkner-Insel,-79.147,-46.976,4,8
+Île du Sud,South Island,Südinsel,-43.566,171.303,4,7
+Île du Nord,North Island,Nordinsel,-38.019,175.985,4,7
+Îles Galápagos,Galapagos Islands,Galapagosinseln,-0.369,-90.688,4,7
+Îles Canaries,Canary Islands,Kanarische Inseln,28.391,-15.997,4,6
+Tahiti,Tahiti,Tahiti,-17.677,-149.466,4,8
+Maui,Maui,Maui,20.823,-156.329,4,8
+Viti Levu,Viti Levu,Viti Levu,-17.791,177.986,4,8
+Mascareignes,Mascarene Islands,Maskarenen,-19.984,61.694,4,7
+Terre du Nord,Severnaya Zemlya,Sewernaja Semlja,80.171,95.019,4,8
+Svalbard,Svalbard,Spitzbergen,77.686,20.405,4,8
+Archipel François-Joseph,Franz Josef Land,Franz-Josef-Land,80.796,55.23,4,8
+Nouvelle-Zemble,Novaya Zemlya,Nowaja Semlja,73.365,55.245,4,8
+Îles Baléares,Balearic Islands,Balearische Inseln,39.355,2.561,4,6
+Petites îles de la Sonde,Lesser Sunda Islands,Kleine Sundainseln,-8.989,121.23,4,6
+Îles de Nouvelle-Sibérie,New Siberian Islands,Neusibirische Inseln,74.726,143.447,4,6
+Grandes Antilles,Greater Antilles,Große Antillen,20.339,-77.728,4,7
+Petites Antilles,Lesser Antilles,Kleine Antillen,14.451,-60.654,4,7
+Îles Parry,Parry Islands,Parry-Inseln,76.625,-114.215,4,8
+Îles Andaman,Andaman Islands,Andamanen,11.927,92.556,4,7
+Îles Carolines,Caroline Islands,Karolinen,5.171,158.531,4,6
+Nouvelle-Bretagne,New Britain,Neubritannien,-5.23,151.551,4,8
+Grandes îles de la Sonde,Greater Sunda Islands,Große Sundainseln,-0.836,111.99,4,6
+Açores,Azores,Azoren,38.286,-27.122,4,6
+Bornéo,Borneo,Borneo,1.41,114.875,4.3,7
+Île Bouvet,Bouvet Island,Bouvetinsel,-54.415,3.414,4.5,9.5
+Île Pitcairn,Pitcairn Island,Pitcairn,-25.041,-130.105,4.7,11
+Île Sala y Gómez,Isla Salas y Gómez,Salas y Gómez,-26.428,-105.466,4.7,11
+Îles de la Société,Society Islands,Gesellschaftsinseln,-16.811,-151.88,4.7,10
+Raiatea,Raiatea,Raiatea,-16.817,-151.437,4.7,9
+Îles des Bahamas,Bahama Islands,Bahamas,23.804,-76.956,4.7,7
+Guyane,French Guiana,Französisch-Guayana,3.999,-53.068,5,10
+Irlande du Nord,Northern Ireland,Nordirland,54.656,-6.466,5,8
+Pays de Galles,Wales,Wales,52.136,-3.644,5,8
+Angleterre,England,England,52.61,-1.402,5,8
+Écosse,Scotland,Schottland,56.792,-4.045,5,8
+Martinique,Martinique,Martinique,14.712,-61.056,5,10
+Guadeloupe,Guadeloupe,Guadeloupe,16.299,-61.434,5,10
+La Réunion,Réunion,Réunion,-21.113,55.536,5,10
+Mayotte,Mayotte,Mayotte,-12.775,45.151,5,10
+Madère,Madeira,Autonome Region Madeira,32.742,-16.946,5,10
+Açores,Azores,Azoren,37.779,-25.511,5,10
+Îles Cocos,Cocos,Kokosinseln,-12.16,96.83,5,10
+Bougainville,Autonomous Region of Bougainville,Bougainville,-6.512,155.525,5,10
+Île Christmas,Christmas Island,Weihnachtsinsel,-10.491,105.673,5,10
+Tokelau,Tokelau,Tokelau,-8.562,-172.486,5,10
+Bolshoy Begichev Island,Bolshoy Begichev Island,Bolschoi Begitschew,74.335,112.43,5,8
+Grande Nicobar,Great Nicobar Island,Groß Nikobar,6.987,93.821,5,8
+Terre-Neuve,Newfoundland,Neufundland,49.109,-56.712,5,8
+Mindanao,Mindanao,Mindanao,7.679,125.26,5,8
+Luçon,Luzon,Luzon,15.589,120.735,5,8
+Espiritu Santo,Espiritu Santo,Espiritu Santo,-15.14,167.035,5,8
+Îles Ryūkyū,Ryukyu Islands,Ryūkyū-Inseln,26.672,128.934,5,7
+Archipel des Tuamotu,Tuamotus,Tuamotu-Archipel,-18.11,-140.796,5,8
+Archipel Bismarck,Bismarck Archipelago,Bismarck-Archipel,-3.778,150.235,5,6
+Guadalcanal,Guadalcanal,Guadalcanal,-9.588,160.148,5,8
+Îles Spratleys,Spratly Islands,Spratly-Inseln,9.693,114.509,5,8
+Îles Nicobar,Nicobar Islands,Nikobaren,8.017,93.277,5,7
+Île Rodrigues,Rodrigues Island,Rodrigues,-19.72,63.42,5,10
+Agaléga,Agaléga Islands,Agaléga,-10.42,56.65,5,10
+Île Tromelin,Tromelin Island,Tromelin,-15.89,54.52,5,10
+Îles Glorieuses,Glorioso Islands,Glorieuses,-11.55,47.33,5,10
+Île Juan de Nova,Juan de Nova Island,Juan de Nova,-17.05,42.72,5,10
+Île Europa,Europa Island,Europa,-22.37,40.36,5,10
+Kyūshū,Kyushu,Kyūshū,32.469,131.116,5.2,8
+Shikoku,Shikoku,Shikoku,33.553,133.376,5.2,8
+Sumatra,Sumatra,Sumatra,-0.139,101.63,5.2,7
+Grande Canarie,Gran Canaria,Gran Canaria,27.952,-15.597,5.3,10
+Hainan,Hainan Island,Insel Hainan,19.189,109.617,5.3,9
+Île Komsomolets,Komsomolets Island,Komsomolez-Insel,80.635,95.016,5.3,9
+Île Bolchevique,Bolshevik Island,Bolschewik-Insel,78.706,102.805,5.3,9
+Île de la Révolution d'Octobre,October Revolution Island,Oktoberrevolutions-Insel,79.479,96.437,5.3,9
+Îles de l'Institut Arctique,Arkticheskiy Institut Islands,Inseln des Arktischen Instituts,75.378,81.869,5.3,9
+Île Schmidt,Schmidt Island,Schmidt-Insel,81.127,90.729,5.3,9
+Île de Chiloé,Chiloé Island,Chiloé,-42.606,-73.968,5.3,9
+Céram,Seram Island,Seram,-3.317,130.191,5.3,9
+Halmahera,Halmahera Island,Halmahera,0.652,127.947,5.3,9
+Palawan,Palawan Island,Palawan,9.855,118.673,5.3,9
+Bohol,Bohol,Bohol,9.884,124.213,5.3,9
+Negros,Negros,Negros,10.023,123.002,5.3,9
+Leyte,Leyte,Leyte,10.777,124.899,5.3,9
+Samar,Samar,Samar,11.808,125.162,5.3,9
+Panay,Panay,Panay,11.183,122.56,5.3,9
+Mindoro,Mindoro,Mindoro,12.893,121.127,5.3,9
+Île Banks,Banks Island,Banksinsel,72.828,-121.65,5.3,9
+Île du Prince-Édouard,Prince Edward Island,Prinz-Edward-Insel,46.487,-63.552,5.3,9
+Île du Cap-Breton,Cape Breton Island,Kap-Breton-Insel,46.296,-60.875,5.3,9
+Hispaniola,Hispaniola,Hispaniola,18.79,-70.518,5.3,9
+Île Alexandre,Alexander Island,Alexander-I.-Insel,-70.754,-69.644,5.3,9
+Îles Kouriles,Kuril Islands,Kurilen,47.531,152.125,5.3,9
+Îles Ratak,Ratak Chain,Ratak-Kette,10.781,170.719,5.3,9
+Îles Ralik,Ralik Chain,Ralik-Kette,8.82,166.884,5.3,9
+Nanpō,Nanpō Islands,Nampō-shotō,29.327,140.743,5.3,9
+Îles Cook du Sud,Southern Cook Islands,SOUTHERN COOK ISLANDS,-19.937,-159.04,5.3,9
+Îles Cook du Nord,Northern Cook Islands,NORTHERN COOK ISLANDS,-11.092,-162.944,5.3,9
+Nouvelle-Irlande,New Ireland,Neuirland,-3.704,152.45,5.3,9
+Makira,Makira,Makira,-10.515,161.854,5.3,9
+Santa Isabel,Santa Isabel Island,Santa Isabel,-8.045,159.215,5.3,9
+Malekula,Malakula,Malakula,-16.233,167.497,5.3,9
+Île Santa Cruz,Santa Cruz Island,Santa Cruz,-0.632,-90.369,5.3,9
+Savai'i,Savai'i,Savaiʻi,-13.634,-172.431,5.3,9
+Hiva-Oa,Hiva-Oa,Hiva Oa,-9.781,-139.015,5.3,9
+Nuku Hiva,Nuku Hiva,Nuku Hiva,-8.871,-140.13,5.3,9
+Île Christmas,Kiritimati,Kiritimati,1.872,-157.378,5.3,9
+Oahu,Oahu,Oʻahu,21.494,-158.044,5.3,9
+Kauai,Kauai,Kauaʻi,22.058,-159.559,5.3,9
+Vanua Levu,Vanua Levu,Vanua Levu,-16.577,179.203,5.3,9
+Paramouchir,Paramushir,Paramuschir,50.389,155.827,5.3,9
+Okinawa,Okinawa Island,Okinawa Hontō,26.487,127.911,5.3,9
+Amami-Ōshima,Amami Ōshima,Amami-Ōshima,28.318,129.389,5.3,9
+Archipel de Sulu,Sulu Archipelago,Sulu-Archipel,5.679,120.673,5.3,9
+Haïda Gwaïi,Haida Gwaii,Haida Gwaii,53.091,-132.066,5.3,9
+Archipel Alexandre,Alexander Archipelago,Alexanderarchipel,56.488,-133.708,5.3,9
+Channel Islands de Californie,Channel Islands of California,Kanalinseln,33.322,-119.037,5.3,9
+Îles Mergui,Mergui Archipelago,Musandam,11.294,98.351,5.3,8
+Îles Shetland du Sud,South Shetland Islands,Südliche Shetlandinseln,-62.177,-58.799,5.3,9
+Manus,Manus Island,Manus,-2.079,146.95,5.4,10
+Malaita,Malaita,Malaita,-8.965,160.968,5.4,10
+Choiseul,Choiseul Island,Choiseul,-7.005,156.942,5.4,10
+Éfaté,Efate,Efate,-17.665,168.356,5.4,10
+Tanna,Tanna,Tanna,-19.509,169.34,5.4,10
+Pohnpei,Pohnpei,Pohnpei,6.884,158.244,5.4,10
+Kadavu,Kadavu Island,Kadavu,-19.043,178.182,5.4,10
+Saïpan,Saipan,Saipan,15.186,145.74,5.4,10
+Rota,Rota,Rota,14.146,145.201,5.4,10
+Molokai,Molokaʻi,Molokaʻi,21.132,-157.006,5.4,10
+Moorea,Moorea,Moorea,-17.512,-149.855,5.4,10
+Ua-Pou,Ua Pu,Ua Pou,-9.405,-140.094,5.4,10
+Lanai,Lanai,Lānaʻi,20.839,-156.904,5.4,10
+Niihau,Niʻihau,Niʻihau,21.905,-160.149,5.4,10
+Upolu,Upolu,Upolu,-13.931,-171.786,5.4,10
+Tutuila,Tutuila,Tutuila,-14.307,-170.747,5.4,10
+Taveuni,Taveuni,Taveuni,-16.822,-179.931,5.4,10
+Île de Marajó,Marajó,Marajó,-0.926,-49.684,5.4,10
+Île Vizé,Vize Island,Wiese-Insel,79.568,76.75,5.4,10
+Île Ouchakov,Ushakov Island,Uschakow-Insel,80.903,79.736,5.4,10
+Bely,Bely Island,Bely,73.254,70.812,5.4,10
+Jeju,Chuk-to,Jejudo,33.375,126.555,5.4,10
+Île de Grande Malouine,West Falkland,Westfalkland,-51.787,-59.977,5.4,10
+Malouine orientale,East Falkland,Ostfalkland,-51.801,-58.77,5.4,10
+Île Karaguinski,Karaginsky Island,Karaginski,58.87,164.092,5.4,10
+Île Wrangel,Wrangel Island,Wrangelinsel,71.268,-178.765,5.4,10
+Île Aïon,Ayon Island,Aion,69.795,168.669,5.4,10
+Île de Nouvelle-Sibérie,New Siberia,Neusibirien,75.175,148.255,5.4,10
+Île Kotelny,Kotelny,Kotelny-Insel,75.43,139.713,5.4,10
+Île King,King Island,King Island,-39.853,143.983,5.4,10
+Flinders I.,Flinders Island,Flinders Island,-40.001,148.095,5.4,10
+Île Fraser,Fraser Island,Fraser Island,-25.26,153.161,5.4,10
+Biak,Biak,Biak,-0.933,135.95,5.4,10
+Yos Sudarso,Kolepom,Yos-Sudarso-Insel,-7.923,138.356,5.4,10
+Buru,Buru,Buru,-3.442,126.657,5.4,10
+Taliabu,Taliabu,Taliabu,-1.835,124.827,5.4,10
+Morotai,Morotai,Morotai,2.316,128.441,5.4,10
+Alor,Alor,Alor,-8.282,124.789,5.4,10
+Wetar,Wetar,Wetar,-7.778,126.251,5.4,10
+Florès,Flores,Flores,-8.514,120.584,5.4,10
+Sumba,Sumba,Sumba,-9.794,120.136,5.4,10
+Sumbawa,Sumbawa,Sumbawa,-8.591,117.262,5.4,10
+Lombok,Lombok,Lombok,-8.545,116.373,5.4,10
+Bali,Bali,Bali,-8.457,115.278,5.4,10
+Madura,Madura Island,Madura,-7.049,113.312,5.4,10
+Belitung,Billiton,Belitung,-2.893,107.921,5.4,10
+Bangka,Bangka Island,Bangka,-2.289,106.03,5.4,10
+Natuna,Natuna Besar,Natuna Besar,3.939,108.21,5.4,10
+Enggano,Enggano Island,Enggano,-5.386,102.282,5.4,10
+South Pagai,South Pagai,Südpagai,-3.048,100.361,5.4,10
+Siberut,Siberut,Siberut,-1.349,98.897,5.4,10
+Nias,Nias,Nias,1.04,97.631,5.4,10
+Simeulue,Simeulue,Simeuluë,2.628,96.057,5.4,10
+Saaremaa,Saaremaa,Saaremaa,58.286,22.344,5.4,10
+Gotland,Gotland,Gotland,57.421,18.511,5.4,10
+Seeland,Zealand,Seeland,55.546,11.693,5.4,10
+Îles Lofoten,Lofoten,Lofoten,68.329,14.704,5.4,10
+Vesterålen,Vesterålen,Vesterålen,68.807,15.094,5.4,10
+Rhodes,Rhodes,Rhodos,36.17,27.906,5.4,10
+Crète,Crete,Kreta,35.292,24.646,5.4,10
+Île Graham Bell,Graham Bell Island,Graham-Bell-Insel,80.955,64.231,5.4,10
+Terre George,Zemlya Georga,Prinz-Georg-Land,80.503,48.226,5.4,10
+Kvitøya,Kvitøya,Kvitøya,80.16,32.59,5.4,10
+Minorque,Menorca,Menorca,39.953,4.101,5.4,10
+Majorque,Mallorca,Mallorca,39.636,2.909,5.4,10
+Ibiza,Ibiza,Ibiza,38.986,1.432,5.4,10
+Île aux Ours,Bear Island,Bäreninsel,74.443,19.065,5.4,10
+Lesbos,Lesbos,Lesbos,39.178,26.007,5.4,10
+Edgeøya,Edgeøya,Edgeøya,77.768,23.1,5.4,10
+Spitzberg,Spitsbergen,Spitzbergen,78.314,17.36,5.4,10
+Nordaustlandet,Nordaustlandet,Nordostland,79.838,22.638,5.4,10
+Île Vaïgatch,Vaygach Island,Waigatsch,70.07,59.356,5.4,10
+Kolgouïev,Kolguyev Island,Kolgujew,69.116,49.177,5.4,10
+Île Jan Mayen,Jan Mayen,Jan Mayen,71.004,-8.377,5.4,10
+São Tomé,São Tomé Island,São Tomé,0.212,6.6,5.4,10
+Socotra,Socotra,Sokotra,12.52,53.89,5.4,10
+Bioko,Bioko,Bioko,3.491,8.718,5.4,10
+Ténérife,Tenerife,Teneriffa,28.287,-16.616,5.4,10
+Île de Madère,Madeira Island,Madeira,32.759,-16.957,5.4,10
+Long Island,Long Island,Long Island,40.854,-73.07,5.4,10
+Grand Bahama,Grand Bahama,Grand Bahama,26.615,-78.563,5.4,10
+Disko,Disko Island,Diskoinsel,69.85,-53.594,5.4,10
+Île Melville,Melville Island,Melville Island,75.618,-113.311,5.4,10
+Île Southampton,Southampton Island,Southampton Island,64.493,-84.102,5.4,10
+Île du Prince-de-Galles,Prince of Wales Island,Prince-of-Wales-Insel,72.581,-99.39,5.4,10
+Île Axel Heiberg,Axel Heiberg Island,Axel Heiberg Island,79.752,-91.619,5.4,10
+Île Devon,Devon Island,Devon Island,75.76,-90.665,5.4,10
+Île Kodiak,Kodiak Island,Kodiak-Insel,57.352,-153.211,5.4,10
+Île de l'Éléphant,Elephant Island,Elephant Island,-61.158,-55.145,5.4,10
+Île de Géorgie du Sud,South Georgia,Südgeorgien,-54.431,-36.461,5.4,10
+Île Stewart,Stewart Island / Rakiura,Stewart Island,-46.978,167.942,5.4,10
+Bora-Bora,Bora Bora,Bora Bora,-16.497,-151.766,5.4,10
+Province de Lau,Lau Group,Lau-Inseln,-18.921,-178.86,5.4,10
+Îles Santa Cruz,Santa Cruz Islands,Santa-Cruz-Inseln,-10.818,166.413,5.4,7
+Archipel d'Izu,Izu Islands,Izu-Inseln,32.745,139.954,5.4,10
+Îles Phœnix,Phoenix Islands,Phoenixinseln,-3.696,-172.63,5.4,10
+Îles Mariannes,Mariana Islands,Marianen,16.982,146.007,5.4,10
+Îles Gambier,Gambier Islands,Gambierinseln,-22.274,-135.883,5.4,10
+Îles Marquises,Marquesas Islands,Marquesas,-9.134,-139.779,5.4,10
+Ouroup,Urup,Urup,45.901,149.991,5.4,10
+Itouroup,Iturup Island,Iturup,44.966,147.541,5.4,10
+Îles Samoa,Samoan Islands,Samoainseln,-13.968,-170.593,5.4,10
+Archipel Bonaparte,Bonaparte Archipelago,Bonaparte-Archipel,-14.901,124.619,5.4,10
+Îles Aru,Aru Islands Regency,Aru-Inseln,-6.175,134.474,5.4,10
+Îles Tanimbar,Tanimbar Islands,Tanimbar-Inseln,-7.502,131.403,5.4,10
+Îles Sangihe,Sangihe Islands,Sangihe-Inseln,2.97,125.446,5.4,10
+Îles Riau,Riau Islands,Riau-Inseln,0.951,104.059,5.4,10
+Pulau Batu,Batu Islands,Batu-Inseln,-0.412,98.438,5.4,10
+Îles Calamian,Calamian Islands,Calamian-Inseln,11.982,120.088,5.4,10
+Babuyan,Babuyan Island,Babuyan-Insel,19.848,121.767,5.4,10
+Îles Chantar,Shantar Islands,Schantar-Inseln,54.814,137.534,5.4,10
+Îles Komandorski,Commander Islands,Kommandeurinseln,54.796,167.104,5.4,10
+Bear Island,Batu Islands,Bäreninsel,70.767,161.59,5.4,10
+Grande Liakhov,Bolshoy Lyakhovsky Island,Ljachow-Inseln,73.572,141.989,5.4,10
+Grande Liakhov,Maly Lyakhovsky Island,Ljachow-Inseln,74.093,140.577,5.4,10
+Îles Auckland,Auckland Islands,Aucklandinseln,-50.879,166.086,5.4,10
+Îles Ioniennes,Ionian Islands,Ionische Inseln,38.692,20.525,5.4,10
+Hébrides extérieures,Outer Hebrides,Äußere Hebriden,57.724,-7.129,5.4,10
+Orcades,Orkney Islands,Orkney,59.097,-2.919,5.4,10
+Shetland,Shetland Islands,Shetland,60.12,-1.272,5.4,10
+Cyclades,Cyclades,Kykladen,37.022,25.041,5.4,10
+Îles Belcher,Belcher Islands,Belcherinseln,56.366,-79.35,5.4,10
+Île Isabela,Isabela Island,Isabela,-0.435,-91.096,5.4,8
+Îles Kerguelen,Kerguelen Islands,Kerguelen,-49.198,69.606,5.4,10
+Archipel des Chagos,Chagos Archipelago,Chagos-Archipel,-6.355,71.579,5.4,10
+Archipel des Maldives,Maldive Islands,Malediven,3.063,73.245,5.4,10
+Îles Orcades du Sud,South Orkney Islands,Südliche Orkneyinseln,-60.63,-45.445,5.4,10
+Îles Laquedives,Laccadive Islands,Lakkadiven,9.948,73.112,5.4,10
+Îles Talaud,Talaud Islands,Talaudinseln,4.278,126.835,5.4,10
+Atoll Johnston,Johnston Atoll,Johnston-Atoll,16.727,-169.538,5.7,10.7
+Île Jarvis,Jarvis Island,Jarvisinsel,-0.38,-160.02,5.7,10.7
+Île Baker,Baker Island,Bakerinsel,0.194,-176.479,5.7,10.7
+Île Howland,Howland Island,Howlandinsel,0.802,-176.638,5.7,10.7
+Wake,Wake Island,Wake,19.286,166.645,5.7,10.7
+Îles Midway,Midway Atoll,Midwayinseln,28.207,-177.375,5.7,10.7
+Archipel du Prince-Édouard,Prince Edward Islands,Prinz-Edward-Inseln,-46.705,37.846,5.7,11
+Îles Revillagigedo,Revillagigedo Islands,Revillagigedo-Inseln,18.651,-113.081,5.7,7
+Pount,Puntland,Puntland,8.877,49.52,6,11
+Adjarie,Adjara,Adscharien,41.656,42.074,6,11
+Kurdistan irakien,Kurdistan Region,Autonome Region Kurdistan,36.323,44.54,6,11
+Île de la Navasse,Navassa Island,Navassa,18.406,-75.012,6,11
+Atoll Palmyra,Palmyra Atoll,Palmyra,5.877,-162.074,6,11
+Récif Kingman,Kingman Reef,Kingmanriff,6.438,-162.393,6,11
+Andros,Andros,Andros,24.742,-78.038,6,11
+Tarawa,Tarawa,Tarawa,1.37,173.121,6,11
+Banaba,Banaba Island,Banaba,-0.861,169.539,6,11
+Atafu,Atafu,Atafu,-8.563,-172.488,6,11
+Starbuck,Starbuck Island,Starbuck,-5.623,-155.893,6,11
+Anatahan,Anatahan,Anatahan,16.356,145.677,6,11
+Nukufetau,Nukufetau,Nukufetau,-8.054,178.38,6,11
+Butaritari,Butaritari,Butaritari,3.043,172.808,6,11
+Mussau,Mussau Island,Mussau,-1.467,149.638,6,11
+Dchar Karkar,Karkar,Karkar,-4.654,145.968,6,11
+Nendo,Nendo Island,Nendo,-10.757,165.977,6,11
+Rennell,Rennell Island,Rennell,-11.65,160.325,6,11
+Île des Pins,Isle of Pines,Pinieninsel,-22.594,167.482,6,11
+Ambrym,Ambrym,Ambrym,-16.218,168.088,6,11
+Erromango,Erromango,Erromango,-18.807,169.107,6,11
+Vanua Lava,Vanua Lava,Vanua Lava,-13.815,167.475,6,11
+Île Guadalupe,Guadalupe Island,Guadalupe,29.047,-118.297,6,11
+Fatu Hiva,Fatu Hiva,Fatu Hiva,-10.482,-138.657,6,11
+Simouchir,Simushir,Simuschir,46.963,152.026,6,11
+Kounachir,Kunashir Island,Kunaschir,44.09,145.83,6,11
+Onekotan,Onekotan,Onekotan,49.452,154.736,6,11
+Île Béring,Bering Island,Beringinsel,55.029,166.254,6,11
+Île de Phuket,Phuket,Ko Phuket,8.025,98.349,6,11
+Île Wellington,Wellington Island,Wellington,-49.384,-74.967,6,11
+Région de Darién,Darien Gap,Tapón del Darién,8.184,-77.536,6,11
+Santiago,Santiago,Santiago,15.124,-23.649,6,11
+São Miguel,São Miguel Island,São Miguel,37.795,-25.486,6,11
+Grande Comore,Grande Comore,Grande Comore,-11.642,43.313,6,11
+Île Nunivak,Nunivak Island,Nunivak,60.137,-166.492,6,11
+Île Saint-Laurent,St. Lawrence Island,Sankt-Lorenz-Insel,63.344,-169.907,6,11
+Île Prince-Charles,Prince Charles Island,Prince Charles Island,67.823,-76.171,6,11
+Île d'Anticosti,Anticosti Island,Anticosti,49.512,-63.004,6,11
+Groote Eylandt,Groote Eylandt,Groote Eylandt,-13.986,136.587,6,10
+Île Mornington,Mornington Island,Mornington Island,-16.573,139.335,6,10
+Île Kangourou,Kangaroo Island,Känguru-Insel,-35.833,137.338,6,10
+Île Melville,Melville Island,Melville Island,-11.552,130.971,6,10
+Péloponnèse,Peloponnese,Peloponnes,37.387,22.224,6,10
+Andaman du Sud,South Andaman Island,South Andaman Island,11.853,92.669,6,8
+Andaman du centre,Middle Andaman,Middle Andaman Island,12.496,92.841,6,8
+Andaman du Nord,North Andaman Island,North Andaman Island,13.241,92.966,6,8
+Île de Ross,Ross Island,Ross-Insel,-77.505,167.825,6,10
+Île Mill,Mill Island,Mill-Insel,-65.559,100.741,6,10
+Île Hearst,Hearst Island,Hearst-Insel,-69.41,-62.065,6,10
+Île James-Ross,James Ross Island,James-Ross-Insel,-64.082,-57.819,6,10
+Île Joinville,Joinville Island,Joinville Island,-63.266,-55.769,6,10
+Île du Roi-George,King George Island,King George Island,-62.098,-58.491,6,10
+Île Livingston,Livingston Island,Livingston-Insel,-62.611,-60.569,6,10
+Île Brabant,Brabant Island,Brabant-Insel,-64.275,-62.336,6,10
+Île Anvers,Anvers Island,Anvers-Insel,-64.554,-63.655,6,10
+Terre Adélie,Adelaide Island,Adelaide-Insel,-67.175,-68.266,6,10
+Île Charcot,Charcot Island,Charcot-Insel,-69.933,-75.112,6,10
+Île Latady,Latady Island,Latady-Insel,-70.85,-75.045,6,10
+Île Spaatz,Spaatz Island,Spaatz-Insel,-73.201,-75.285,6,10
+Île Thurston,Thurston Island,Thurston-Insel,-72.198,-99.118,6,10
+Île Siple,Siple Island,Siple-Insel,-73.765,-126.163,6,10
+Île Carney,Carney Island,Carney-Insel,-74.028,-121.623,6,10
+Île Roosevelt,Roosevelt Island,Roosevelt-Insel,-79.283,-162.214,6,10
+Île Burke,Burke Island,Burke Island,-73.096,-104.874,6,11
+Farwell Island,Farwell Island,Farwell-Insel,-72.889,-91.112,6,10
+Gardner Pinnacles,Gardner Pinnacles,Gardner Pinnacles,25.042,-167.999,6,11
+Manihiki,Manihiki,Manihiki,-10.352,-160.981,6,11
+Tubuai,Tubuai,Tubuai,-23.405,-149.492,6,11
+Niau,Niau,Niau,-16.109,-146.371,6,11
+Île Clarión,Clarion Island,Clarión,18.313,-114.764,6,11
+Nihoa,Nihoa,Nihoa,23.074,-161.944,6,11
+Île de Lisianski,Lisianski Island,Lisianski,26.092,-173.963,6,11
+Niuafo'ou,Niuafoʻou,Niuafoʻou,-15.558,-175.651,6,11
+Suwarrow,Suwarrow,Suwarrow,-13.387,-163.126,6,11
+Pukapuka,Pukapuka,Pukapuka,-10.853,-165.816,6,11
+Penrhyn,Penrhyn,Penrhyn,-8.995,-157.975,6,11
+Mangaia,Mangaia,Mangaia,-21.88,-157.942,6,11
+Aitutaki,Aitutaki,Aitutaki,-18.89,-159.79,6,11
+Palmerston,Palmerston Island,Palmerston,-18.042,-163.171,6,11
+Tematangi,Tematangi,Tematangi,-21.655,-140.651,6,11
+Île San Félix,San Félix Island,San Félix,-26.241,-80.098,6,11
+Anaa,Anaa,Anaa,-17.411,-145.413,6,11
+Tatakoto,Tatakoto,Tatakoto,-17.306,-138.445,6,11
+Vostok,Vostok Island,Vostok,-10.067,-152.378,6,11
+Iwo Jima,Iwo Jima,Iwojima,24.799,141.314,6,11
+Nukuoro,Nukuoro,Nukuoro,3.882,154.942,6,11
+Oroluk,Oroluk Island,Oroluk,7.662,155.168,6,11
+Utirik,Utirik,Utirik,11.272,169.851,6,11
+Eniwetok,Enewetak,Eniwetok,11.468,162.326,6,11
+Huahine,Huahine,Huahine,-16.794,-151.009,6,11
+Eiao,Eiao,Eiao,-8.002,-140.708,6,11
+Aldabra,Aldabra,Aldabra,-9.393,46.453,6,11
+Rowley Shoals,Rowley Shoals,Rowley Shoals,-17.368,119.222,6,10
+Archipel des Bijagos,Bijagós Islands,Bissagos-Archipel,11.365,-15.985,6,11
+Îles Desventuradas,Desventuradas Islands,Desventuradas-Inseln,-26.279,-80.034,6,11
+Archipel Juan Fernández,Juan Fernández Islands,Juan-Fernández-Inseln,-33.688,-79.718,6,11
+Îles Chatham,Chatham Islands,Chathaminseln,-43.999,-176.52,6,11
+Wallis,Wallis,Uvea,-13.288,-176.16,6,11
+Îles Kermadec,Kermadec Islands,Kermadecinseln,-29.317,-177.959,6,11
+Îles Truk,Chuuk Lagoon,Chuuk,7.341,151.733,6,11
+Province de Lau,Lau Group,Lau-Inseln,-18.941,179.822,6,11
+Îles Yap,Yap,Yap-Inseln,9.495,138.093,6,11
+Nouvelle-Géorgie,New Georgia,New Georgia,-8.216,157.232,6,11
+Louisiades,Louisiade Archipelago,Louisiade-Archipel,-11.044,153.009,6,11
+Îles d'Entrecasteaux,D'Entrecasteaux Islands,D’Entrecasteaux-Inseln,-9.76,150.906,6,11
+Îles Loyauté,Loyalty Islands,Loyalitätsinseln,-21.065,167.36,6,11
+Archipel Sakishima,Sakishima Islands,Sakishima-Inseln,24.483,124.034,6,11
+Archipel Daitō,Daitō Islands,Daitō-Inseln,25.343,131.308,6,11
+Îles Paracels,Paracel Islands,Paracel-Inseln,16.314,112.448,6,11
+Whitsunday Island,Whitsunday Island,Whitsunday Island,-20.278,149.013,6,10
+Îles Oki,Oki Islands,Oki-Inseln,36.179,133.21,6,10
+Frisian,Frisian Islands,Friesische Inseln,53.433,5.627,6,10
+Îles Balleny,Balleny Islands,Balleny-Inseln,-67.042,163.87,6,10
+Archipel Crozet,Crozet Islands,Crozetinseln,-46.124,50.651,6,11
+Îles Sandwich du Sud,South Sandwich Islands,Südliche Sandwichinseln,-57.775,-26.442,6,11
+Îles Marshall,Marshall Archipelago,Marshall-Archipel,-76.938,-148.76,6,10
+Îles Biscoe,Biscoe Islands,Biscoe-Inseln,-65.975,-66.325,6,10
+Archipel Ōsumi,Ōsumi Islands,Ōsumi-Inseln,30.495,130.544,6,11
+Bande de Gaza,Gaza Strip,Gazastreifen,31.306,34.281,6.5,11
+Cisjordanie,West Bank,Westjordanland,32.225,35.284,6.5,11
+Brabant flamand,Flemish Brabant,Flämisch-Brabant,51.108,4.768,6.7,11
+Brabant wallon,Walloon Brabant,Provinz Wallonisch-Brabant,50.256,5.368,6.7,11
+Voïvodine,Vojvodina,Vojvodina,45.552,19.929,6.7,11
+Île de Pentecôte,Pentecost Island,Pentecost-Insel,-15.731,168.18,6.7,12
+Aneityum,Aneityum,Aneityum,-20.194,169.815,6.7,12
+Gaua,Gaua,Gaua,-14.216,167.501,6.7,12
+Vanikoro,Vanikoro,Vanikoro,-11.625,166.819,6.7,12
+Île Adak,Adak Island,Adak Island,51.772,-176.66,6.7,12
+Île Unimak,Unimak Island,Unimak Island,54.729,-164.018,6.7,12
+Lanzarote,Lanzarote,Lanzarote,29.035,-13.64,6.7,12
+Pemba,Pemba Island,Pemba,-5.175,39.799,6.7,12
+Mahé,Mahé,Mahé,-4.668,55.492,6.7,12
+Mohéli,Mohéli,Mohéli,-12.308,43.719,6.7,12
+Anjouan,Anjouan,Anjouan,-12.203,44.401,6.7,12
+Mafia,Mafia Island,Mafia,-7.823,39.793,6.7,12
+Florès,Flores,Flores,39.453,-31.204,6.7,12
+Pico,Pico Island,Pico,38.47,-28.367,6.7,12
+Terceira,Terceira Island,Terceira,38.72,-27.206,6.7,12
+Santa Maria,Santa Maria Island,Santa Maria,36.978,-25.11,6.7,12
+Fogo,Fogo,Fogo,14.929,-24.406,6.7,12
+São Nicolau,São Nicolau,São Nicolau,16.585,-24.106,6.7,12
+Santo Antão,Santo Antão,Santo Antão,17.059,-25.174,6.7,12
+Sal,Sal,Sal,16.731,-22.943,6.7,12
+Boa Vista,Boa Vista,Boa Vista,16.111,-22.807,6.7,12
+Fuerteventura,Fuerteventura,Fuerteventura,28.378,-14.019,6.7,12
+El Hierro,El Hierro,El Hierro,27.743,-18.037,6.7,12
+La Palma,La Palma,La Palma,28.672,-17.849,6.7,12
+Île Saint-Matthieu,St. Matthew Island,St.-Matthew-Insel,60.458,-172.846,6.7,12
+Atka,Atka Island,Atka Island,52.208,-174.261,6.7,12
+Îles Pribilof,Pribilof Islands,Pribilof Islands,56.583,-169.65,6.7,12
+Île du Prince-Patrick,Prince Patrick Island,Prince Patrick Island,76.682,-119.678,6.7,12
+Île de Bathurst,Bathurst Island,Bathurst Island,75.808,-99.507,6.7,12
+Île Mansel,Mansel Island,Mansel Island,62.018,-79.828,6.7,12
+Île Coats,Coats Island,Coats Island,62.544,-83.059,6.7,12
+Île du Roi-Guillaume,King William Island,King William Island,69.15,-97.55,6.7,12
+Île Cornwallis,Cornwallis Island,Cornwallis Island,75.119,-95.001,6.7,12
+Île Somerset,Somerset Island,Somerset Island,73.071,-93.584,6.7,12
+Île Bylot,Bylot Island,Bylot-Insel,73.236,-78.441,6.7,12
+Île Akimiski,Akimiski Island,Akimiski Island,52.993,-81.408,6.7,12
+Utupua,Ryan Bullard,Utupua,-11.313,166.551,6.7,12
+Archipel des Dahlak,Dahlak Archipelago,Dahlak-Archipel,15.876,40.192,6.7,12
+République serbe de Bosnie,Republika Srpska,Republika Srpska,44.018,18.985,6.8,11
+Zanzibar,Zanzibar,Sansibar,-6.13,39.319,7,11
+Îles Paracels,Paracel Islands,Paracel-Inseln,15.783,111.201,7,11
+Force des Nations unies chargée d’observer le dégagement,United Nations Disengagement Observer Force,United Nations Disengagement Observer Force,33.145,35.865,7.7,11
+Zone coréenne démilitarisée,Korean Demilitarized Zone,Demilitarisierte Zone,38.275,127.518,7.7,11
+Brčko,Brčko,Distrikt Brčko,44.819,18.862,7.7,11
+Région de Bruxelles-Capitale,Brussels Capital Region,Region Brüssel-Hauptstadt,50.833,4.368,7.7,11
+Pays-Bas caribéens,Caribbean Netherlands,Karibische Niederlande,17.544,-63.133,7.7,11

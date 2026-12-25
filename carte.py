@@ -12,13 +12,20 @@ import config
 DOSSIER_EXTRAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extras")
 FICHIER_AEROPORTS = os.path.join(DOSSIER_EXTRAS, "aeroports.csv")
 IMAGE_CARTE = os.path.join(DOSSIER_EXTRAS, "carte_monde.jpg")
+# Version détaillée du relief, en tuiles : extras/relief/<colonne>_<ligne>.jpg,
+# TUILES_X × TUILES_Y tuiles de TAILLE_TUILE pixels (image de 10800 × 5400).
+DOSSIER_RELIEF = os.path.join(DOSSIER_EXTRAS, "relief")
+TUILES_X, TUILES_Y, TAILLE_TUILE = 8, 4, 1350
 FICHIER_POSITIONS = os.path.join(config.DOSSIER, "positions.json")
 FICHIER_PAYS = os.path.join(DOSSIER_EXTRAS, "pays.csv")
 FICHIER_VILLES = os.path.join(DOSSIER_EXTRAS, "villes.csv")
+FICHIER_ILES = os.path.join(DOSSIER_EXTRAS, "iles.csv")
+FICHIER_TYPES = os.path.join(config.DOSSIER, "types.json")
 
 _aeroports = None
 _pays = None
 _villes = None
+_iles = None
 
 
 def langue():
@@ -44,7 +51,50 @@ def pays():
                     ))
         except (OSError, ValueError, KeyError):
             pass
+        # Les pays les plus importants d'abord (zoom mini le plus petit) :
+        # leur nom passe avant celui des petits territoires voisins quand
+        # deux noms se chevauchent (Royaume-Uni avant l'île de Man).
+        _pays.sort(key=lambda p: p[3])
     return _pays
+
+
+def iles():
+    # Îles, archipels et territoires rattachés à un pays (La Réunion, Corse,
+    # Andaman...) : même format que pays(). Données Natural Earth.
+    global _iles
+    if _iles is None:
+        _iles = []
+        colonne = "nom_" + langue()
+        try:
+            with open(FICHIER_ILES, encoding="utf-8", newline="") as f:
+                for ligne in csv.DictReader(f):
+                    _iles.append((
+                        ligne.get(colonne) or ligne["nom_en"], float(ligne["lat"]),
+                        float(ligne["lon"]), float(ligne["zoom_min"]),
+                        float(ligne["zoom_max"]),
+                    ))
+        except (OSError, ValueError, KeyError):
+            pass
+        _iles.sort(key=lambda p: p[3])
+    return _iles
+
+
+def charger_types():
+    # Types choisis à la main pour les sceneries : {nom du mod: type}.
+    try:
+        with open(FICHIER_TYPES, encoding="utf-8") as f:
+            donnees = json.load(f)
+        if isinstance(donnees, dict):
+            return donnees
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def enregistrer_types(types):
+    os.makedirs(config.DOSSIER, exist_ok=True)
+    with open(FICHIER_TYPES, "w", encoding="utf-8") as f:
+        json.dump(types, f, indent=2, ensure_ascii=False)
 
 
 def villes():
@@ -65,20 +115,71 @@ def villes():
     return _villes
 
 
+# Types de terrain (colonne « type » de aeroports.csv, d'après OurAirports ;
+# militaire : deviné d'après le nom).
+GRAND, MOYEN, PETIT, MILITAIRE, HELIPORT, HYDRO, BALLON = "GMPXHEB"
+NOMS_TYPES = {
+    GRAND: "Grand aéroport", MOYEN: "Aéroport", PETIT: "Aérodrome",
+    MILITAIRE: "Militaire", HELIPORT: "Héliport", HYDRO: "Hydrobase",
+    BALLON: "Ballons",
+}
+
+
 def aeroports():
-    # Dictionnaire {code ICAO: (latitude, longitude, nom)}, chargé une seule fois.
+    # Dictionnaire {code ICAO: (latitude, longitude, nom, altitude en pieds
+    # ou None, type)}, chargé une seule fois.
     global _aeroports
     if _aeroports is None:
         _aeroports = {}
         try:
             with open(FICHIER_AEROPORTS, encoding="utf-8", newline="") as f:
                 for ligne in csv.DictReader(f):
+                    altitude = ligne.get("alt") or ""
                     _aeroports[ligne["icao"].upper()] = (
                         float(ligne["lat"]), float(ligne["lon"]), ligne["nom"],
+                        int(altitude) if altitude.lstrip("-").isdigit() else None,
+                        ligne.get("type") or PETIT,
                     )
         except (OSError, ValueError, KeyError):
             pass
     return _aeroports
+
+
+def terrain_de(position):
+    # Le terrain d'une position de scenery : (code, nom, altitude, type), ou
+    # None. Code ICAO connu, sinon le terrain le plus proche (à moins de
+    # 2 km environ), par exemple pour une position choisie à la main.
+    if not position:
+        return None
+    base = aeroports()
+    trouve = base.get(str(position[2]).upper())
+    if trouve:
+        return position[2], trouve[2], trouve[3], trouve[4]
+    lat, lon = position[0], position[1]
+    meilleur, choisi = 0.02 ** 2, None
+    for code, (alat, alon, nom, altitude, sorte) in base.items():
+        if abs(alat - lat) < 0.02 and abs(alon - lon) < 0.02:
+            distance = (alat - lat) ** 2 + (alon - lon) ** 2
+            if distance < meilleur:
+                meilleur, choisi = distance, (code, nom, altitude, sorte)
+    return choisi
+
+
+def couleur_altitude(altitude):
+    # Couleur d'un terrain selon son altitude (pieds) : vert en plaine, puis
+    # jaune, orange, rouge, violet, et blanc au-dessus de 9 000 ft.
+    if altitude is None:
+        return (0.55, 0.55, 0.55)
+    paliers = (
+        (0, (0.15, 0.65, 0.25)), (1500, (0.75, 0.80, 0.15)),
+        (3000, (0.95, 0.60, 0.10)), (5000, (0.80, 0.25, 0.10)),
+        (7000, (0.55, 0.10, 0.45)), (9000, (1.0, 1.0, 1.0)),
+    )
+    for (a, ca), (b, cb) in zip(paliers, paliers[1:]):
+        if altitude <= b:
+            t = max(0.0, (altitude - a) / (b - a))
+            return tuple(x + (y - x) * t for x, y in zip(ca, cb))
+    return paliers[-1][1]
 
 
 def position_auto(nom, titre=""):
@@ -87,7 +188,7 @@ def position_auto(nom, titre=""):
     for texte in (nom, titre):
         for mot in re.split(r"[^A-Za-z]+", texte):
             if len(mot) == 4 and mot.upper() in base:
-                lat, lon, _ = base[mot.upper()]
+                lat, lon = base[mot.upper()][:2]
                 return lat, lon, mot.upper()
     return None
 

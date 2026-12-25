@@ -30,7 +30,8 @@ The type of link depends on the drive that holds `Community` (detected automatic
 - Warning when MSFS 2020 or MSFS 2024 is running (MSFS only reads Community at startup): shown at launch, and a confirmation is asked before the first change.
 - **Repair links** button: after moving or renaming the storage folder, recreates the broken links in Community.
 - Interface in English or French, and other languages through translation files (see **Translating** below): follows the Linux language, can be changed in the Settings. Category names (storage sub-folders) follow the language, but an existing folder is never renamed.
-- **Map** tab: sceneries are placed on a world map, automatically when their name contains an airport (ICAO) code or from the scenery's `.bgl` files (fictional airports, unknown codes, sceneries without an airport), otherwise by hand (click, ICAO code or coordinates). Mouse-wheel zoom, drag to move, latitude/longitude grid, country and city names and airports shown depending on the zoom level.
+- **Map** tab: sceneries are placed on a world map, automatically when their name contains an airport (ICAO) code or from the scenery's `.bgl` files (fictional airports, unknown codes, sceneries without an airport), otherwise by hand (click, ICAO code or coordinates). Mouse-wheel zoom, drag to move, latitude/longitude grid, country and city names and airports shown depending on the zoom level. Shaded relief background (more detailed when zooming in), airfields colored by elevation (field elevation shown under the mouse), your sceneries drawn with a symbol for their type (major airport, airport, airfield, military, seaplane base, heliport) and a **Type** column in the list (right-click a scenery to choose its type by hand), sceneries placed from their objects (no airfield) in blue, names of islands and overseas territories. Moving an already placed scenery asks for confirmation.
+- **Help** tab: short explanations (first setup, renaming the category folders, NTFS drives, map…).
 
 ## Requirements
 
@@ -58,6 +59,14 @@ If no `Community` folder is found, the tool opens the **Settings** tab: choose t
 
 To search again or change the paths, open the **Settings** tab: **Search** buttons, MSFS 2020 and MSFS 2024 Community folders, storage folder, display of the two simulators, and (NTFS drives only) the drive letter seen by Windows, for example `E:`. Settings are saved in `~/.config/addon-linker/`.
 
+### Renaming the category folders
+
+The tool never renames an existing folder of the storage folder: if your category folders were created in another language (for example `Aircraft` while the tool is now in German), they keep their name. To rename them:
+
+1. Close the tool.
+2. Rename the folders in the storage folder (for example `Aircraft` → `Flugzeuge`).
+3. Open the tool and click **Repair links** in the **Settings** tab, so that the active mods are linked again. Don't skip this step, or the simulator won't find these mods.
+
 ## Test status
 
 - NTFS drive shared with Windows: tested in MSFS 2020 under Proton, under Windows and with bad2000's Linker.
@@ -68,13 +77,17 @@ To search again or change the paths, open the **Settings** tab: **Search** butto
 
 ## Data credits
 
-- Map background: [Natural Earth](https://www.naturalearthdata.com) (public domain), reduced version in `extras/carte_monde.jpg`.
-- Airports: [OurAirports](https://ourairports.com/data/) (public domain), reduced version in `extras/aeroports.csv`.
-- Countries and cities: [Natural Earth](https://www.naturalearthdata.com) (public domain), reduced versions in `extras/pays.csv` and `extras/villes.csv`.
+- Map background: Natural Earth shaded relief, [Natural Earth](https://www.naturalearthdata.com) (public domain), in `extras/carte_monde.jpg` (whole world) and `extras/relief/` (detailed tiles).
+- Airports (with elevation and type): [OurAirports](https://ourairports.com/data/) (public domain), reduced version in `extras/aeroports.csv`.
+- Countries, islands and cities: [Natural Earth](https://www.naturalearthdata.com) (public domain), reduced versions in `extras/pays.csv`, `extras/iles.csv` and `extras/villes.csv`.
 
 ## Credits
 
 Designed and tested by me on my own setup (Linux, NTFS dual boot, MSFS 2020 and 2024); code written with the help of Claude, Anthropic's AI assistant.
+
+## Contributors
+
+- **Wackelblume** (Cmdr_Flight on flightsim.to): German translation (review and correction of an AI pre-translation), first test on a Linux-only setup (Bazzite, btrfs drive, MSFS 2024), bug reports.
 
 ## License
 

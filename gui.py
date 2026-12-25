@@ -3,6 +3,7 @@
 import os
 import re
 
+import cairo
 import gi
 
 gi.require_version("Gtk", "3.0")
@@ -195,6 +196,12 @@ class Fenetre(Gtk.Window):
         onglets.append_page(
             self.creer_onglet_parametres(), Gtk.Label(label=T("Paramètres"))
         )
+        onglets.append_page(self.creer_onglet_aide(), Gtk.Label(label=T("Aide")))
+        # En changeant d'onglet, GTK donne le focus au premier élément de
+        # l'onglet (et sélectionne tout le texte d'un champ) : une frappe au
+        # clavier pourrait effacer un chemin. On laisse le focus sur l'onglet.
+        Gtk.Settings.get_default().set_property("gtk-entry-select-on-focus", False)
+        onglets.connect("switch-page", self.on_change_onglet)
         self.add(onglets)
         migrees, erreurs = liens.migrer_livrees_pmdg()
         moteur.memoriser_dossier_pmdg()
@@ -307,6 +314,7 @@ class Fenetre(Gtk.Window):
         self.vue.connect("leave-notify-event", self.on_souris_sort)
         self.vue.connect("button-press-event", self.on_clic_vue)
         self.vue.connect("row-activated", self.on_ligne_activee)
+        self.vue.connect("key-press-event", self.on_touche_vue)
 
         # Une case par simulateur. La colonne 2024 est cachée sans MSFS 2024.
         case = Gtk.CellRendererToggle()
@@ -479,6 +487,7 @@ class Fenetre(Gtk.Window):
         if resultat is not None and resultat[1].get_title() == T("Image"):
             cible = resultat[0].to_string()
         self.position_survol = (evenement.x_root, evenement.y_root)
+        self.position_survol_vue = (evenement.x, evenement.y)
         if cible == self.cible_survol:
             return False
         self.annuler_survol()
@@ -490,6 +499,31 @@ class Fenetre(Gtk.Window):
         return False
 
     def on_souris_sort(self, vue, evenement):
+        # Une sortie « vers l'intérieur » (vers une fenêtre posée au-dessus de
+        # la liste, comme l'aperçu) ne compte pas : la souris est toujours là.
+        if evenement.detail == Gdk.NotifyType.INFERIOR:
+            return False
+        # L'aperçu vient de s'ouvrir sous la souris : la liste reçoit une
+        # « sortie » alors que la souris n'a pas bougé. On la garde ouverte
+        # tant que la souris est encore au-dessus de la liste.
+        if self.popup_zoom is not None and self.souris_sur_la_liste():
+            return False
+        self.annuler_survol()
+        self.cible_survol = None
+        return False
+
+    def souris_sur_la_liste(self):
+        fenetre = self.vue.get_window()
+        siege = Gdk.Display.get_default().get_default_seat()
+        if fenetre is None or siege is None or siege.get_pointer() is None:
+            return False
+        _, x, y, _ = fenetre.get_device_position(siege.get_pointer())
+        zone = self.vue.get_allocation()
+        return 0 <= x < zone.width and 0 <= y < zone.height
+
+    def on_survol_apercu(self, popup, evenement):
+        # La souris passe sur l'aperçu (qui ne la laisse pas passer) : on le
+        # ferme ; il reviendra si la souris s'arrête de nouveau sur une image.
         self.annuler_survol()
         self.cible_survol = None
         return False
@@ -518,20 +552,54 @@ class Fenetre(Gtk.Window):
         if pixbuf is None:
             return False
         popup = Gtk.Window(type=Gtk.WindowType.POPUP)
+        popup.set_transient_for(self)
+        popup.set_type_hint(Gdk.WindowTypeHint.TOOLTIP)
         popup.add(Gtk.Image.new_from_pixbuf(pixbuf))
-        x, y = int(self.position_survol[0]), int(self.position_survol[1])
-        largeur, hauteur = pixbuf.get_width(), pixbuf.get_height()
-        ecran = Gdk.Display.get_default().get_monitor_at_point(x, y).get_geometry()
-        pos_x = x + 20
-        if pos_x + largeur > ecran.x + ecran.width:
-            pos_x = max(ecran.x, x - largeur - 20)
-        pos_y = y + 20
-        if pos_y + hauteur > ecran.y + ecran.height:
-            pos_y = max(ecran.y, y - hauteur - 20)
-        popup.move(pos_x, pos_y)
+        popup.add_events(Gdk.EventMask.POINTER_MOTION_MASK)
+        popup.connect("motion-notify-event", self.on_survol_apercu)
+        popup.realize()
+        # L'aperçu laisse passer la souris : même s'il s'affiche sous le
+        # pointeur, la liste ne croit pas que la souris l'a quittée (sinon,
+        # sous Wayland notamment, l'aperçu se refermait aussitôt).
+        popup.input_shape_combine_region(cairo.Region())
+        if not self.placer_popup(popup, pixbuf):
+            x, y = int(self.position_survol[0]), int(self.position_survol[1])
+            largeur, hauteur = pixbuf.get_width(), pixbuf.get_height()
+            ecran = Gdk.Display.get_default().get_monitor_at_point(
+                x, y
+            ).get_geometry()
+            pos_x = x + 20
+            if pos_x + largeur > ecran.x + ecran.width:
+                pos_x = max(ecran.x, x - largeur - 20)
+            pos_y = y + 20
+            if pos_y + hauteur > ecran.y + ecran.height:
+                pos_y = max(ecran.y, y - hauteur - 20)
+            popup.move(pos_x, pos_y)
         popup.show_all()
+        # Après l'affichage aussi : GTK peut remettre la zone d'origine.
+        popup.get_window().input_shape_combine_region(cairo.Region(), 0, 0)
         self.popup_zoom = popup
         return False
+
+    def placer_popup(self, popup, pixbuf):
+        # Place l'aperçu près de la souris, par rapport à la fenêtre de
+        # l'outil (seule méthode fiable sous Wayland, qui ne donne pas la
+        # position absolue des fenêtres). Faux si c'est impossible.
+        fenetre = popup.get_window()
+        if fenetre is None or not hasattr(fenetre, "move_to_rect"):
+            return False
+        vx, vy = getattr(self, "position_survol_vue", (0, 0))
+        position = self.vue.translate_coordinates(self, int(vx), int(vy))
+        if position is None:
+            return False
+        rect = Gdk.Rectangle()
+        rect.x, rect.y, rect.width, rect.height = position[0], position[1], 1, 1
+        popup.set_size_request(pixbuf.get_width(), pixbuf.get_height())
+        fenetre.move_to_rect(
+            rect, Gdk.Gravity.SOUTH_EAST, Gdk.Gravity.NORTH_WEST,
+            Gdk.AnchorHints.FLIP | Gdk.AnchorHints.SLIDE, 20, 20,
+        )
+        return True
 
     def on_ligne_activee(self, vue, chemin, colonne):
         if colonne.get_title() != T("Image"):
@@ -563,6 +631,12 @@ class Fenetre(Gtk.Window):
     def on_clic_vue(self, vue, evenement):
         self.annuler_survol()
         self.cible_survol = None
+        if evenement.button == 1 and vue.get_path_at_pos(
+            int(evenement.x), int(evenement.y)
+        ) is None:
+            # Clic dans la zone vide sous la liste : plus aucun mod choisi.
+            vue.get_selection().unselect_all()
+            return True
         if evenement.button != 3:
             return False
         resultat = vue.get_path_at_pos(int(evenement.x), int(evenement.y))
@@ -762,6 +836,22 @@ class Fenetre(Gtk.Window):
         self.selecteur_avions.definir_options(sorted(avions, key=str.casefold))
         self.maj_options_categories()
         self.maj_aide_lettre()
+        self.sans_selection()
+
+    def sans_selection(self):
+        # Rien de choisi après un chargement. GTK choisit tout seul la première
+        # ligne quand la liste reçoit le focus, sauf si un « curseur » existe
+        # déjà : on en pose un sur la première ligne, puis on enlève la sélection.
+        if len(self.tri):
+            self.vue.set_cursor(Gtk.TreePath.new_first(), None, False)
+        self.vue.get_selection().unselect_all()
+
+    def on_touche_vue(self, vue, evenement):
+        # Échap : plus aucun mod choisi.
+        if evenement.keyval == Gdk.KEY_Escape:
+            vue.get_selection().unselect_all()
+            return True
+        return False
 
     def maj_aide_lettre(self):
         # Affiche à côté de la lettre quel disque Linux elle désigne.
@@ -1118,7 +1208,8 @@ class Fenetre(Gtk.Window):
         self.combo_langue.set_active_id(self.reglages.get("langue", "auto"))
         if self.combo_langue.get_active_id() is None:
             self.combo_langue.set_active_id("auto")
-        self.ajouter_widget(grille, 7, T("Langue :"), self.combo_langue)
+        # « * » : réglage pris en compte au prochain lancement (légende plus bas).
+        self.ajouter_widget(grille, 7, T("Langue * :"), self.combo_langue)
 
         self.combo_affichage = Gtk.ComboBoxText()
         self.combo_affichage.append("deux", T("Deux cases par mod (2020 et 2024)"))
@@ -1145,7 +1236,6 @@ class Fenetre(Gtk.Window):
 
         bouton = Gtk.Button(label=T("Enregistrer"))
         bouton.connect("clicked", self.on_enregistrer)
-        grille.attach(bouton, 1, 10, 1, 1)
         bouton_reparer = Gtk.Button(label=T("Réparer les liens"))
         bouton_reparer.set_tooltip_text(T(
             "Après avoir déplacé ou renommé le stock ou le dossier PMDG : "
@@ -1153,7 +1243,18 @@ class Fenetre(Gtk.Window):
             "puis sur ce bouton pour recréer les liens cassés de Community."
         ))
         bouton_reparer.connect("clicked", self.on_reparer_liens)
-        grille.attach(bouton_reparer, 1, 11, 1, 1)
+        # Les deux boutons côte à côte, à leur taille naturelle.
+        boite_boutons = Gtk.Box(spacing=10)
+        boite_boutons.pack_start(bouton, False, False, 0)
+        boite_boutons.pack_start(bouton_reparer, False, False, 0)
+        grille.attach(boite_boutons, 1, 10, 2, 1)
+        legende = Gtk.Label(xalign=0)
+        legende.set_markup(
+            "<small><i>" + GLib.markup_escape_text(
+                T("* Pris en compte au prochain lancement de l'outil.")
+            ) + "</i></small>"
+        )
+        grille.attach(legende, 1, 11, 2, 1)
 
         # Raccourcis : cocher installe, décocher supprime (tout de suite).
         boite_raccourcis = Gtk.Box(spacing=12)
@@ -1184,31 +1285,108 @@ class Fenetre(Gtk.Window):
             grille.attach(icone, 0, 14, 1, 1)
         auteur = Gtk.Label(xalign=0)
         auteur.set_markup(
-            "<b>MSFS Addon Linker 1.0.1</b>\n"
+            "<b>MSFS Addon Linker 1.1.0 beta</b>\n"
             + T("Créé par iky_tg — licence MIT")
             + "\n<small>" + T("Code écrit avec l'aide de Claude (Anthropic)")
             + "</small>"
         )
-        grille.attach(auteur, 1, 14, 2, 1)
-        avatar = self.image_carree(os.path.join(dossier_outil, "avatar.png"))
+        # L'avatar de l'auteur à droite de ses trois lignes.
+        boite_auteur = Gtk.Box(spacing=16)
+        boite_auteur.pack_start(auteur, False, False, 0)
+        avatar = self.image_carree(os.path.join(dossier_outil, "avatar.png"), 56)
         if avatar:
-            avatar.set_halign(Gtk.Align.START)
-            grille.attach(avatar, 1, 15, 2, 1)
-        if textes.ligne_traducteurs():
-            traducteurs = Gtk.Label(xalign=0)
-            traducteurs.set_markup(
+            avatar.set_valign(Gtk.Align.CENTER)
+            boite_auteur.pack_start(avatar, False, False, 0)
+        grille.attach(boite_auteur, 1, 14, 2, 1)
+        if textes.ligne_contributeurs():
+            contributeurs = Gtk.Label(xalign=0)
+            contributeurs.set_markup(
                 "<small>" + GLib.markup_escape_text(
-                    T("Traductions : %s") % textes.ligne_traducteurs()
+                    T("Contributeurs : %s") % textes.ligne_contributeurs()
                 ) + "</small>"
             )
-            grille.attach(traducteurs, 1, 16, 2, 1)
+            grille.attach(contributeurs, 1, 15, 2, 1)
         lien = Gtk.LinkButton(
             uri="https://github.com/iky-tg/msfs-addon-linker",
             label="github.com/iky-tg/msfs-addon-linker",
         )
         lien.set_halign(Gtk.Align.START)
-        grille.attach(lien, 1, 17, 2, 1)
+        grille.attach(lien, 1, 16, 2, 1)
         return grille
+
+    def on_change_onglet(self, onglets, page, numero):
+        if numero >= 2:  # Paramètres, Aide
+            GLib.idle_add(onglets.grab_focus)
+
+    # ----- Onglet Aide -----
+    SECTIONS_AIDE = (
+        ("Principe",
+         "Tes mods sont rangés dans un dossier de stockage, classés par "
+         "catégorie. Dans le dossier Community, l'outil les remplace par des "
+         "liens : cocher la case d'un mod crée son lien (le mod est actif), la "
+         "décocher enlève le lien (le mod n'est plus chargé). Rien n'est "
+         "supprimé : le mod reste dans le stock."),
+        ("Premier réglage",
+         "Au premier lancement, l'outil cherche les dossiers Community de "
+         "MSFS 2020 et de MSFS 2024 dans les bibliothèques Steam. S'il ne les "
+         "trouve pas, choisis-les dans l'onglet Paramètres avec « Parcourir… » "
+         "(un seul suffit), puis clique sur « Enregistrer ». Ensuite, "
+         "sélectionne des mods « Dans Community » dans l'onglet Mods et "
+         "clique sur « Déplacer vers le stock »."),
+        ("Renommer les dossiers des catégories",
+         "L'outil ne renomme jamais un dossier existant du stock : si tes "
+         "dossiers de catégories ont été créés dans une autre langue (par "
+         "exemple « Aircraft » alors que l'outil est maintenant en français), "
+         "ils gardent leur nom. Pour les renommer : 1. ferme l'outil ; "
+         "2. renomme les dossiers dans le stock avec ton gestionnaire de "
+         "fichiers (par exemple « Aircraft » en « Avions ») ; 3. rouvre l'outil "
+         "et clique sur « Réparer les liens » dans l'onglet Paramètres. Ne "
+         "saute pas l'étape 3 : sans elle, le simulateur ne trouve plus les "
+         "mods actifs de ces dossiers."),
+        ("Déplacer ou renommer le stock",
+         "Après avoir déplacé ou renommé le dossier de stockage (ou celui des "
+         "livrées PMDG), indique les nouveaux chemins dans l'onglet "
+         "Paramètres, clique sur « Enregistrer », puis sur « Réparer les "
+         "liens »."),
+        ("Disques NTFS (double démarrage avec Windows)",
+         "Sur un disque NTFS, l'outil crée de vraies jonctions Windows : tes "
+         "mods restent actifs sous Windows et dans le Linker de bad2000. "
+         "Indique dans l'onglet Paramètres la lettre que Windows donne au "
+         "disque du stock (par exemple E:). Le stock et le dossier Community "
+         "doivent être sur le même disque NTFS."),
+        ("Carte",
+         "L'onglet Carte place tes scenery sur une carte du monde. Choisis une "
+         "scenery dans la liste, puis clique sur la carte pour la placer (le "
+         "clic s'accroche à l'aérodrome le plus proche), ou tape un code ICAO. "
+         "Les terrains sont colorés selon leur altitude. Clic droit sur une "
+         "scenery de la liste : choisir son type à la main. Clic dans la zone "
+         "vide sous la liste, ou Échap : plus rien de choisi."),
+        ("Pendant que le simulateur tourne",
+         "MSFS ne lit le dossier Community qu'à son démarrage : un mod activé "
+         "ou désactivé pendant que le simulateur tourne ne change qu'au "
+         "lancement suivant. Il vaut mieux quitter le simulateur avant de "
+         "faire des changements."),
+        ("Signaler un problème ou proposer une idée",
+         "Ouvre une « issue » sur la page GitHub de l'outil (lien en bas de "
+         "l'onglet Paramètres), ou laisse un commentaire sur flightsim.to."),
+    )
+
+    def creer_onglet_aide(self):
+        boite = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        boite.set_border_width(20)
+        for titre, texte in self.SECTIONS_AIDE:
+            etiquette = Gtk.Label(xalign=0)
+            etiquette.set_line_wrap(True)
+            etiquette.set_max_width_chars(110)
+            etiquette.set_markup(
+                "<b>" + GLib.markup_escape_text(T(titre)) + "</b>\n"
+                + GLib.markup_escape_text(T(texte))
+            )
+            boite.pack_start(etiquette, False, False, 0)
+        defilement = Gtk.ScrolledWindow()
+        defilement.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        defilement.add(boite)
+        return defilement
 
     def image_carree(self, chemin, taille=64):
         # Image réduite à cette taille, ou None si elle est absente ou illisible.
@@ -1371,7 +1549,13 @@ class Fenetre(Gtk.Window):
         if langue_changee:
             self.afficher_info(
                 T("La nouvelle langue sera utilisée au prochain lancement de l'outil.")
+                + "\n\n" + T(
+                    "Les dossiers de catégories déjà créés dans le stock gardent "
+                    "leur nom. Pour les renommer dans la nouvelle langue, "
+                    "regarde l'onglet Aide."
+                )
             )
+            self.onglets.set_current_page(self.onglets.get_n_pages() - 1)
 
     def on_reparer_liens(self, bouton):
         if not self.confirmer(T(

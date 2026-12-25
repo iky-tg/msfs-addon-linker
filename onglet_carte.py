@@ -2,23 +2,31 @@
 # Onglet « Carte » de l'Addon Linker : les scenery placées sur une carte du monde.
 # Molette : zoom. Glisser : déplacer la carte. Clic : placer la scenery choisie.
 import math
+import os
 import re
 
+import cairo
 import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import Gdk, GdkPixbuf, Gtk
+from gi.repository import Gdk, GdkPixbuf, Gtk, Pango
 
 import carte
 import moteur
 from textes import T
 
-ZOOM_MAX = 40.0
-PAS_DE_GRILLE = (30, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05)
-MAX_AEROPORTS = 1500       # au-delà, trop dense : on ne les affiche pas
+ZOOM_MAX = 100.0
+PAS_DE_GRILLE = (30, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01)
+MAX_AEROPORTS_DETAIL = 4000  # au-delà, des points plus petits, sans contour
 MAX_AEROPORTS_NOMMES = 150  # au-delà, on affiche les points sans leur code
+MAX_TUILES = 12            # tuiles de relief gardées en mémoire
+TAILLE_ILES = 14           # taille du nom des îles
+HELIPORTS_SOUS = 1.5       # largeur visible (degrés) sous laquelle on montre les héliports
+ROUGE = (0.85, 0.1, 0.1)
+JAUNE = (1.0, 0.85, 0.0)
+BLEU = (0.2, 0.55, 1.0)    # sceneries placées d'après leurs objets (sans aérodrome)
 RAYON_ACCROCHE = 12        # en pixels : le clic s'accroche à un aéroport proche
 MAX_VILLES = 200           # nombre maximum de villes nommées à l'écran
 
@@ -32,6 +40,10 @@ class OngletCarte(Gtk.Box):
         self.positions = {}
         self.autres = {}
         self.occupes = []
+        self.terrains = {}   # nom du mod : (code, nom, altitude, type) ou None
+        self.types_choisis = {}  # nom du mod : type choisi à la main
+        self.tuiles = {}     # (colonne, ligne) : surface cairo de la tuile
+        self.ordre_tuiles = []
         self.nom_selectionne = None
         self.visibles = []
         self.proche = None
@@ -55,16 +67,27 @@ class OngletCarte(Gtk.Box):
 
         # --- Colonne de gauche : liste et boutons ---
         gauche = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        self.magasin = Gtk.ListStore(str, str, str)  # nom, titre, position
+        self.magasin = Gtk.ListStore(str, str, str, str)  # nom, titre, position, type
         self.vue = Gtk.TreeView(model=self.magasin)
-        for numero, titre in ((1, T("Scenery")), (2, T("Position"))):
-            colonne = Gtk.TreeViewColumn(titre, Gtk.CellRendererText(), text=numero)
+        for numero, titre in ((1, T("Scenery")), (2, T("Position")), (3, T("Type"))):
+            rendu = Gtk.CellRendererText()
+            colonne = Gtk.TreeViewColumn(titre, rendu, text=numero)
             colonne.set_resizable(True)
+            if numero == 1:
+                # Nom raccourci (« … ») si besoin : Position et Type restent visibles.
+                rendu.set_property("ellipsize", Pango.EllipsizeMode.END)
+                colonne.set_sizing(Gtk.TreeViewColumnSizing.FIXED)
+                colonne.set_fixed_width(170)
             colonne.set_sort_column_id(numero)
             self.vue.append_column(colonne)
         self.vue.get_selection().connect("changed", self.on_selection)
+        # Clic dans la zone vide sous la liste, ou Échap : plus rien de choisi.
+        self.vue.connect("button-press-event", self.on_clic_liste)
+        self.vue.connect("key-press-event", self.on_touche_liste)
         defilement = Gtk.ScrolledWindow()
         defilement.set_min_content_width(260)
+        # Pas de défilement horizontal : la liste tient dans la largeur.
+        defilement.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         defilement.add(self.vue)
         gauche.pack_start(defilement, True, True, 0)
 
@@ -108,6 +131,10 @@ class OngletCarte(Gtk.Box):
             bouton = Gtk.Button(label=texte)
             bouton.connect("clicked", action)
             outils.pack_start(bouton, False, False, 0)
+        self.case_legende = Gtk.CheckButton(label=T("Légende"))
+        self.case_legende.set_active(True)
+        self.case_legende.connect("toggled", lambda c: self.zone.queue_draw())
+        outils.pack_end(self.case_legende, False, False, 0)
         droite.pack_start(outils, False, False, 0)
 
         self.zone = Gtk.DrawingArea()
@@ -132,7 +159,7 @@ class OngletCarte(Gtk.Box):
         volet = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
         volet.pack1(gauche, False, False)
         volet.pack2(droite, True, False)
-        volet.set_position(300)
+        volet.set_position(380)
         self.pack_start(volet, True, True, 0)
         self.actualiser()
 
@@ -155,6 +182,8 @@ class OngletCarte(Gtk.Box):
         self.chemins_mods = {}
         self.positions = {}
         self.autres = {}
+        self.terrains = {}
+        self.types_choisis = carte.charger_types()
         self.magasin.clear()
         for m in moteur.lister_mods():
             if m["categorie"] not in moteur.noms_categorie("Scenery"):
@@ -165,10 +194,78 @@ class OngletCarte(Gtk.Box):
             self.positions[m["nom"]] = position
             autres = carte.autres_points(position, m["chemin"])
             self.autres[m["nom"]] = autres
-            self.magasin.append(
-                [m["nom"], m["titre"], self.texte_position(position, autres)]
-            )
+            self.terrains[m["nom"]] = carte.terrain_de(position)
+            self.magasin.append([
+                m["nom"], m["titre"], self.texte_position(position, autres),
+                self.texte_type(m["nom"]),
+            ])
+        self.sans_selection()
         self.zone.queue_draw()
+
+    def texte_type(self, nom):
+        sorte = self.sorte(nom)
+        return T(carte.NOMS_TYPES[sorte]) if sorte in carte.NOMS_TYPES else ""
+
+    def sans_selection(self):
+        # Rien de choisi au départ. GTK choisit tout seul la première ligne
+        # quand la liste reçoit le focus, sauf si un « curseur » existe déjà :
+        # on en pose un sur la première ligne, puis on enlève la sélection.
+        if len(self.magasin):
+            self.vue.set_cursor(Gtk.TreePath.new_first(), None, False)
+        self.vue.get_selection().unselect_all()
+        self.nom_selectionne = None
+
+    def on_clic_liste(self, vue, evenement):
+        resultat = vue.get_path_at_pos(int(evenement.x), int(evenement.y))
+        if evenement.button == 1 and resultat is None:
+            vue.get_selection().unselect_all()
+            return True
+        if evenement.button == 3 and resultat is not None:
+            # Clic droit sur une scenery : choisir son type à la main.
+            vue.get_selection().select_path(resultat[0])
+            nom = self.magasin[resultat[0]][0]
+            menu = Gtk.Menu()
+            titre = Gtk.MenuItem(label=T("Type de la scenery :"))
+            titre.set_sensitive(False)
+            menu.append(titre)
+            actuel = self.types_choisis.get(nom)
+            for sorte in (carte.GRAND, carte.MOYEN, carte.PETIT, carte.MILITAIRE,
+                          carte.HYDRO, carte.HELIPORT):
+                texte = T(carte.NOMS_TYPES[sorte])
+                element = Gtk.CheckMenuItem(label=texte)
+                element.set_draw_as_radio(True)
+                element.set_active(actuel == sorte)
+                element.connect("activate", self.on_choisir_type, nom, sorte)
+                menu.append(element)
+            menu.append(Gtk.SeparatorMenuItem())
+            auto = Gtk.CheckMenuItem(label=T("Automatique (d'après la base des aéroports)"))
+            auto.set_draw_as_radio(True)
+            auto.set_active(actuel is None)
+            auto.connect("activate", self.on_choisir_type, nom, None)
+            menu.append(auto)
+            menu.show_all()
+            menu.popup_at_pointer(evenement)
+            return True
+        return False
+
+    def on_choisir_type(self, element, nom, sorte):
+        if not element.get_active():
+            return
+        if sorte is None:
+            self.types_choisis.pop(nom, None)
+        else:
+            self.types_choisis[nom] = sorte
+        carte.enregistrer_types(self.types_choisis)
+        for ligne in self.magasin:
+            if ligne[0] == nom:
+                ligne[3] = self.texte_type(nom)
+        self.zone.queue_draw()
+
+    def on_touche_liste(self, vue, evenement):
+        if evenement.keyval == Gdk.KEY_Escape:
+            vue.get_selection().unselect_all()
+            return True
+        return False
 
     def maj_position(self, nom):
         position = carte.position_de(
@@ -177,9 +274,11 @@ class OngletCarte(Gtk.Box):
         self.positions[nom] = position
         autres = carte.autres_points(position, self.chemins_mods.get(nom, ""))
         self.autres[nom] = autres
+        self.terrains[nom] = carte.terrain_de(position)
         for ligne in self.magasin:
             if ligne[0] == nom:
                 ligne[2] = self.texte_position(position, autres)
+                ligne[3] = self.texte_type(nom)
         self.zone.queue_draw()
 
     def placer(self, nom, lat, lon):
@@ -310,8 +409,24 @@ class OngletCarte(Gtk.Box):
             lat, lon = self.proche[1], self.proche[2]
         else:
             lat, lon = point
+        if self.positions.get(self.nom_selectionne) and not self.confirmer(
+            T("Déplacer « %s » ici ?") % self.titres.get(
+                self.nom_selectionne, self.nom_selectionne
+            )
+        ):
+            return True
         self.placer(self.nom_selectionne, lat, lon)
         return True
+
+    def confirmer(self, question):
+        dialogue = Gtk.MessageDialog(
+            transient_for=self.get_toplevel(), modal=True,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.YES_NO, text=question,
+        )
+        reponse = dialogue.run()
+        dialogue.destroy()
+        return reponse == Gtk.ResponseType.YES
 
     # ----- Calculs d'affichage -----
     def geometrie(self):
@@ -373,11 +488,15 @@ class OngletCarte(Gtk.Box):
         if lon_d - lon_g > 30:
             return
         trouves = []
-        for code, (lat, lon, nom) in carte.aeroports().items():
+        # Héliports et terrains de ballons : très nombreux (plates-formes en
+        # mer, hôpitaux...), seulement quand on est très près.
+        tous = lon_d - lon_g < HELIPORTS_SOUS
+        for code, (lat, lon, nom, altitude, sorte) in carte.aeroports().items():
             if lat_bas <= lat <= lat_haut and lon_g <= lon <= lon_d:
-                trouves.append((code, lat, lon, nom))
-                if len(trouves) > MAX_AEROPORTS:
-                    return
+                if tous or sorte not in (carte.HELIPORT, carte.BALLON):
+                    trouves.append((code, lat, lon, nom, altitude, sorte))
+        # Les plus hauts en dernier : dessinés par-dessus les autres.
+        trouves.sort(key=lambda a: -1 if a[4] is None else a[4])
         self.visibles = trouves
 
     def maj_etat(self, mx, my):
@@ -399,6 +518,8 @@ class OngletCarte(Gtk.Box):
             texte += T("   —   %s : %s (clic = placer ici)") % (
                 self.proche[0], self.proche[3],
             )
+            if self.proche[4] is not None:
+                texte += "   —   %d ft" % self.proche[4]
         self.etat.set_text(texte)
 
     # ----- Dessin -----
@@ -480,6 +601,43 @@ class OngletCarte(Gtk.Box):
                 self.texte_colore(cr, x, y, texte, 13, (1.0, 1.0, 1.0))
         cr.select_font_face("Sans")
 
+    def dessiner_iles(self, cr, emprise):
+        # Îles et territoires rattachés à un pays (La Réunion, Corse...), en
+        # gras italique, après les pays : un nom de pays reste prioritaire.
+        # La place est réservée maintenant, mais les noms sont écrits à la
+        # fin (ecrire_iles), par-dessus les points des aérodromes.
+        self.noms_iles = []
+        lat_haut, lat_bas, lon_g, lon_d = emprise
+        niveau = self.niveau_de_zoom()
+        cr.select_font_face("Sans", 1, 1)  # gras italique
+        for nom, lat, lon, zoom_min, zoom_max in carte.iles():
+            if zoom_min > niveau + 1:
+                break  # liste triée : les suivantes demandent plus de zoom
+            if niveau > zoom_max + 1:
+                continue
+            if not (lat_bas <= lat <= lat_haut and lon_g <= lon <= lon_d):
+                continue
+            cr.set_font_size(TAILLE_ILES)
+            mesure = cr.text_extents(nom)
+            cx, cy = self.vers_ecran(lat, lon)
+            # Sous l'île d'abord (les petites îles restent visibles), sinon
+            # au-dessus, sinon à droite : sans cacher les sceneries.
+            for x, y in (
+                (cx - mesure.width / 2, cy + 22),
+                (cx - mesure.width / 2, cy - 12),
+                (cx + 14, cy + 5),
+            ):
+                if self.place_libre(x - 2, y - 16, mesure.width + 4, 21):
+                    self.noms_iles.append((x, y, nom))
+                    break
+        cr.select_font_face("Sans")
+
+    def ecrire_iles(self, cr):
+        cr.select_font_face("Sans", 1, 1)
+        for x, y, nom in getattr(self, "noms_iles", ()):
+            self.texte_colore(cr, x, y, nom, TAILLE_ILES, (0.8, 0.93, 1.0))
+        cr.select_font_face("Sans")
+
     def dessiner_villes(self, cr, emprise):
         # Un petit point et le nom, les villes les plus importantes d'abord.
         lat_haut, lat_bas, lon_g, lon_d = emprise
@@ -518,31 +676,191 @@ class OngletCarte(Gtk.Box):
         cr.show_text(texte)
 
     def dessiner_aeroports(self, cr):
+        # Tous les terrains de la partie visible, colorés selon leur altitude.
         nommes = len(self.visibles) <= MAX_AEROPORTS_NOMMES
-        for code, lat, lon, nom in self.visibles:
+        detail = len(self.visibles) <= MAX_AEROPORTS_DETAIL
+        cr.set_line_width(1)
+        for code, lat, lon, nom, altitude, sorte in self.visibles:
             x, y = self.vers_ecran(lat, lon)
             cr.new_path()
-            cr.arc(x, y, 3, 0, 2 * math.pi)
-            cr.set_source_rgb(0.15, 0.15, 0.15)
-            cr.fill_preserve()
-            cr.set_source_rgb(1, 1, 1)
-            cr.set_line_width(1)
-            cr.stroke()
+            cr.arc(x, y, 3.2 if detail else 2, 0, 2 * math.pi)
+            cr.set_source_rgb(*carte.couleur_altitude(altitude))
+            if detail:
+                cr.fill_preserve()
+                cr.set_source_rgb(0, 0, 0)
+                cr.stroke()
+            else:
+                cr.fill()
             if nommes:
                 cr.set_font_size(10)
                 mesure = cr.text_extents(code)
                 if self.place_libre(x + 4, y - 15, mesure.width + 4, 13):
                     self.texte_avec_contour(cr, x + 6, y - 5, code, 10)
 
-    def point(self, cr, position, rayon, couleur):
+    def point(self, cr, position, rayon, couleur, sorte=None):
         x, y = self.vers_ecran(position[0], position[1])
+        self.symbole(cr, x, y, rayon, couleur, sorte)
+
+    @staticmethod
+    def symbole(cr, x, y, rayon, couleur, sorte=None):
+        # Symbole d'une scenery installée selon le type du terrain : cercle
+        # (grand cercle cerclé pour un grand aéroport, petit pour un aérodrome),
+        # triangle (militaire), losange (hydrobase), carré « H » (héliport).
         cr.new_path()
-        cr.arc(x, y, rayon, 0, 2 * math.pi)
+        if sorte == carte.MILITAIRE:
+            r = rayon * 1.35
+            cr.move_to(x, y - r)
+            cr.line_to(x + r * 0.95, y + r * 0.7)
+            cr.line_to(x - r * 0.95, y + r * 0.7)
+            cr.close_path()
+        elif sorte == carte.HYDRO:
+            r = rayon * 1.3
+            cr.move_to(x, y - r)
+            cr.line_to(x + r, y)
+            cr.line_to(x, y + r)
+            cr.line_to(x - r, y)
+            cr.close_path()
+        elif sorte == carte.HELIPORT:
+            r = rayon * 0.95
+            cr.rectangle(x - r, y - r, 2 * r, 2 * r)
+        else:
+            facteur = {carte.GRAND: 1.3, carte.PETIT: 0.8}.get(sorte, 1.0)
+            cr.arc(x, y, rayon * facteur, 0, 2 * math.pi)
+        # Liseré blanc autour : les sceneries ressortent parmi les terrains.
+        cr.set_source_rgb(1, 1, 1)
+        cr.set_line_width(4)
+        cr.stroke_preserve()
         cr.set_source_rgb(*couleur)
         cr.fill_preserve()
         cr.set_source_rgb(0, 0, 0)
         cr.set_line_width(1.5)
         cr.stroke()
+        if sorte == carte.GRAND:
+            cr.new_path()
+            cr.arc(x, y, rayon * 0.5, 0, 2 * math.pi)
+            cr.stroke()
+        elif sorte == carte.HELIPORT and rayon >= 4:
+            cr.set_font_size(rayon * 1.5)
+            mesure = cr.text_extents("H")
+            cr.move_to(x - mesure.width / 2 - mesure.x_bearing, y + mesure.height / 2)
+            cr.show_text("H")
+            cr.new_path()
+
+    # ----- Fond de carte détaillé (tuiles de relief) -----
+    def tuile(self, colonne, ligne):
+        # Surface cairo d'une tuile de relief (chargée à la demande, les plus
+        # récentes gardées en mémoire), ou None si le fichier manque.
+        cle = (colonne, ligne)
+        if cle in self.tuiles:
+            self.ordre_tuiles.remove(cle)
+            self.ordre_tuiles.append(cle)
+            return self.tuiles[cle]
+        surface = None
+        chemin = os.path.join(carte.DOSSIER_RELIEF, "%d_%d.jpg" % cle)
+        try:
+            image = GdkPixbuf.Pixbuf.new_from_file(chemin)
+            surface = Gdk.cairo_surface_create_from_pixbuf(image, 1, None)
+        except Exception:
+            surface = None
+        self.tuiles[cle] = surface
+        self.ordre_tuiles.append(cle)
+        while len(self.ordre_tuiles) > MAX_TUILES:
+            del self.tuiles[self.ordre_tuiles.pop(0)]
+        return surface
+
+    def dessiner_relief(self, cr, echelle, decalage_x, decalage_y):
+        # Quand on zoome, l'image de base (2048 pixels de large) devient floue :
+        # on dessine par-dessus les tuiles de l'image détaillée qui sont visibles.
+        largeur, hauteur = self.image.get_width(), self.image.get_height()
+        detail = carte.TUILES_X * carte.TAILLE_TUILE / largeur  # 5,27 en général
+        if echelle < 1.2:
+            return
+        zone = self.zone.get_allocation()
+        cote = largeur / carte.TUILES_X  # côté d'une tuile, en pixels de base
+        x0 = max(0.0, -decalage_x / echelle)
+        x1 = min(float(largeur), (zone.width - decalage_x) / echelle)
+        y0 = max(0.0, -decalage_y / echelle)
+        y1 = min(float(hauteur), (zone.height - decalage_y) / echelle)
+        for ligne in range(int(y0 // cote), min(carte.TUILES_Y, int(y1 // cote) + 1)):
+            for colonne in range(
+                int(x0 // cote), min(carte.TUILES_X, int(x1 // cote) + 1)
+            ):
+                surface = self.tuile(colonne, ligne)
+                if surface is None:
+                    continue
+                cr.save()
+                cr.translate(
+                    decalage_x + colonne * cote * echelle,
+                    decalage_y + ligne * cote * echelle,
+                )
+                cr.scale(echelle / detail, echelle / detail)
+                cr.set_source_surface(surface, 0, 0)
+                cr.get_source().set_extend(cairo.EXTEND_PAD)
+                cr.rectangle(0, 0, carte.TAILLE_TUILE, carte.TAILLE_TUILE)
+                cr.fill()
+                cr.restore()
+
+    # ----- Légende -----
+    def dessiner_legende(self, cr):
+        # Coin en bas à droite : couleurs d'altitude (quand les terrains sont
+        # affichés) et symboles des types de terrain des sceneries.
+        if not self.case_legende.get_active():
+            return
+        zone = self.zone.get_allocation()
+        lignes = []
+        if self.visibles:
+            lignes.append(("titre", T("Altitude du terrain")))
+            for texte, altitude in (
+                ("< 1 500 ft", 500), ("1 500 – 3 000 ft", 2200),
+                ("3 000 – 5 000 ft", 4000), ("5 000 – 7 000 ft", 6000),
+                ("7 000 – 9 000 ft", 8000), ("> 9 000 ft", 9500),
+                (T("altitude inconnue"), None),
+            ):
+                lignes.append(("altitude", texte, altitude))
+        lignes.append(("titre", T("Tes sceneries")))
+        for sorte in (carte.GRAND, carte.MOYEN, carte.PETIT, carte.MILITAIRE,
+                      carte.HYDRO, carte.HELIPORT):
+            texte = T(carte.NOMS_TYPES[sorte])
+            if sorte == carte.MILITAIRE:
+                texte += " " + T("(d'après le nom)")
+            lignes.append(("type", texte, sorte))
+        lignes.append(("objets", T("Objets, sans aérodrome"), None))
+        cr.select_font_face("Sans")
+        cr.set_font_size(12)
+        largeur = 30 + max(cr.text_extents(l[1]).x_advance for l in lignes)
+        hauteur = 10 + 20 * len(lignes)
+        x0, y0 = zone.width - largeur - 10, zone.height - hauteur - 10
+        cr.new_path()
+        cr.rectangle(x0, y0, largeur, hauteur)
+        cr.set_source_rgba(0.1, 0.07, 0.2, 0.78)
+        cr.fill()
+        y = y0 + 20
+        for l in lignes:
+            if l[0] == "titre":
+                cr.select_font_face("Sans", 0, 1)
+                cr.set_source_rgb(1, 1, 1)
+                cr.move_to(x0 + 8, y)
+                cr.show_text(l[1])
+                cr.select_font_face("Sans")
+            else:
+                if l[0] == "altitude":
+                    cr.new_path()
+                    cr.arc(x0 + 14, y - 4, 4.5, 0, 2 * math.pi)
+                    cr.set_source_rgb(*carte.couleur_altitude(l[2]))
+                    cr.fill_preserve()
+                    cr.set_source_rgb(0, 0, 0)
+                    cr.set_line_width(1)
+                    cr.stroke()
+                elif l[0] == "objets":
+                    self.symbole(cr, x0 + 14, y - 4, 5, BLEU)
+                else:
+                    self.symbole(cr, x0 + 14, y - 4, 5, ROUGE, l[2])
+                cr.set_source_rgb(1, 1, 1)
+                cr.set_font_size(12)
+                cr.move_to(x0 + 26, y)
+                cr.show_text(l[1])
+            y += 20
+        cr.new_path()
 
     def on_dessin(self, zone, cr):
         if not self.image:
@@ -557,6 +875,7 @@ class OngletCarte(Gtk.Box):
             Gdk.cairo_set_source_pixbuf(cr, self.image, 0, 0)
         cr.paint()
         cr.restore()
+        self.dessiner_relief(cr, echelle, decalage_x, decalage_y)
 
         emprise = self.emprise()
         self.calculer_visibles(emprise)
@@ -565,6 +884,11 @@ class OngletCarte(Gtk.Box):
         # ne chevauche rien. Ordre de priorité : scenery choisie, pays,
         # aéroports, puis villes.
         self.occupes = []
+        # Les symboles des sceneries ne sont jamais recouverts par un nom.
+        for position in self.positions.values():
+            if position:
+                x, y = self.vers_ecran(position[0], position[1])
+                self.occupes.append((x - 9, y - 9, 18, 18))
         choisie = self.positions.get(self.nom_selectionne)
         if choisie:
             x, y = self.vers_ecran(choisie[0], choisie[1])
@@ -572,13 +896,17 @@ class OngletCarte(Gtk.Box):
             mesure = cr.text_extents(self.titres.get(self.nom_selectionne, ""))
             self.place_libre(x - 8, y - 10, mesure.width + 22, 18)
         self.dessiner_pays(cr, emprise)
+        self.dessiner_iles(cr, emprise)
         self.dessiner_aeroports(cr)
         self.dessiner_villes(cr, emprise)
+        self.ecrire_iles(cr)
         for nom, position in self.positions.items():
             if position and nom != self.nom_selectionne:
                 for autre in self.autres.get(nom, ()):
                     self.point(cr, autre, 3.5, (0.85, 0.1, 0.1))
-                self.point(cr, position, 5, (0.85, 0.1, 0.1))
+                self.point(
+                    cr, position, 5.5, self.couleur(nom, position), self.sorte(nom)
+                )
         choisie = self.positions.get(self.nom_selectionne)
         if choisie:
             # Les autres aéroports du pack en jaune, avec leur code.
@@ -589,9 +917,23 @@ class OngletCarte(Gtk.Box):
                 mesure = cr.text_extents(autre[2])
                 if self.place_libre(x + 5, y - 13, mesure.width + 4, 13):
                     self.texte_avec_contour(cr, x + 7, y - 3, autre[2], 10)
-            self.point(cr, choisie, 8, (1.0, 0.85, 0.0))
+            self.point(
+                cr, choisie, 8, (1.0, 0.85, 0.0), self.sorte(self.nom_selectionne)
+            )
             x, y = self.vers_ecran(choisie[0], choisie[1])
             self.texte_avec_contour(
-                cr, x + 11, y + 4, self.titres.get(self.nom_selectionne, ""), 12
+                cr, x + 12, y + 4, self.titres.get(self.nom_selectionne, ""), 12
             )
+        self.dessiner_legende(cr)
         return False
+
+    def sorte(self, nom):
+        # Type choisi à la main, sinon celui de la base des aéroports.
+        if nom in self.types_choisis:
+            return self.types_choisis[nom]
+        terrain = self.terrains.get(nom)
+        return terrain[3] if terrain else None
+
+    def couleur(self, nom, position):
+        # Rouge, ou bleu pour une scenery placée d'après ses objets.
+        return BLEU if position and position[2] == "objets" else ROUGE

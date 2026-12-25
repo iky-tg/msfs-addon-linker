@@ -34,17 +34,17 @@ CATEGORIES_EN = {
     "Outils et divers": "Tools and misc",
     "À classer": "Unsorted",
 }
-# Traducteurs de chaque langue (affichés en bas de l'onglet Paramètres).
-TRADUCTEURS = {
-    "de": "Cmdr_Flight",
-}
+# Contributeurs (affichés en bas de l'onglet Paramètres) : nom, et ce qu'ils
+# ont fait, en français (traduit comme les autres textes).
+CONTRIBUTEURS = [
+    ("Wackelblume", "traduction allemande, tests"),
+]
 
 
-def ligne_traducteurs():
-    # « Deutsch — Cmdr_Flight · ... », ou "" s'il n'y a aucun traducteur.
+def ligne_contributeurs():
+    # « Wackelblume (traduction allemande, tests) · ... », ou "" s'il n'y en a pas.
     return " · ".join(
-        NOMS_LANGUES.get(code, code) + " — " + nom
-        for code, nom in TRADUCTEURS.items()
+        "%s (%s)" % (nom, T(role)) for nom, role in CONTRIBUTEURS
     )
 
 
@@ -407,7 +407,45 @@ ANGLAIS = {
     "Raccourcis de l'outil :": 'Tool shortcuts:',
     # Auteur
     'Créé par iky_tg — licence MIT': 'Created by iky_tg — MIT licence',
-    "Traductions : %s": "Translations: %s",
+    'Langue * :': 'Language *:',
+    "* Pris en compte au prochain lancement de l'outil.": '* Applied the next time the tool starts.',
+    'Aide': 'Help',
+    "Les dossiers de catégories déjà créés dans le stock gardent leur nom. Pour les renommer dans la nouvelle langue, regarde l'onglet Aide.": 'Category folders already created in the storage folder keep their name. To rename them in the new language, see the Help tab.',
+    'Type de la scenery :': 'Scenery type:',
+    "Automatique (d'après la base des aéroports)": 'Automatic (from the airport database)',
+    'Objets, sans aérodrome': 'Objects, no airfield',
+    'Principe': 'How it works',
+    "Tes mods sont rangés dans un dossier de stockage, classés par catégorie. Dans le dossier Community, l'outil les remplace par des liens : cocher la case d'un mod crée son lien (le mod est actif), la décocher enlève le lien (le mod n'est plus chargé). Rien n'est supprimé : le mod reste dans le stock.": "Your mods are kept in a storage folder, sorted by category. In the Community folder, the tool replaces them with links: ticking a mod's box creates its link (the mod is active), unticking it removes the link (the mod is no longer loaded). Nothing is deleted: the mod stays in the storage folder.",
+    'Premier réglage': 'First setup',
+    "Au premier lancement, l'outil cherche les dossiers Community de MSFS 2020 et de MSFS 2024 dans les bibliothèques Steam. S'il ne les trouve pas, choisis-les dans l'onglet Paramètres avec « Parcourir… » (un seul suffit), puis clique sur « Enregistrer ». Ensuite, sélectionne des mods « Dans Community » dans l'onglet Mods et clique sur « Déplacer vers le stock ».": "On first launch, the tool looks for the MSFS 2020 and MSFS 2024 Community folders in the Steam libraries. If it can't find them, choose them in the Settings tab with “Browse…” (one is enough), then click “Save”. Then select “In Community” mods in the Mods tab and click “Move to storage”.",
+    'Renommer les dossiers des catégories': 'Renaming the category folders',
+    "L'outil ne renomme jamais un dossier existant du stock : si tes dossiers de catégories ont été créés dans une autre langue (par exemple « Aircraft » alors que l'outil est maintenant en français), ils gardent leur nom. Pour les renommer : 1. ferme l'outil ; 2. renomme les dossiers dans le stock avec ton gestionnaire de fichiers (par exemple « Aircraft » en « Avions ») ; 3. rouvre l'outil et clique sur « Réparer les liens » dans l'onglet Paramètres. Ne saute pas l'étape 3 : sans elle, le simulateur ne trouve plus les mods actifs de ces dossiers.": "The tool never renames an existing folder of the storage folder: if your category folders were created in another language (for example “Avions” while the tool is now in English), they keep their name. To rename them: 1. close the tool; 2. rename the folders in the storage folder with your file manager (for example “Avions” to “Aircraft”); 3. open the tool again and click “Repair links” in the Settings tab. Don't skip step 3: without it, the simulator no longer finds the active mods of these folders.",
+    'Déplacer ou renommer le stock': 'Moving or renaming the storage folder',
+    "Après avoir déplacé ou renommé le dossier de stockage (ou celui des livrées PMDG), indique les nouveaux chemins dans l'onglet Paramètres, clique sur « Enregistrer », puis sur « Réparer les liens ».": 'After moving or renaming the storage folder (or the PMDG liveries folder), enter the new paths in the Settings tab, click “Save”, then “Repair links”.',
+    'Disques NTFS (double démarrage avec Windows)': 'NTFS drives (dual boot with Windows)',
+    "Sur un disque NTFS, l'outil crée de vraies jonctions Windows : tes mods restent actifs sous Windows et dans le Linker de bad2000. Indique dans l'onglet Paramètres la lettre que Windows donne au disque du stock (par exemple E:). Le stock et le dossier Community doivent être sur le même disque NTFS.": "On an NTFS drive, the tool creates real Windows junctions: your mods stay active under Windows and in bad2000's Linker. In the Settings tab, enter the letter Windows gives to the storage drive (for example E:). The storage folder and the Community folder must be on the same NTFS drive.",
+    'Carte': 'Map',
+    "L'onglet Carte place tes scenery sur une carte du monde. Choisis une scenery dans la liste, puis clique sur la carte pour la placer (le clic s'accroche à l'aérodrome le plus proche), ou tape un code ICAO. Les terrains sont colorés selon leur altitude. Clic droit sur une scenery de la liste : choisir son type à la main. Clic dans la zone vide sous la liste, ou Échap : plus rien de choisi.": 'The Map tab places your sceneries on a world map. Choose a scenery in the list, then click on the map to place it (the click snaps to the nearest airfield), or type an ICAO code. Airfields are colored by elevation. Right-click a scenery in the list: choose its type by hand. Click in the empty area below the list, or press Esc: nothing is selected any more.',
+    'Pendant que le simulateur tourne': 'While the simulator is running',
+    "MSFS ne lit le dossier Community qu'à son démarrage : un mod activé ou désactivé pendant que le simulateur tourne ne change qu'au lancement suivant. Il vaut mieux quitter le simulateur avant de faire des changements.": 'MSFS only reads the Community folder when it starts: a mod activated or deactivated while the simulator is running only changes at the next launch. It is best to quit the simulator before making changes.',
+    'Signaler un problème ou proposer une idée': 'Reporting a problem or suggesting an idea',
+    "Ouvre une « issue » sur la page GitHub de l'outil (lien en bas de l'onglet Paramètres), ou laisse un commentaire sur flightsim.to.": "Open an “issue” on the tool's GitHub page (link at the bottom of the Settings tab), or leave a comment on flightsim.to.",
+    "Contributeurs : %s": "Contributors: %s",
+    "Type": "Type",
+    "Légende": "Legend",
+    "Déplacer « %s » ici ?": "Move “%s” here?",
+    "Altitude du terrain": "Field elevation",
+    "altitude inconnue": "unknown elevation",
+    "Tes sceneries": "Your sceneries",
+    "(d'après le nom)": "(from the name)",
+    "Grand aéroport": "Major airport",
+    "Aéroport": "Airport",
+    "Aérodrome": "Airfield",
+    "Militaire": "Military",
+    "Héliport": "Heliport",
+    "Hydrobase": "Seaplane base",
+    "Ballons": "Balloonport",
+    "traduction allemande, tests": "German translation, testing",
     "Code écrit avec l'aide de Claude (Anthropic)": 'Code written with the help of Claude (Anthropic)',
 }
 
