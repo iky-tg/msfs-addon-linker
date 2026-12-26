@@ -1285,7 +1285,7 @@ class Fenetre(Gtk.Window):
             grille.attach(icone, 0, 14, 1, 1)
         auteur = Gtk.Label(xalign=0)
         auteur.set_markup(
-            "<b>MSFS Addon Linker 1.1.0 beta</b>\n"
+            "<b>MSFS Addon Linker 1.1.0</b>\n"
             + T("Créé par iky_tg — licence MIT")
             + "\n<small>" + T("Code écrit avec l'aide de Claude (Anthropic)")
             + "</small>"

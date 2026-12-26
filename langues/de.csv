@@ -40,7 +40,7 @@ Continue anyway?","%s läuft: Diese Änderung wird erst beim nächsten Start des
 Trotzdem fortfahren?",yes,,"%s est en route : ce changement ne sera pris en compte qu'au prochain lancement du simulateur, et déplacer un mod utilisé peut poser problème.
 
 Continuer quand même ?"
-Windows letter of the storage drive:,Windows-Laufwerksbuchstabe des Lagers:,no,Laufwerksbuchstabe deines Addon Ordners,Lettre Windows du disque du stock :
+Windows letter of the storage drive:,Windows-Laufwerksbuchstabe des Lagers:,no,Laufwerksbuchstabe deines AddOn-Ordners:,Lettre Windows du disque du stock :
 "On Windows, each link points to the storage folder with an address like E:\MSFS_Addons_Stock\...
 Enter the letter Windows gives to the drive that holds the storage folder (look in “This PC” on Windows).
 The letter of the MSFS 2024 drive does not matter, even if it is another drive.
@@ -58,7 +58,7 @@ Inutile si le stock n'est pas sur un disque NTFS."
 (not needed: storage not on NTFS),(nicht nötig: Lager nicht auf NTFS),no,(nicht nötig: Ordner nicht auf NTFS),(inutile : stock hors NTFS)
 Two checkboxes per mod (2020 and 2024),Zwei Kästchen pro Mod (2020 und 2024),no,Zwei Auswahlkästchen pro Mod (2020 und 2024),Deux cases par mod (2020 et 2024)
 One simulator at a time,Ein Simulator nach dem anderen,no,Nur ein Simulator anzeigen,Un simulateur à la fois
-MSFS 2020 / 2024 display:,Anzeige MSFS 2020 / 2024:,no,Einzelanzeige oder beide gleichzeitig,Affichage MSFS 2020 / 2024 :
+MSFS 2020 / 2024 display:,Anzeige MSFS 2020 / 2024:,no,Einzelanzeige oder beide gleichzeitig:,Affichage MSFS 2020 / 2024 :
 One simulator at a time: an MSFS 2020 / MSFS 2024 choice appears at the top of the Mods tab (only if MSFS 2024 is found).,Ein Simulator nach dem anderen: Oben im Reiter Mods erscheint eine Auswahl MSFS 2020 / MSFS 2024 (nur wenn MSFS 2024 gefunden wurde).,no,Einzelanzeige: Oben im Reiter Mods erscheint eine Auswahl MSFS 2020 / MSFS 2024 (nur wenn MSFS 2024 gefunden wurde).,Un simulateur à la fois : un choix MSFS 2020 / MSFS 2024 apparaît en haut de l'onglet Mods (seulement si MSFS 2024 est trouvé).
 Active in MSFS 2024: deactivate it in 2024 first: %s,In MSFS 2024 aktiv: zuerst in 2024 deaktivieren: %s,yes,,Actif dans MSFS 2024 : désactive-le d'abord dans la 2024 : %s
 "“%s” is a real folder in the MSFS 2024 Community.
@@ -79,7 +79,7 @@ Mods,Mods,yes,,Mods
 Map,Karte,yes,,Carte
 Settings,Einstellungen,yes,,Paramètres
 Community folder:,Community-Ordner:,yes,,Dossier Community :
-Storage folder:,Lagerordner:,no,AddOn-Ordner,Dossier de stockage :
+Storage folder:,Lagerordner:,no,AddOn-Ordner:,Dossier de stockage :
 Drive letter under Windows:,Laufwerksbuchstabe unter Windows:,yes,,Lettre du disque sous Windows :
 Image zoom:,Bildvergrößerung:,yes,,Zoom des images :
 Hover delay (seconds):,Verzögerung beim Überfahren (Sekunden):,yes,,Délai du survol (secondes) :
@@ -181,7 +181,7 @@ aircraft,Flugzeuge,yes,,avions
 Show only liveries for these aircraft,Nur Lackierungen für diese Flugzeuge anzeigen,yes,,N'afficher que les livrées de ces avions
 statuses,Status,yes,,états
 Move to storage (a link stays in Community),Ins Lager verschieben (ein Link bleibt in Community),no,In den AddOn-Ordner verschieben (ein Link bleibt in Community),Déplacer vers le stock (un lien reste dans Community)
-Put back into Community (no link),Zurück nach Community (ohne Link),no,In Community kopieren (ohne Link),Remettre dans Community (sans lien)
+Put back into Community (no link),Zurück nach Community (ohne Link),no,In Community verschieben (ohne Link),Remettre dans Community (sans lien)
 This mod has no image.,Dieser Mod hat kein Bild.,yes,,Ce mod n'a pas d'image.
 Make movable,Verschiebbar machen,yes,,Rendre déplaçable
 Make non-movable,Nicht verschiebbar machen,yes,,Rendre non déplaçable
@@ -247,7 +247,7 @@ Scenery,Szenerie,yes,,Scenery
 Position,Position,yes,,Position
 "Choose a scenery in the list, then click on the map to place it (the click snaps to a nearby airport). Wheel: zoom. Drag: move the map. Yellow dot: the chosen scenery; red dots: the others.","Wähle eine Szenerie in der Liste und klicke dann auf die Karte, um sie zu platzieren (der Klick rastet an einem nahen Flughafen ein). Mausrad: Zoom. Ziehen: Karte verschieben. Gelber Punkt: die gewählte Szenerie; rote Punkte: die anderen.",yes,,"Choisis une scenery dans la liste, puis clique sur la carte pour la placer (le clic s'accroche à un aéroport proche). Molette : zoom. Glisser : déplacer la carte. Point jaune : la scenery choisie ; points rouges : les autres."
 "ICAO code or lat, lon","ICAO-Code oder Breite, Länge",no,ICAO-Code oder Breiten-/Längengrad,"Code ICAO ou lat, lon"
-Place,Platzieren,no,platzieren,Placer
+Place,Platzieren,no,Platzieren,Placer
 Remove the manually chosen position,Manuell gewählte Position entfernen,yes,,Retirer la position choisie à la main
 Refresh the list,Liste aktualisieren,yes,,Actualiser la liste
 Show all,Alle anzeigen,yes,,Tout voir
@@ -327,44 +327,44 @@ On the desktop,Auf dem Desktop,yes,,Sur le bureau
 "Ticking creates the shortcut, unticking removes it (no need to click “Save”).","Ankreuzen erstellt die Verknüpfung, Abwählen entfernt sie (ohne auf „Speichern“ zu klicken).",yes,,"Cocher crée le raccourci, décocher le supprime (sans avoir à cliquer sur « Enregistrer »)."
 Tool shortcuts:,Verknüpfungen des Tools:,yes,,Raccourcis de l'outil :
 Created by iky_tg — MIT licence,Erstellt von iky_tg — MIT-Lizenz,yes,,Créé par iky_tg — licence MIT
-Language *:,Sprache *:,,,Langue * :
-* Applied the next time the tool starts.,* Wird beim nächsten Start des Tools übernommen.,,,* Pris en compte au prochain lancement de l'outil.
-Help,Hilfe,,,Aide
-"Category folders already created in the storage folder keep their name. To rename them in the new language, see the Help tab.","Bereits erstellte Kategorieordner im AddOn-Ordner behalten ihren Namen. Wie du sie in der neuen Sprache umbenennst, steht im Reiter Hilfe.",,,"Les dossiers de catégories déjà créés dans le stock gardent leur nom. Pour les renommer dans la nouvelle langue, regarde l'onglet Aide."
-Scenery type:,Typ der Szenerie:,,,Type de la scenery :
-Automatic (from the airport database),Automatisch (laut Flughafendatenbank),,,Automatique (d'après la base des aéroports)
-"Objects, no airfield","Objekte, ohne Flugplatz",,,"Objets, sans aérodrome"
-How it works,Funktionsweise,,,Principe
-"Your mods are kept in a storage folder, sorted by category. In the Community folder, the tool replaces them with links: ticking a mod's box creates its link (the mod is active), unticking it removes the link (the mod is no longer loaded). Nothing is deleted: the mod stays in the storage folder.","Deine Mods liegen nach Kategorien sortiert in einem AddOn-Ordner. Im Community-Ordner ersetzt das Tool sie durch Links: Ankreuzen erstellt den Link (der Mod ist aktiv), Abwählen entfernt ihn (der Mod wird nicht mehr geladen). Nichts wird gelöscht: Der Mod bleibt im AddOn-Ordner.",,,"Tes mods sont rangés dans un dossier de stockage, classés par catégorie. Dans le dossier Community, l'outil les remplace par des liens : cocher la case d'un mod crée son lien (le mod est actif), la décocher enlève le lien (le mod n'est plus chargé). Rien n'est supprimé : le mod reste dans le stock."
-First setup,Erste Einrichtung,,,Premier réglage
-"On first launch, the tool looks for the MSFS 2020 and MSFS 2024 Community folders in the Steam libraries. If it can't find them, choose them in the Settings tab with “Browse…” (one is enough), then click “Save”. Then select “In Community” mods in the Mods tab and click “Move to storage”.","Beim ersten Start sucht das Tool die Community-Ordner von MSFS 2020 und MSFS 2024 in den Steam-Bibliotheken. Findet es sie nicht, wähle sie im Reiter Einstellungen mit „Durchsuchen…“ (einer genügt) und klicke auf „Speichern“. Wähle dann im Reiter Mods Mods mit „In Community“ und klicke auf „In den AddOn-Ordner verschieben“.",,,"Au premier lancement, l'outil cherche les dossiers Community de MSFS 2020 et de MSFS 2024 dans les bibliothèques Steam. S'il ne les trouve pas, choisis-les dans l'onglet Paramètres avec « Parcourir… » (un seul suffit), puis clique sur « Enregistrer ». Ensuite, sélectionne des mods « Dans Community » dans l'onglet Mods et clique sur « Déplacer vers le stock »."
-Renaming the category folders,Kategorieordner umbenennen,,,Renommer les dossiers des catégories
-"The tool never renames an existing folder of the storage folder: if your category folders were created in another language (for example “Avions” while the tool is now in English), they keep their name. To rename them: 1. close the tool; 2. rename the folders in the storage folder with your file manager (for example “Avions” to “Aircraft”); 3. open the tool again and click “Repair links” in the Settings tab. Don't skip step 3: without it, the simulator no longer finds the active mods of these folders.","Das Tool benennt nie einen vorhandenen Ordner im AddOn-Ordner um: Wurden deine Kategorieordner in einer anderen Sprache erstellt (zum Beispiel „Aircraft“, obwohl das Tool jetzt auf Deutsch ist), behalten sie ihren Namen. So benennst du sie um: 1. Schließe das Tool. 2. Benenne die Ordner im AddOn-Ordner mit deinem Dateimanager um (zum Beispiel „Aircraft“ in „Flugzeuge“). 3. Öffne das Tool wieder und klicke im Reiter Einstellungen auf „Links reparieren“. Überspringe Schritt 3 nicht: Sonst findet der Simulator die aktiven Mods dieser Ordner nicht mehr.",,,"L'outil ne renomme jamais un dossier existant du stock : si tes dossiers de catégories ont été créés dans une autre langue (par exemple « Aircraft » alors que l'outil est maintenant en français), ils gardent leur nom. Pour les renommer : 1. ferme l'outil ; 2. renomme les dossiers dans le stock avec ton gestionnaire de fichiers (par exemple « Aircraft » en « Avions ») ; 3. rouvre l'outil et clique sur « Réparer les liens » dans l'onglet Paramètres. Ne saute pas l'étape 3 : sans elle, le simulateur ne trouve plus les mods actifs de ces dossiers."
-Moving or renaming the storage folder,AddOn-Ordner verschieben oder umbenennen,,,Déplacer ou renommer le stock
-"After moving or renaming the storage folder (or the PMDG liveries folder), enter the new paths in the Settings tab, click “Save”, then “Repair links”.","Nach dem Verschieben oder Umbenennen des AddOn-Ordners (oder des Ordners für PMDG-Lackierungen) gib im Reiter Einstellungen die neuen Pfade an, klicke auf „Speichern“ und dann auf „Links reparieren“.",,,"Après avoir déplacé ou renommé le dossier de stockage (ou celui des livrées PMDG), indique les nouveaux chemins dans l'onglet Paramètres, clique sur « Enregistrer », puis sur « Réparer les liens »."
-NTFS drives (dual boot with Windows),NTFS-Laufwerke (Dualboot mit Windows),,,Disques NTFS (double démarrage avec Windows)
-"On an NTFS drive, the tool creates real Windows junctions: your mods stay active under Windows and in bad2000's Linker. In the Settings tab, enter the letter Windows gives to the storage drive (for example E:). The storage folder and the Community folder must be on the same NTFS drive.","Auf einem NTFS-Laufwerk erstellt das Tool echte Windows-Junctions: Deine Mods bleiben unter Windows und im Linker von bad2000 aktiv. Gib im Reiter Einstellungen den Buchstaben an, den Windows dem Laufwerk des AddOn-Ordners gibt (zum Beispiel E:). AddOn-Ordner und Community-Ordner müssen auf demselben NTFS-Laufwerk liegen.",,,"Sur un disque NTFS, l'outil crée de vraies jonctions Windows : tes mods restent actifs sous Windows et dans le Linker de bad2000. Indique dans l'onglet Paramètres la lettre que Windows donne au disque du stock (par exemple E:). Le stock et le dossier Community doivent être sur le même disque NTFS."
-"The Map tab places your sceneries on a world map. Choose a scenery in the list, then click on the map to place it (the click snaps to the nearest airfield), or type an ICAO code. Airfields are colored by elevation. Right-click a scenery in the list: choose its type by hand. Click in the empty area below the list, or press Esc: nothing is selected any more.","Der Reiter Karte zeigt deine Szenerien auf einer Weltkarte. Wähle eine Szenerie in der Liste und klicke dann auf die Karte, um sie zu platzieren (der Klick rastet am nächsten Flugplatz ein), oder gib einen ICAO-Code ein. Die Flugplätze sind nach ihrer Höhe eingefärbt. Rechtsklick auf eine Szenerie in der Liste: ihren Typ von Hand wählen. Klick in den leeren Bereich unter der Liste oder Esc: Auswahl aufheben.",,,"L'onglet Carte place tes scenery sur une carte du monde. Choisis une scenery dans la liste, puis clique sur la carte pour la placer (le clic s'accroche à l'aérodrome le plus proche), ou tape un code ICAO. Les terrains sont colorés selon leur altitude. Clic droit sur une scenery de la liste : choisir son type à la main. Clic dans la zone vide sous la liste, ou Échap : plus rien de choisi."
-While the simulator is running,Während der Simulator läuft,,,Pendant que le simulateur tourne
-MSFS only reads the Community folder when it starts: a mod activated or deactivated while the simulator is running only changes at the next launch. It is best to quit the simulator before making changes.,"MSFS liest den Community-Ordner nur beim Start: Ein Mod, der bei laufendem Simulator aktiviert oder deaktiviert wird, ändert sich erst beim nächsten Start. Am besten beendest du den Simulator, bevor du etwas änderst.",,,MSFS ne lit le dossier Community qu'à son démarrage : un mod activé ou désactivé pendant que le simulateur tourne ne change qu'au lancement suivant. Il vaut mieux quitter le simulateur avant de faire des changements.
-Reporting a problem or suggesting an idea,Probleme melden oder Ideen vorschlagen,,,Signaler un problème ou proposer une idée
-"Open an “issue” on the tool's GitHub page (link at the bottom of the Settings tab), or leave a comment on flightsim.to.",Öffne ein „Issue“ auf der GitHub-Seite des Tools (Link unten im Reiter Einstellungen) oder schreibe einen Kommentar auf flightsim.to.,,,"Ouvre une « issue » sur la page GitHub de l'outil (lien en bas de l'onglet Paramètres), ou laisse un commentaire sur flightsim.to."
-Contributors: %s,Mitwirkende: %s,,,Contributeurs : %s
-Type,Typ,,,Type
-Legend,Legende,,,Légende
-Move “%s” here?,„%s“ hierher verschieben?,,,Déplacer « %s » ici ?
-Field elevation,Platzhöhe,,,Altitude du terrain
-unknown elevation,Höhe unbekannt,,,altitude inconnue
-Your sceneries,Deine Szenerien,,,Tes sceneries
-(from the name),(nach dem Namen),,,(d'après le nom)
-Major airport,Großflughafen,,,Grand aéroport
-Airport,Flughafen,,,Aéroport
-Airfield,Flugplatz,,,Aérodrome
-Military,Militär,,,Militaire
-Heliport,Hubschrauberlandeplatz,,,Héliport
-Seaplane base,Wasserflugplatz,,,Hydrobase
-Balloonport,Ballonstartplatz,,,Ballons
-"German translation, testing","deutsche Übersetzung, Tests",,,"traduction allemande, tests"
+Language *:,Sprache *:,yes,,Langue * :
+* Applied the next time the tool starts.,* Wird beim nächsten Start des Tools übernommen.,yes,,* Pris en compte au prochain lancement de l'outil.
+Help,Hilfe,yes,,Aide
+"Category folders already created in the storage folder keep their name. To rename them in the new language, see the Help tab.","Bereits erstellte Kategorieordner im AddOn-Ordner behalten ihren Namen. Wie du sie in der neuen Sprache umbenennst, steht im Reiter Hilfe.",yes,,"Les dossiers de catégories déjà créés dans le stock gardent leur nom. Pour les renommer dans la nouvelle langue, regarde l'onglet Aide."
+Scenery type:,Typ der Szenerie:,yes,,Type de la scenery :
+Automatic (from the airport database),Automatisch (laut Flughafendatenbank),yes,,Automatique (d'après la base des aéroports)
+"Objects, no airfield","Objekte, ohne Flugplatz",yes,,"Objets, sans aérodrome"
+How it works,Funktionsweise,yes,,Principe
+"Your mods are kept in a storage folder, sorted by category. In the Community folder, the tool replaces them with links: ticking a mod's box creates its link (the mod is active), unticking it removes the link (the mod is no longer loaded). Nothing is deleted: the mod stays in the storage folder.","Deine Mods liegen nach Kategorien sortiert in einem AddOn-Ordner. Im Community-Ordner ersetzt das Tool sie durch Links: Ankreuzen erstellt den Link (der Mod ist aktiv), Abwählen entfernt ihn (der Mod wird nicht mehr geladen). Nichts wird gelöscht: Der Mod bleibt im AddOn-Ordner.",yes,,"Tes mods sont rangés dans un dossier de stockage, classés par catégorie. Dans le dossier Community, l'outil les remplace par des liens : cocher la case d'un mod crée son lien (le mod est actif), la décocher enlève le lien (le mod n'est plus chargé). Rien n'est supprimé : le mod reste dans le stock."
+First setup,Erste Einrichtung,yes,,Premier réglage
+"On first launch, the tool looks for the MSFS 2020 and MSFS 2024 Community folders in the Steam libraries. If it can't find them, choose them in the Settings tab with “Browse…” (one is enough), then click “Save”. Then select “In Community” mods in the Mods tab and click “Move to storage”.","Beim ersten Start sucht das Tool die Community-Ordner von MSFS 2020 und MSFS 2024 in den Steam-Bibliotheken. Findet es sie nicht, wähle sie im Reiter Einstellungen mit „Durchsuchen…“ (einer genügt) und klicke auf „Speichern“. Wähle dann im Reiter Mods Mods mit „In Community“ und klicke auf „In den AddOn-Ordner verschieben“.",no,"Beim ersten Start sucht das Tool die Community-Ordner von MSFS 2020 und MSFS 2024 in den Steam-Bibliotheken. Findet es sie nicht, wähle sie im Reiter Einstellungen mit „Durchsuchen…“ (einer genügt) und klicke auf „Speichern“. Wähle dann im Reiter „Mods“ die Mods mit „In Community“ und klicke auf „In den AddOn-Ordner verschieben“.","Au premier lancement, l'outil cherche les dossiers Community de MSFS 2020 et de MSFS 2024 dans les bibliothèques Steam. S'il ne les trouve pas, choisis-les dans l'onglet Paramètres avec « Parcourir… » (un seul suffit), puis clique sur « Enregistrer ». Ensuite, sélectionne des mods « Dans Community » dans l'onglet Mods et clique sur « Déplacer vers le stock »."
+Renaming the category folders,Kategorieordner umbenennen,yes,,Renommer les dossiers des catégories
+"The tool never renames an existing folder of the storage folder: if your category folders were created in another language (for example “Avions” while the tool is now in English), they keep their name. To rename them: 1. close the tool; 2. rename the folders in the storage folder with your file manager (for example “Avions” to “Aircraft”); 3. open the tool again and click “Repair links” in the Settings tab. Don't skip step 3: without it, the simulator no longer finds the active mods of these folders.","Das Tool benennt nie einen vorhandenen Ordner im AddOn-Ordner um: Wurden deine Kategorieordner in einer anderen Sprache erstellt (zum Beispiel „Aircraft“, obwohl das Tool jetzt auf Deutsch ist), behalten sie ihren Namen. So benennst du sie um: 1. Schließe das Tool. 2. Benenne die Ordner im AddOn-Ordner mit deinem Dateimanager um (zum Beispiel „Aircraft“ in „Flugzeuge“). 3. Öffne das Tool wieder und klicke im Reiter Einstellungen auf „Links reparieren“. Überspringe Schritt 3 nicht: Sonst findet der Simulator die aktiven Mods dieser Ordner nicht mehr.",yes,,"L'outil ne renomme jamais un dossier existant du stock : si tes dossiers de catégories ont été créés dans une autre langue (par exemple « Aircraft » alors que l'outil est maintenant en français), ils gardent leur nom. Pour les renommer : 1. ferme l'outil ; 2. renomme les dossiers dans le stock avec ton gestionnaire de fichiers (par exemple « Aircraft » en « Avions ») ; 3. rouvre l'outil et clique sur « Réparer les liens » dans l'onglet Paramètres. Ne saute pas l'étape 3 : sans elle, le simulateur ne trouve plus les mods actifs de ces dossiers."
+Moving or renaming the storage folder,AddOn-Ordner verschieben oder umbenennen,yes,,Déplacer ou renommer le stock
+"After moving or renaming the storage folder (or the PMDG liveries folder), enter the new paths in the Settings tab, click “Save”, then “Repair links”.","Nach dem Verschieben oder Umbenennen des AddOn-Ordners (oder des Ordners für PMDG-Lackierungen) gib im Reiter Einstellungen die neuen Pfade an, klicke auf „Speichern“ und dann auf „Links reparieren“.",yes,,"Après avoir déplacé ou renommé le dossier de stockage (ou celui des livrées PMDG), indique les nouveaux chemins dans l'onglet Paramètres, clique sur « Enregistrer », puis sur « Réparer les liens »."
+NTFS drives (dual boot with Windows),NTFS-Laufwerke (Dualboot mit Windows),yes,,Disques NTFS (double démarrage avec Windows)
+"On an NTFS drive, the tool creates real Windows junctions: your mods stay active under Windows and in bad2000's Linker. In the Settings tab, enter the letter Windows gives to the storage drive (for example E:). The storage folder and the Community folder must be on the same NTFS drive.","Auf einem NTFS-Laufwerk erstellt das Tool echte Windows-Junctions: Deine Mods bleiben unter Windows und im Linker von bad2000 aktiv. Gib im Reiter Einstellungen den Buchstaben an, den Windows dem Laufwerk des AddOn-Ordners gibt (zum Beispiel E:). AddOn-Ordner und Community-Ordner müssen auf demselben NTFS-Laufwerk liegen.",yes,,"Sur un disque NTFS, l'outil crée de vraies jonctions Windows : tes mods restent actifs sous Windows et dans le Linker de bad2000. Indique dans l'onglet Paramètres la lettre que Windows donne au disque du stock (par exemple E:). Le stock et le dossier Community doivent être sur le même disque NTFS."
+"The Map tab places your sceneries on a world map. Choose a scenery in the list, then click on the map to place it (the click snaps to the nearest airfield), or type an ICAO code. Airfields are colored by elevation. Right-click a scenery in the list: choose its type by hand. Click in the empty area below the list, or press Esc: nothing is selected any more.","Der Reiter Karte zeigt deine Szenerien auf einer Weltkarte. Wähle eine Szenerie in der Liste und klicke dann auf die Karte, um sie zu platzieren (der Klick rastet am nächsten Flugplatz ein), oder gib einen ICAO-Code ein. Die Flugplätze sind nach ihrer Höhe eingefärbt. Rechtsklick auf eine Szenerie in der Liste: ihren Typ von Hand wählen. Klick in den leeren Bereich unter der Liste oder Esc: Auswahl aufheben.",yes,,"L'onglet Carte place tes scenery sur une carte du monde. Choisis une scenery dans la liste, puis clique sur la carte pour la placer (le clic s'accroche à l'aérodrome le plus proche), ou tape un code ICAO. Les terrains sont colorés selon leur altitude. Clic droit sur une scenery de la liste : choisir son type à la main. Clic dans la zone vide sous la liste, ou Échap : plus rien de choisi."
+While the simulator is running,Während der Simulator läuft,yes,,Pendant que le simulateur tourne
+MSFS only reads the Community folder when it starts: a mod activated or deactivated while the simulator is running only changes at the next launch. It is best to quit the simulator before making changes.,"MSFS liest den Community-Ordner nur beim Start: Ein Mod, der bei laufendem Simulator aktiviert oder deaktiviert wird, ändert sich erst beim nächsten Start. Am besten beendest du den Simulator, bevor du etwas änderst.",yes,,MSFS ne lit le dossier Community qu'à son démarrage : un mod activé ou désactivé pendant que le simulateur tourne ne change qu'au lancement suivant. Il vaut mieux quitter le simulateur avant de faire des changements.
+Reporting a problem or suggesting an idea,Probleme melden oder Ideen vorschlagen,yes,,Signaler un problème ou proposer une idée
+"Open an “issue” on the tool's GitHub page (link at the bottom of the Settings tab), or leave a comment on flightsim.to.",Öffne ein „Issue“ auf der GitHub-Seite des Tools (Link unten im Reiter Einstellungen) oder schreibe einen Kommentar auf flightsim.to.,yes,,"Ouvre une « issue » sur la page GitHub de l'outil (lien en bas de l'onglet Paramètres), ou laisse un commentaire sur flightsim.to."
+Contributors: %s,Mitwirkende: %s,yes,,Contributeurs : %s
+Type,Typ,yes,,Type
+Legend,Legende,yes,,Légende
+Move “%s” here?,„%s“ hierher verschieben?,yes,,Déplacer « %s » ici ?
+Field elevation,Platzhöhe,yes,,Altitude du terrain
+unknown elevation,Höhe unbekannt,yes,,altitude inconnue
+Your sceneries,Deine Szenerien,yes,,Tes sceneries
+(from the name),(nach dem Namen),yes,,(d'après le nom)
+Major airport,Großflughafen,yes,,Grand aéroport
+Airport,Flughafen,yes,,Aéroport
+Airfield,Flugplatz,yes,,Aérodrome
+Military,Militär,yes,,Militaire
+Heliport,Hubschrauberlandeplatz,yes,,Héliport
+Seaplane base,Wasserflugplatz,yes,,Hydrobase
+Balloonport,Ballonstartplatz,yes,,Ballons
+"German translation, testing","deutsche Übersetzung, Tests",yes,,"traduction allemande, tests"
 Code written with the help of Claude (Anthropic),Code geschrieben mit Hilfe von Claude (Anthropic),yes,,Code écrit avec l'aide de Claude (Anthropic)
 Aircraft,Flugzeuge,yes,,Avions
 Liveries,Lackierungen,yes,,Livrées
