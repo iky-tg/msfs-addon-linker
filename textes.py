@@ -98,12 +98,17 @@ def lire_fichier(code):
     # {texte français: traduction} d'un fichier langues/<code>.csv : la
     # correction du relecteur, sinon la traduction de l'IA. Une traduction
     # dont les %s / %d ne correspondent pas à l'anglais est ignorée.
+    # Les espaces et retours à la ligne du début et de la fin sont ceux de
+    # l'anglais : ils séparent le texte de ce qui l'entoure à l'écran.
     traductions = {}
     for ligne in _lignes(code):
+        anglais = ligne[ANGLAIS_]
+        debut = anglais[:len(anglais) - len(anglais.lstrip())]
+        fin = anglais[len(anglais.rstrip()):]
         for traduction in (ligne[CORRECTION], ligne[IA]):
             traduction = traduction.strip().replace("\r\n", "\n")
-            if traduction and _marques(traduction) == _marques(ligne[ANGLAIS_]):
-                traductions[ligne[CLE]] = traduction
+            if traduction and _marques(traduction) == _marques(anglais):
+                traductions[ligne[CLE]] = debut + traduction + fin
                 break
     return traductions
 
